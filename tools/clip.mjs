@@ -18,17 +18,26 @@ await withScene(async page=>{
     await page.evaluate(({i,fps})=>{
       const click=selector=>document.querySelector(selector).click();
       window.movieTime=i/fps;
+      function launch(type,x,y,larger=false) {
+        click('[data-type="'+type+'"]');
+        if(larger) click('#more');
+        window.firework.ui.state.target.set(x,y,1.8);
+        click('#fire');
+      }
       switch(i) {
-        case 6: click('#fire'); break;
-        case 90: click('[data-type="1"]'); break;
-        case 99: click('#more'); break;
-        case 110: click('#fire'); break;
-        case 241: click('#reset'); break;
-        case 250: click('#damage'); break;
-        case 257: click('[data-type="0"]'); click('#more'); click('#salvo'); break;
-        case 270: click('#fire'); break;
-        case 291: click('[data-type="1"]'); click('#salvo'); click('#fire'); break;
-        case 302: window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyH'})); break;
+        case 6: launch(0,5,16); break;
+        case 38: launch(2,-13,22); break;
+        case 63: launch(3,10,20); break;
+        case 105: launch(1,6,12,true); break;
+        case 182: click('#reset'); break;
+        case 190: click('#damage'); break;
+        case 197: launch(8,1,20); break;
+        case 204: launch(5,14,14); break;
+        case 207: launch(0,-13,17,true); break;
+        case 214: window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyH'})); break;
+        case 260: launch(10,-12,16,true); break;
+        case 275: launch(9,12,16,true); break;
+        case 304: click('#salvo'); launch(7,0,20); break;
       }
       window.firework.frame(1/fps);
     },{i,fps});

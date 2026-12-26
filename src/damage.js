@@ -19,6 +19,7 @@ function crackedGlass() {
 }
 
 export class Damage {
+  geometryVersion = 0;
   constructor(house, onBreak = () => {}) {
     this.onBreak = onBreak;
     const glass = crackedGlass();
@@ -45,6 +46,7 @@ export class Damage {
   get marked() { return this.blocks.filter(b => b.cracks.parent).length; }
 
   reset() {
+    this.geometryVersion++;
     for (const b of this.blocks) {
       b.piece.position.copy(b.origin);
       b.piece.rotation.set(0, 0, 0);
@@ -99,6 +101,7 @@ export class Damage {
         if (b.delay <= 0) this.release(b);
       }
       if (!b.moving) continue;
+      this.geometryVersion++;
       const p = b.piece;
       b.age += dt;
       // Break away the front of the bay as the interior crumples behind it.

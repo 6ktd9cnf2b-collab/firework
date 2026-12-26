@@ -1,3 +1,4 @@
+import { budget } from './quality.js';
 import * as T from 'three';
 import { patternAge } from './flight.js';
 
@@ -25,6 +26,8 @@ export function lightRig(scene, renderer, buildings, settings) {
     if(obj.isMesh && obj.material.isMeshStandardMaterial) obj.receiveShadow=true;
   });
   const selection=[];
+  const shadowPosition=new T.Vector3();
+  const versions=buildings.map(()=>-1);
   let exposure=1.05;
   function update(active,dt) {
     selection.length=0;
@@ -39,9 +42,11 @@ export function lightRig(scene, renderer, buildings, settings) {
     }
     selection.sort((a,b)=>b.brightness-a.brightness);
     let total=0;
-    const count=settings.lighting?Math.min(lamps.length,selection.length):0;
+    const limits=budget(settings);
+    const count=settings.lighting?Math.min(limits.lights,selection.length):0;
     for(let i=0;i<lamps.length;i++){
       const light=lamps[i];
+      light.visible=i<limits.lights;
       if(i>=count) {light.intensity=0;continue;}
       const r=selection[i];
       light.color.set(r.variant.color);
@@ -49,8 +54,17 @@ export function lightRig(scene, renderer, buildings, settings) {
       light.intensity=r.brightness/Math.sqrt(Math.max(1,count*.61));
       total+=light.intensity;
     }
-    primary.castShadow=settings.shadows && settings.lighting;
-    primary.shadow.needsUpdate=primary.castShadow && (count>0 || !primary.shadow.map);
+    // Cube depth is independent of intensity, colour and the viewing camera.
+    // Rebuild it on a moving source, a displaced building or a profile change.
+    const enabled=limits.shadows && settings.shadows && settings.lighting;
+    const dirty=primary.shadow.needsUpdate || !primary.castShadow || !primary.shadow.map || !shadowPosition.equals(primary.position) ||
+      buildings.some((b,i)=>versions[i]!==b.damage.geometryVersion);
+    primary.castShadow=enabled;
+    primary.shadow.needsUpdate=enabled && dirty;
+    if(primary.shadow.needsUpdate){
+      shadowPosition.copy(primary.position);
+      for(let i=0;i<buildings.length;i++) versions[i]=buildings[i].damage.geometryVersion;
+    }
     const target=1.05/(1+Math.min(.33,total/14000));
     exposure+=(target-exposure)*(1-Math.exp(-dt*(target<exposure?9:3)));
     renderer.toneMappingExposure=exposure;

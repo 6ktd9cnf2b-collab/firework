@@ -59,12 +59,12 @@ export function createWater(scene, renderer) {
   plane.position.y = waterline;
   scene.add(plane);
   const angles = new T.Euler(0, 0, 0, 'YXZ');
-  return (camera, time, enabled) => {
+  return (camera, time, enabled, scale) => {
     shader.uniforms.time.value = time;
     renderer.getDrawingBufferSize(size);
     shader.uniforms.enabled.value=enabled;
     if(!enabled) return;
-    target.setSize(Math.ceil(size.x * .58), Math.ceil(size.y * .58));
+    target.setSize(Math.ceil(size.x * scale), Math.ceil(size.y * scale));
     mirror.copy(camera);
     mirror.position.y = 2 * waterline - camera.position.y;
     angles.setFromQuaternion(camera.quaternion, 'YXZ');

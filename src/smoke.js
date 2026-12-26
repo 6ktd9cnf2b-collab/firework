@@ -1,3 +1,4 @@
+import { budget } from './quality.js';
 import * as T from 'three';
 import { drift } from './flight.js';
 
@@ -41,18 +42,31 @@ export function createSmoke(scene,settings) {
   texture.needsUpdate=true;
   const plane=new T.PlaneGeometry();
   const pool=[];
+  function oldest(){
+    let choice;
+    for(const c of pool) if(c.mesh.visible && (!choice || c.age>choice.age)) choice=c;
+    return choice;
+  }
+  function count(){
+    let n=0;
+    for(const c of pool) if(c.mesh.visible) n++;
+    return n;
+  }
+  function trim(limit){
+    let n=count();
+    while(n>limit){oldest().mesh.visible=false;n--;}
+    return n;
+  }
   function emit(r){
     if(!settings.smoke) return;
-    let item=pool.find(c=>!c.mesh.visible);
+    const limit=budget(settings).smoke;
+    let item=trim(limit)===limit ? oldest() : pool.find(c=>!c.mesh.visible);
     if(!item) {
-      if(pool.length>=18) item=pool.reduce((a,b)=>a.age>b.age?a:b);
-      else {
-        const mesh=new T.Mesh(plane,spriteMaterial(texture));
-        mesh.frustumCulled=false;
-        scene.add(mesh);
-        item={mesh,origin:new T.Vector3()};
-        pool.push(item);
-      }
+      const mesh=new T.Mesh(plane,spriteMaterial(texture));
+      mesh.frustumCulled=false;
+      scene.add(mesh);
+      item={mesh,origin:new T.Vector3()};
+      pool.push(item);
     }
     const {mesh}=item;
     item.origin.copy(r.pos);
@@ -72,7 +86,7 @@ export function createSmoke(scene,settings) {
     }
   }
   function update(lamps) {
-    const density=.6/Math.sqrt(Math.max(1,pool.filter(c=>c.mesh.visible).length*.32));
+    const density=.6/Math.sqrt(Math.max(1,trim(budget(settings).smoke)*.32));
     for(const {mesh,age,shift,radius,origin} of pool) {
       if(!mesh.visible) continue;
       const u=mesh.material.uniforms;
@@ -95,7 +109,7 @@ export function createSmoke(scene,settings) {
     }
   }
   return {emit,step,update,reset(){for(const item of pool) item.mesh.visible=false;},
-    get count(){return pool.filter(c=>c.mesh.visible).length;},
+    get count(){return count();},
     get centers(){return pool.filter(c=>c.mesh.visible).map(c=>c.mesh.position.toArray());}
   };
 }

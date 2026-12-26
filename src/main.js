@@ -1,3 +1,4 @@
+import { budget } from './quality.js';
 import { preferences } from './preferences.js';
 import { createSmoke } from './smoke.js';
 import { lightRig } from './light.js';
@@ -27,10 +28,10 @@ function boot() {
   createGreenery(scene);
   const residence = createResidence(scene);
   const buildings = [structure(scene,house),structure(scene,residence)];
-  const settings={lighting:true,shadows:true,reflections:true,smoke:true,wind:1};
+  const settings={quality:'high',lighting:true,shadows:true,reflections:true,smoke:true,wind:1};
   const smoke = createSmoke(scene,settings);
   const lighting=lightRig(scene,renderer,buildings,settings);
-  const sparks = createSparks(scene,renderer);
+  const sparks = createSparks(scene,renderer,settings);
   const sound = new Sound(camera);
   const events = new EventTarget();
   const flight = new Flight({
@@ -82,7 +83,7 @@ function boot() {
     sound.update();
     harbor(elapsed);
     mark?.('lightingSmokeAndSky');
-    water(camera,elapsed,settings.reflections);
+    water(camera,elapsed,settings.reflections,budget(settings).reflection);
     mark?.('reflections');
     renderer.render(scene,camera);
     mark?.('mainPass');

@@ -1,3 +1,4 @@
+import { detail, tailPoints } from './quality.js';
 import * as T from 'three';
 import { radii, flightPoint, shapes, patternAge, drift } from './flight.js';
 import { halo } from './pier.js';
@@ -5,22 +6,21 @@ import { halo } from './pier.js';
 const additive = { transparent:true, depthWrite:false, blending:T.AdditiveBlending };
 // Each row represents one ballistic strand. A vertex evaluates a slightly older
 // sample of the same trajectory, so tails never depend on the display refresh rate.
-const stride = 96;
+const tailOffsets=Array.from({length:tailPoints},(_,i)=>{
+  const s=i/tailPoints;
+  return {s,x:Math.sin(i*53)*s*.19,y:-s*s*.33,z:Math.cos(i*13)*s*.2};
+});
 function sparkGeometry() {
   const geo = new T.BufferGeometry();
-  const data = new Float32Array(420*stride*3);
-  for(let i=0;i<data.length/3;i++) {
-    data[i*3] = Math.floor(i/stride);
-    data[i*3+1] = (i%stride)/(stride-1);
-    data[i*3+2] = i;
-  }
-  geo.setAttribute('position',new T.BufferAttribute(data,3));
+  // gl_VertexID supplies the trajectory index. Three uses the attribute count
+  // to bound the draw range, so no per-particle position upload is needed.
+  geo.setAttribute('position',new T.BufferAttribute(new Uint8Array(410*96),1));
   geo.boundingSphere=new T.Sphere(new T.Vector3(),100);
   return geo;
 }
 
 const burstVertex = `
-uniform float wind, clock, radius, shape, alt, duration, seed, height, tail;
+uniform float samples, wind, clock, radius, shape, alt, duration, seed, height, tail;
 uniform vec3 tint, second;
 varying vec3 vColor;
 float rand(float x){
@@ -29,7 +29,10 @@ float rand(float x){
   return fract((p.x+p.y)*p.z);
 }
 void main() {
-  float i=position.x, s=position.y, j=position.z;
+  float index=float(gl_VertexID);
+  float i=floor(index/samples);
+  float s=mod(index,samples)/(samples-1.);
+  float j=i*96.+floor(s*95.+.5);
   float n=rand(i), f=rand(i+432.), r=rand(i+820.), b=rand(j+43.);
   float a=6.283185*n, y=2.*f-1.;
   float horizontal=sqrt(1.-y*y);
@@ -121,14 +124,16 @@ void main(){
 }`;
 
 function makeLayer(geometry) {
-  const uniforms = Object.fromEntries(['wind','clock','radius','shape','alt','duration','seed','height','tail','tint','second']
+  const uniforms = Object.fromEntries(['samples','wind','clock','radius','shape','alt','duration','seed','height','tail','tint','second']
     .map(name=>[name,{value:0}]));
+  uniforms.tint.value=new T.Color();
+  uniforms.second.value=new T.Color();
   const burst = new T.Points(geometry,new T.ShaderMaterial({
     ...additive, uniforms, vertexShader:burstVertex, fragmentShader:sparkFragment
   }));
   burst.frustumCulled=false;
   const path = new T.BufferGeometry();
-  path.setAttribute('position',new T.BufferAttribute(new Float32Array(3*220),3).setUsage(T.DynamicDrawUsage));
+  path.setAttribute('position',new T.BufferAttribute(new Float32Array(3*tailPoints),3).setUsage(T.DynamicDrawUsage));
   const tail = new T.Points(path,new T.ShaderMaterial({
     ...additive,uniforms:{tint:uniforms.tint, fade:{value:1},height:uniforms.height},
     vertexShader:`
@@ -136,7 +141,7 @@ function makeLayer(geometry) {
     uniform vec3 tint;
     uniform float fade,height;
     void main(){
-      float i=float(gl_VertexID), s=i/220.;
+      float i=float(gl_VertexID), s=i/${tailPoints}.;
       vec4 p=modelViewMatrix*vec4(position,1.);
       gl_Position=projectionMatrix*p;
       gl_PointSize=clamp((i==0.?22.:4.+2.*sin(i*54.))*height/800.*50./max(4.,-p.z),1.6,42.);
@@ -150,15 +155,15 @@ function makeLayer(geometry) {
   return {group,burst,tail,glow,uniforms};
 }
 
-export function createSparks(scene,renderer) {
+export function createSparks(scene,renderer,settings) {
   const geo=sparkGeometry();
   const pool=[];
   const point=new T.Vector3();
   const stats={particles:0,lights:0,blooms:0};
   function update(active) {
     const height=renderer.domElement.height;
-    const strands=active.length>14?110:active.length>6?200:410;
-    geo.setDrawRange(0,stride*strands);
+    const {samples,strands}=detail(settings,active.length);
+    geo.setDrawRange(0,samples*strands);
     stats.particles=stats.lights=stats.blooms=0;
 
     for (let k=0;k<active.length;k++) {
@@ -171,9 +176,9 @@ export function createSparks(scene,renderer) {
       const {group,burst,tail,glow,uniforms:u}=pool[k];
       group.visible=true;
       const t=age-variant.flight, radius=radii[size];
-      const color=new T.Color(variant.color);
-      u.tint.value=color;
-      u.second.value=new T.Color(variant.secondary);
+      const color=u.tint.value.set(variant.color);
+      u.second.value.set(variant.secondary);
+      u.samples.value=samples;
       u.height.value=height;
       u.seed.value=seed%8192;
       u.wind.value=rocket.wind*drift;
@@ -194,9 +199,9 @@ export function createSparks(scene,renderer) {
         const attr=tail.geometry.attributes.position;
         const count=Math.min(attr.count,Math.floor(age*320)+1);
         for(let i=0;i<count;i++) {
-          const s=i/attr.count;
+          const {s,x,y,z}=tailOffsets[i];
           flightPoint(rocket,Math.min(variant.flight,age)-s*.68*rocket.scale.trail,point);
-          attr.setXYZ(i,point.x+Math.sin(i*53)*s*.19,point.y-s*s*.33,point.z+Math.cos(i*13)*s*.2);
+          attr.setXYZ(i,point.x+x,point.y+y,point.z+z);
         }
         attr.needsUpdate=true;
         tail.geometry.setDrawRange(0,count);

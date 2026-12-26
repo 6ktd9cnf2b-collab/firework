@@ -6,7 +6,7 @@
   overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
   background:#0b101df5; padding:14px 18px 17px; font-size:13px; border-radius:17px;
 }
-#preferences header,#reduced,#preferences .wind { display:flex; align-items:center; justify-content:space-between }
+#preferences header,#reduced,#preferences :is(.wind, #qualitySlot) { display:flex; align-items:center; justify-content:space-between }
 #preferences header { font-size:17px; font-weight:650; margin-bottom:8px }
 #preferences header button { width:32px; height:32px; color:var(--dim); margin-right:-5px }
 #preferences .mixer label { display:grid; grid-template-columns:74px minmax(0,1fr) 46px; gap:8px; align-items:center; min-height:34px }
@@ -21,12 +21,14 @@
 #reduced i::before { content:''; display:block; width:13px; height:13px; border-radius:50%; background:white }
 #reduced[aria-pressed=true] i { background:var(--gold) }
 #reduced[aria-pressed=true] i::before { background:#231912; transform:translateX(13px) }
-#preferences .wind { gap:5px }
-#preferences .wind strong { margin-right:auto; font-weight:550 }
-#preferences .wind button { font-size:18px; width:42px; height:34px; border-color:var(--stroke) }
-#preferences .wind [data-wind="0"] { width:84px; font-size:13px }
-#preferences .wind [aria-pressed=true] { background:#ffc56b18; border-color:#ffc56b88; color:var(--gold) }
-#qualitySlot:not(:empty) { border-top:1px solid var(--stroke); margin-top:12px; padding-top:12px }
+#preferences :is(.wind, #qualitySlot) { gap:5px }
+#preferences :is(.wind, #qualitySlot) strong { margin-right:auto; font-weight:550 }
+#preferences :is(.wind, #qualitySlot) button { font-size:18px; width:42px; height:34px; border-color:var(--stroke) }
+#preferences :is(.wind, #qualitySlot) [data-wind="0"] { width:84px; font-size:13px }
+#preferences :is(.wind, #qualitySlot) [aria-pressed=true] { background:#ffc56b18; border-color:#ffc56b88; color:var(--gold) }
+#qualitySlot { border-top:1px solid var(--stroke); margin-top:12px; padding-top:12px }
+#preferences #qualitySlot button { font-size:13px; width:65px }
+#preferences #qualitySlot [data-quality="balanced"] { width:108px }
 @media(max-width:670px) {
   #preferences { --offset:63px; right:10px; padding-inline:15px }
   #preferences .mixer label { min-height:39px }

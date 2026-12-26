@@ -25,7 +25,11 @@ export function preferences(sound, settings) {
       <button data-wind="0">Windstill</button>
       <button data-wind="1" aria-label="Nach rechts" title="Nach rechts">→</button>
     </div>
-    <div id="qualitySlot"></div>`;
+    <div id="qualitySlot" role="group" aria-label="Grafikprofil">
+      <strong>Grafikprofil</strong>
+      <button data-quality="high">Hoch</button>
+      <button data-quality="balanced">Ausgewogen</button>
+    </div>`;
   document.querySelector('#hud').append(panel);
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-controls', panel.id);
@@ -49,16 +53,23 @@ export function preferences(sound, settings) {
     sound.setReduced(next);
     reduced.setAttribute('aria-pressed', String(next));
   };
-  const directions = panel.querySelectorAll('[data-wind]');
-  function syncWind() {
-    directions.forEach(el => el.setAttribute('aria-pressed', String(+el.dataset.wind === settings.wind)));
+  settings.quality ??= 'high';
+  function choice(key, parse) {
+    const choices = panel.querySelectorAll(`[data-${key}]`);
+    function sync() {
+      choices.forEach(el => el.setAttribute('aria-pressed', String(parse(el.dataset[key]) === settings[key])));
+    }
+    choices.forEach(el => {
+      el.onclick = () => {
+        settings[key] = parse(el.dataset[key]);
+        sync();
+      };
+    });
+    sync();
+    return sync;
   }
-  directions.forEach(el => {
-    el.onclick = () => {
-      settings.wind = Number(el.dataset.wind);
-      syncWind();
-    };
-  });
+  const syncWind = choice('wind', Number);
+  const syncQuality = choice('quality', String);
 
   function close(restore = true) {
     panel.hidden = true;
@@ -71,6 +82,7 @@ export function preferences(sound, settings) {
       document.querySelector('#help').click();
     }
     syncWind();
+    syncQuality();
     panel.hidden = false;
     panel.scrollTop = 0;
     button.setAttribute('aria-expanded', 'true');

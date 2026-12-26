@@ -4,7 +4,8 @@ import { workload } from './workload.js';
 const nextFrame = () => new Promise(requestAnimationFrame);
 const now = () => performance.now();
 
-export async function benchmark(app, {scenario, warmup, seconds, slowMs}) {
+export async function benchmark(app, {scenario, warmup, seconds, slowMs, quality='high'}) {
+  app.settings.quality=quality;
   const gl = app.renderer.getContext();
   const seed = 1641;
   const job = workload(app,scenario,seed);
@@ -70,7 +71,7 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs}) {
   for (const {query} of pending) gl.deleteQuery(query);
   const frameMs=distribution(frame);
   return {
-    profile:'Hoch',resolution:[gl.drawingBufferWidth,gl.drawingBufferHeight],
+    profile:quality==='balanced'?'Ausgewogen':'Hoch',resolution:[gl.drawingBufferWidth,gl.drawingBufferHeight],
     renderer:gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER),
     placeholders:job.placeholders, seed, samples:frame.length, frameMs, ...verdict(frameMs),
     cpuSubmissionMs:distribution(cpu), gpuMs:disjoint?null:distribution(gpu),

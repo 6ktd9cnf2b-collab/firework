@@ -7,10 +7,10 @@ import { withScene } from './browser.mjs';
 const scenarios = ['single', 'finale', 'collapse'];
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { quick: { type: 'boolean' }, slow: { type: 'boolean' } },
+  options: { balanced: { type: 'boolean' }, quick: { type: 'boolean' }, slow: { type: 'boolean' } },
 });
 if (positionals.length > 1 || (positionals.length && !scenarios.includes(positionals[0]))) {
-  throw Error('Aufruf: npm run bench -- [single|finale|collapse] [--quick] [--slow]');
+  throw Error('Aufruf: npm run bench -- [single|finale|collapse] [--quick] [--slow] [--balanced]');
 }
 
 function command(file, ...args) {
@@ -40,11 +40,12 @@ await mkdir('reports', { recursive: true });
 for (const scenario of positionals.length ? positionals : scenarios) {
   const options = {
     scenario,
+    quality: values.balanced ? 'balanced' : 'high',
     warmup: values.quick ? 0.3 : 15,
     seconds: values.quick ? 5.5 : 60,
     slowMs: values.slow ? 38 : 0,
   };
-  const path = `reports/${scenario}.json`;
+  const path = `reports/${scenario}${values.balanced ? '-balanced' : ''}.json`;
   console.log(`Starte ${scenario} (${options.warmup} s Aufwärmzeit, ${options.seconds} s Messung)`);
   const report = await withScene(async (page, browser) => ({
     ...host, timestamp: new Date().toISOString(), chromium: browser.version(), ...options,
