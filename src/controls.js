@@ -8,7 +8,7 @@ const sizes = ['Klein','Mittel','Groß','Gigantisch'];
 const modes = {overview:'Übersicht',follow:'Verfolgung',free:'Frei'};
 const pressed = (selector, value) => $(selector).setAttribute('aria-pressed',String(value));
 
-export function controls({camera,rig,flight,sound,reset}) {
+export function controls({camera,rig,flight,sound,reset,settings}) {
   const aim = $('#aim'), canvas = $('#view'), hud = $('#hud');
   const state = { damage:true,type:0,size:0,salvo:false,target:new Vector3(5,16,1.8) };
   const ray = new Raycaster(), plane=new Plane(new Vector3(0,0,1),-1.8);

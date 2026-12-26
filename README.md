@@ -41,6 +41,7 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 | C | Übersicht, Verfolgung, freie Kamera |
 | Ziehen, Mausrad, W A S D, Q E | In der freien Kamera umsehen, zoomen, bewegen und Höhe ändern |
 | 7 / 8 / 9 | Kai, gegenüberliegendes Ufer, Dächer. Mit Umschalttaste die aktuelle Kamera im jeweiligen Platz speichern. |
+| V | Windrichtung wechseln oder Windstille einstellen |
 | X | Gebäudeschäden ein- oder ausschalten |
 | M / F / H | Ton, Vollbild oder Bedienleiste umschalten |
 | R | Laufende Starts stoppen und Szene bei gleicher Auswahl zurücksetzen |

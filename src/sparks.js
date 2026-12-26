@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { radii, flightPoint, shapes, patternAge } from './flight.js';
+import { radii, flightPoint, shapes, patternAge, drift } from './flight.js';
 import { halo } from './pier.js';
 
 const additive = { transparent:true, depthWrite:false, blending:T.AdditiveBlending };
@@ -15,11 +15,12 @@ function sparkGeometry() {
     data[i*3+2] = i;
   }
   geo.setAttribute('position',new T.BufferAttribute(data,3));
+  geo.boundingSphere=new T.Sphere(new T.Vector3(),100);
   return geo;
 }
 
 const burstVertex = `
-uniform float clock, radius, shape, alt, duration, seed, height, tail;
+uniform float wind, clock, radius, shape, alt, duration, seed, height, tail;
 uniform vec3 tint, second;
 varying vec3 vColor;
 float rand(float x){
@@ -91,7 +92,7 @@ void main() {
     sparkColor=smoothstep(stage,stage+.4,age);
   }
   vec3 bend=vec3(0.,-age*age*fall,0.);
-  bend.x+=.38*age*age+sin(age*4.+a)*age*.12;
+  bend.x+=wind*.28*age*age+sin(age*4.+a)*age*.12;
   bend+=vec3(b-.5,rand(j+60.)-.5,rand(j+90.)-.5)*scale*l*age*.52;
   p+=bend*(radius/9.2);
   vec4 eye=modelViewMatrix*vec4(p,1.);
@@ -99,10 +100,13 @@ void main() {
   float px=clamp(height/900.*50./max(4.,-eye.z),.65,4.);
   float head=1.-step(.001,s);
   float glitter=.55+.45*sin(clock*(14.+r*15.)+j*21.);
-  float fade=(1.-smoothstep(endAt*.46,endAt,life))*(1.-smoothstep(.0,1.,l));
+  float cooling=smoothstep(.44,.94,life);
+  float fade=(1.-smoothstep(endAt*.48,endAt,life))*(1.-smoothstep(.0,1.,l));
+  fade*=1.-head*.92*smoothstep(.21,.57,life);
   vec3 c=mix(tint,second,clamp(sparkColor+head*.2,0.,1.));
   float spark=step(.93,b)*smoothstep(.1,.45,life);
   c=mix(c,vec3(1.,.96,.82),spark*.78+.12*head);
+  c=mix(c,vec3(1.,.51,.21),cooling*.55);
   vColor=c*fade*(.22+.78*glitter)*(.33+.9*r+spark*1.1+head*1.6)
           *mix(.26,1.,smoothstep(.01,.29,age));
   if(shape>1.5) vColor*=shape>3.5 && shape<4.5?.24:.59;
@@ -117,7 +121,7 @@ void main(){
 }`;
 
 function makeLayer(geometry) {
-  const uniforms = Object.fromEntries(['clock','radius','shape','alt','duration','seed','height','tail','tint','second']
+  const uniforms = Object.fromEntries(['wind','clock','radius','shape','alt','duration','seed','height','tail','tint','second']
     .map(name=>[name,{value:0}]));
   const burst = new T.Points(geometry,new T.ShaderMaterial({
     ...additive, uniforms, vertexShader:burstVertex, fragmentShader:sparkFragment
@@ -172,6 +176,7 @@ export function createSparks(scene,renderer) {
       u.second.value=new T.Color(variant.secondary);
       u.height.value=height;
       u.seed.value=seed%8192;
+      u.wind.value=rocket.wind*drift;
       u.clock.value=patternAge(rocket);
       u.duration.value=variant.duration;
       u.tail.value=variant.trail*rocket.scale.trail;

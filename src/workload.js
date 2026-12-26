@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 
-export function workload({camera,buildings,flight,sparks,ui}, scenario, seed) {
+export function workload({camera,buildings,flight,sparks,smoke,ui}, scenario, seed) {
   const collapse = scenario === 'collapse';
   const count = scenario === 'single' ? 1 : 25;
   ui.state.damage=collapse;
@@ -24,7 +24,7 @@ export function workload({camera,buildings,flight,sparks,ui}, scenario, seed) {
     counts(){
       const bodies=buildings.reduce((n,b)=>n+b.damage.moving,0);
       const moving=buildings.filter(b=>b.damage.moving>0).length;
-      return {...sparks.stats,lights:5+sparks.stats.lights,bodies,dust:buildings.reduce((n,b)=>n+b.motes,0),
+      return {...sparks.stats,lights:5+sparks.stats.lights,bodies,smoke:smoke.count,dust:buildings.reduce((n,b)=>n+b.motes,0),
         concurrentCollapses:sparks.stats.blooms===25 ? moving : 0};
     }
   };

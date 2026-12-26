@@ -38,7 +38,8 @@ export function patternAge(rocket) {
   return transition+(age-transition*scale.expansion)*(1-.36)/(scale.afterglow-.36*scale.expansion);
 }
 const hz = 120;
-const acceleration = new Vector3(1.35, -9.81, -.55); // crosswind and gravity
+export const drift = 1.35;
+const acceleration = new Vector3(0, -9.81, 0); // crosswind and gravity
 
 // Solve the starting velocity for a fixed arrival point. The same trajectory
 // drives the preview, the rocket and samples along the fading trail.
@@ -46,15 +47,18 @@ export function flightPoint(rocket, t, out = new Vector3()) {
   const end = rocket.variant.flight;
   if (t <= 0) return out.copy(launchPad);
   if (t >= end) return out.copy(rocket.target);
+  acceleration.x=drift*rocket.wind;
+  acceleration.z=-.55*rocket.wind;
   return out.lerpVectors(launchPad, rocket.target, t / end)
     .addScaledVector(acceleration, .5 * t * (t - end));
 }
 
 export class Flight {
-  constructor({ onBurst, onLaunch, onStep, seed = 1641 } = {}) {
+  constructor({ onBurst, onLaunch, onStep, wind = () => 1, seed = 1641 } = {}) {
     this.onBurst = onBurst;
     this.onLaunch = onLaunch;
     this.onStep = onStep;
+    this.wind = wind;
     this.seed = seed;
     this.active = [];
     this.pending = [];
@@ -73,7 +77,7 @@ export class Flight {
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0;
     const startTick = this.tick + Math.max(0, Math.ceil(delay * hz));
     const rocket = {
-      id: ++this.nextId, type, variant: variants[type], size, seed: this.state, scale:scales[size],
+      id: ++this.nextId, wind:this.wind(), type, variant: variants[type], size, seed: this.state, scale:scales[size],
       startTick, start: startTick / hz, age: 0, opened: false,
       pos: launchPad.clone(), target: target.clone(),
     };
@@ -102,6 +106,7 @@ export class Flight {
       for (let i = 0; i < this.active.length; i++) {
         const r = this.active[i];
         r.age = (this.tick - r.startTick) / hz;
+        r.wind=this.wind();
         if (!r.opened) {
           flightPoint(r, r.age, r.pos);
           if (r.age >= r.variant.flight) {
