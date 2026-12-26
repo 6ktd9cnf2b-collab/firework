@@ -27,7 +27,16 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 3. Eine Testfassade beschädigen, den Einsturz beobachten und die Szene in höchstens zwei Sekunden zurücksetzen.
 4. Dieselbe Salve mit ausgeschalteter Zerstörung aus der freien Kamera verfolgen.
 
-Sobald das [Grundprojekt](https://github.com/6ktd9cnf2b-collab/firework/issues/2) läuft, können [Leistungsmessung](https://github.com/6ktd9cnf2b-collab/firework/issues/3) und [Raketenflug](https://github.com/6ktd9cnf2b-collab/firework/issues/4) parallel beginnen. Danach folgen [Steuerung und Kamera](https://github.com/6ktd9cnf2b-collab/firework/issues/5) sowie die [erste zerstörbare Fassade](https://github.com/6ktd9cnf2b-collab/firework/issues/6).
+| Eingabe | Aktion |
+| --- | --- |
+| Klick in die Szene | Öffnungspunkt am Fadenkreuz setzen |
+| 1 / 2 und − / + | Goldweide oder blaue Kugel wählen und Größe ändern |
+| Leertaste | Zünden |
+| B | Zwischen Einzelstart und Fünfersalve wechseln |
+| C | Übersicht, Verfolgung, freie Kamera |
+| Ziehen, Mausrad, W A S D, Q E | In der freien Kamera umsehen, zoomen, bewegen und Höhe ändern |
+| M / F / H | Ton, Vollbild oder Bedienleiste umschalten |
+| R | Laufende Starts stoppen und Szene bei gleicher Auswahl zurücksetzen |
 
 ## Meilensteine
 

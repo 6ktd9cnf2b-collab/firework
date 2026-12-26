@@ -43,3 +43,31 @@ await withScene(async page => {
   assert.deepEqual(result.after,{particles:0,lights:0,blooms:0});
   console.log('Both effects rendered and expired');
 });
+
+await withScene(async page => {
+  await page.keyboard.press('2');
+  await page.click('#more');
+  await page.mouse.click(755,430);
+  await page.click('#camera');
+  await page.click('#salvo');
+  await page.keyboard.press('Space');
+  const before = await page.evaluate(() => {
+    const {flight, frame, rig, ui} = window.firework;
+    frame(.31);
+    return [flight.active.length,flight.pending.length,rig.mode,ui.state.size,ui.state.target.y];
+  });
+  assert.deepEqual(before.slice(0,4),[2,3,'follow',3]);
+  assert.ok(before[4]<9 && before[4]>3);
+  await page.keyboard.press('r');
+  const after = await page.evaluate(() => {
+    const {flight,frame,rig,ui} = window.firework;
+    frame(1);
+    return [flight.active.length,flight.pending.length,rig.mode,ui.state.size,ui.state.type,ui.state.salvo];
+  });
+  assert.deepEqual(after,[0,0,'overview',3,1,true]);
+  await page.keyboard.press('h');
+  assert.equal(await page.isVisible('#fire'),false);
+  await page.keyboard.press('h');
+  assert.equal(await page.isVisible('#fire'),true);
+  console.log('UI, launch queue, follow, aim and reset OK');
+});

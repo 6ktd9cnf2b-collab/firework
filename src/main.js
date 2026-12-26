@@ -1,3 +1,5 @@
+import { CameraRig } from './camera.js';
+import { controls } from './controls.js';
 import { Flight } from './flight.js';
 import { Sound } from './sound.js';
 import { createSparks } from './sparks.js';
@@ -11,6 +13,7 @@ function boot() {
   const renderer = new T.WebGLRenderer({ canvas: document.querySelector('#view'), antialias: true, powerPreference: 'high-performance' });
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(48, 1, .15, 750);
+  const rig = new CameraRig(camera);
   const harbor = createHarbor(scene);
   const water = createWater(scene, renderer);
   createPier(scene);
@@ -19,7 +22,7 @@ function boot() {
   const sound = new Sound();
   const events = new EventTarget();
   const flight = new Flight({
-    onLaunch: r => sound.launch(r),
+    onLaunch: r => { rig.track(r); sound.launch(r); },
     onBurst: r => {
       sound.burst(r);
       events.dispatchEvent(new CustomEvent('burst',{detail:r}));
@@ -31,8 +34,7 @@ function boot() {
     sound.reset();
     flight.reset();
     sparks.update(flight.active);
-    camera.position.set(0,7,48);
-    camera.lookAt(0,11,-8);
+    rig.reset();
   }
   function resize() {
     camera.aspect = innerWidth/innerHeight;
@@ -40,10 +42,12 @@ function boot() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.max(1,1920/innerWidth)));
     renderer.setSize(innerWidth,innerHeight,false);
   }
+  let benchmarking = false;
   function frame(dt) {
     elapsed += dt;
     flight.advance(dt);
     sparks.update(flight.active);
+    if(!benchmarking) {rig.update(dt); ui.update();}
     harbor(elapsed);
     water(camera,elapsed);
     renderer.render(scene,camera);
@@ -51,19 +55,19 @@ function boot() {
   resize();
   reset();
   window.addEventListener('resize',resize);
-  document.querySelector('#reset').onclick = reset;
-  window.addEventListener('keydown', e => { if(e.code === 'KeyR') reset(); });
+  const ui = controls({camera,rig,flight,sound,reset});
   if (new URLSearchParams(location.search).has('test')) {
-    window.firework = { flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
-    window.firework.benchmark = options => benchmark(window.firework,options);
+    window.firework = { ui, rig, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
+    window.firework.benchmark = options => {
+      benchmarking = true;
+      return benchmark(window.firework,options);
+    };
     frame(0);
   } else {
-    window.addEventListener('keydown', e => {
-      if(e.code === 'Space' && !e.repeat) {
-        sound.unlock();
-        flight.launch({type:e.shiftKey?1:0,size:e.shiftKey?2:0});
-      }
-    });
+    // A silent opening pair shows both silhouettes before the first player launch.
+    flight.launch({size:2,target:new T.Vector3(-10,19,1)});
+    flight.launch({size:1,type:1,target:new T.Vector3(11,18,1)});
+    frame(2.24);
     let last = performance.now();
     renderer.setAnimationLoop(now => {
       frame(Math.min(.1,Math.max(0,(now-last)/1000)));

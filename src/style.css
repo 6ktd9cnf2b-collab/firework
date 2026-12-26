@@ -1,4 +1,69 @@
-body{margin:0;color:white;background:#060a16;font-family:system-ui,sans-serif;overflow:hidden}
-#view{display:block;width:100vw;height:100dvh}
-#hud{position:absolute;inset:auto 0 24px;text-align:center}
-#error{position:absolute;inset:30%;font-size:20px}
+:root { color-scheme:dark; --gold:#ffc56b; --dim:#bcc5d4; --stroke:rgba(210,222,255,.17) }
+* { box-sizing:border-box }
+body { margin:0; color:white; background:#060a16; font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; overflow:hidden; user-select:none }
+#view { display:block; width:100vw; height:100dvh; cursor:crosshair; touch-action:none }
+body.clean #view { cursor:none }
+#hud { position:absolute; inset:0; pointer-events:none; background:linear-gradient(0deg,#02081299,transparent 23%,transparent 87%,#06071466) }
+button { font:inherit; font-weight:550; color:inherit; background:none; cursor:pointer; padding:0; border:1px solid transparent; border-radius:10px; height:46px; display:flex; align-items:center; justify-content:center; gap:9px; transition:background .15s,transform .15s }
+button:focus-visible { outline:2px solid white; outline-offset:2px }
+button:disabled { opacity:.32; cursor:default }
+button:enabled:hover { background:#ffffff19 }
+button:active { transform:scale(.965) }
+svg { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; width:19px; height:19px }
+.glass { pointer-events:auto; background:#0b101de8; border:1px solid var(--stroke); box-shadow:0 6px 24px #01041038,inset 0 1px 0 #ffffff08; backdrop-filter:blur(16px); border-radius:13px }
+#brand { position:absolute; top:24px; left:30px; font-size:23px; font-weight:700; letter-spacing:-.9px; display:flex; align-items:center; gap:9px }
+#brand svg { color:var(--gold); width:36px; height:36px; stroke-width:2.4 }
+#tools { position:absolute; right:26px; top:21px; display:flex; gap:10px }
+#camera { padding:0 16px; height:42px; font-size:13px }
+#camera:hover { background:#232b3e }
+.icons { display:flex; padding:2px 4px }
+.icons button { width:40px; height:36px }
+#mute[aria-pressed=true] #muted,#mute[aria-pressed=false] #waves { display:none }
+aside { position:absolute; top:75px; right:26px; width:305px; max-height:60vh; overflow:auto; padding:20px; z-index:5; font-size:13px }
+aside strong { font-size:17px }
+aside p { line-height:1.5; color:var(--dim) }
+dl { margin:0; display:grid; grid-template-columns:1fr auto; line-height:2.15 }
+dd { margin:0; font-weight:600; color:var(--gold); text-align:right }
+#aim { width:26px; height:26px; border:1px solid #ffffffa6; border-radius:50%; position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; box-shadow:0 0 5px #0005; transition:opacity .2s }
+#aim i { width:5px; height:5px; border-radius:50%; background:var(--gold); box-shadow:0 0 7px var(--gold) }
+#aim::before,#aim::after { content:''; position:absolute; width:5px; height:1px; background:white }
+#aim::before { left:-3px } #aim::after { right:-3px }
+#notice { position:absolute; top:90px; left:50%; transform:translateX(-50%); background:#080f1ddb; padding:9px 16px; border-radius:20px }
+#notice:empty { display:none }
+section { position:absolute; bottom:max(22px,4vh); left:50%; transform:translateX(-50%); text-align:center }
+#tip { font-size:12px; text-shadow:0 1px 5px black; color:#e4e9f3; margin-bottom:13px; font-weight:500; white-space:nowrap }
+#tip b { margin:0 10px }
+#dock,.group { display:flex; align-items:center; gap:6px; white-space:nowrap }
+#dock { padding:10px; gap:10px; border-radius:19px }
+#rockets button { padding:0 13px 0 9px; color:#e2e8f4 }
+#rockets svg { width:33px; height:33px }
+[data-type="0"] svg { color:var(--gold); filter:drop-shadow(0 0 4px #ffae4166) }
+[data-type="1"] svg { color:#7eb9ff; filter:drop-shadow(0 0 4px #479aff77) }
+#dock [aria-pressed=true] { border-color:#ffc56b91; background:#fdb44c1f; color:var(--gold) }
+#rockets [data-type="1"][aria-pressed=true] { border-color:#72aff7ae; background:#508ee52b; color:#a0caff }
+#size { border-inline:1px solid var(--stroke); padding-inline:12px; gap:0 }
+#size button { font-size:20px; width:30px; height:31px; border-radius:8px; background:#ffffff0b; border-color:#ffffff12 }
+#size button:enabled:hover { background:#ffffff25 }
+#size span { width:90px; font-size:13px }
+#size i { display:flex; gap:3px; justify-content:center; margin-top:6px }
+#size b { width:11px; height:3px; background:#42495b; border-radius:3px }
+#size .lit { background:var(--gold) }
+#salvo { padding:0 11px }
+#fire { background:var(--gold); color:#24170b; padding:0 17px; font-weight:700; font-size:15px; box-shadow:0 2px 18px #ffa93b21 }
+#fire:hover { background:#ffda90 }
+#fire svg { stroke-width:2 }
+kbd { font:17px/16px system-ui; height:21px; border:1px solid #47240355; border-radius:5px; width:26px; margin-left:6px }
+#error { position:absolute; inset:30%; font-size:20px }
+@media(max-width:850px) {
+  #dock{gap:4px;padding:7px} #size{padding-inline:6px} #size span{width:72px} #fire{padding:0 11px}
+  #fire kbd{display:none} #rockets button{padding:0 7px} button{gap:5px;font-size:13px}
+}
+@media(max-width:670px) {
+  #brand{top:14px;left:12px;font-size:0} #tools{top:12px;right:10px;gap:6px}
+  #camera{padding:0 9px} .icons button{width:32px}
+  #dock{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #rockets{grid-column:span 2;justify-content:space-between} #rockets button{flex:1}
+  #size{border:0} #fire{grid-column:span 2} section{bottom:12px}
+  #tip{font-size:11px;margin-bottom:8px} button{height:36px}
+}
+@media(max-height:520px){#tip{display:none} section{bottom:6px} #tools,#brand{top:8px}}
