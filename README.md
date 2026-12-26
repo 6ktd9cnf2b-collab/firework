@@ -1,0 +1,36 @@
+# Firework
+
+Eine goldene Weide fällt über dem Kai in langen Bögen auseinander. Im Rauch öffnet sich ein blauer Ring. Sein Licht wandert über die Fenster und das Wasser. Beim nächsten Start füllt eine einzige Blüte den Himmel, das Hallendach gibt nach und eine umstürzende Laterne reißt ein Schild mit sich.
+
+**Firework** soll eine fotorealistische 3D-Feuerwerkssimulation werden. Wer eine Lichtshow gestalten möchte, kann die Zerstörung abschalten. Wer mit Kettenreaktionen experimentiert, kann die Szene mit einer Eingabe zurücksetzen und denselben Moment aus einer anderen Perspektive wiederholen.
+
+**Stand der Entwicklung** · Die Umsetzung ist in [GitHub Issues](https://github.com/6ktd9cnf2b-collab/firework/issues) geplant. Es gibt noch keinen spielbaren Build. Engine, Zielplattform und Referenzhardware werden in [Issue #1](https://github.com/6ktd9cnf2b-collab/firework/issues/1) anhand einer Testszene ausgewählt.
+
+## Der erste spielbare Versuch
+
+1. Eine kleine goldene Weide direkt aus der Startansicht abfeuern.
+2. Zu einer großen blauen Kugel wechseln und den Öffnungspunkt in der Vorschau wählen.
+3. Eine Testfassade beschädigen, den Einsturz beobachten und die Szene in höchstens zwei Sekunden zurücksetzen.
+4. Dieselbe Salve mit ausgeschalteter Zerstörung aus der freien Kamera verfolgen.
+
+Sobald das [Grundprojekt](https://github.com/6ktd9cnf2b-collab/firework/issues/2) läuft, können [Leistungsmessung](https://github.com/6ktd9cnf2b-collab/firework/issues/3) und [Raketenflug](https://github.com/6ktd9cnf2b-collab/firework/issues/4) parallel beginnen. Danach folgen [Steuerung und Kamera](https://github.com/6ktd9cnf2b-collab/firework/issues/5) sowie die [erste zerstörbare Fassade](https://github.com/6ktd9cnf2b-collab/firework/issues/6).
+
+## Meilensteine
+
+| Etappe | Spielbares Ergebnis | Abnahme |
+| --- | --- | --- |
+| [M1 · Erste spielbare Szene](https://github.com/6ktd9cnf2b-collab/firework/milestone/1) | Zwei Raketen, Zielvorschau, freie Kamera, Gebäudeschaden und Sofort-Neustart | [Erster Durchlauf](https://github.com/6ktd9cnf2b-collab/firework/issues/7) |
+| [M2 · Feuerwerk bei Nacht](https://github.com/6ktd9cnf2b-collab/firework/milestone/2) | Zwölf Raketenvarianten in vier Größenstufen, Wind, beleuchteter Rauch, Reflexionen und räumlicher Klang | [25 gleichzeitige Blüten](https://github.com/6ktd9cnf2b-collab/firework/issues/14) |
+| [M3 · Einstürze und Kettenreaktionen](https://github.com/6ktd9cnf2b-collab/firework/milestone/3) | Zwei Gebäudetypen mit bleibenden Schäden und Trümmern, die Glas, Laternen, Schilder und Bäume treffen können | [Finale mit zwei Einstürzen](https://github.com/6ktd9cnf2b-collab/firework/issues/18) |
+| [M4 · Shows und Spieltests](https://github.com/6ktd9cnf2b-collab/firework/milestone/4) | Eigene Shows speichern, in Zeitlupe wiederholen und die Intensität von Licht, Ton und Kamera einstellen | [Spieltest](https://github.com/6ktd9cnf2b-collab/firework/issues/23) und [Dauertest](https://github.com/6ktd9cnf2b-collab/firework/issues/24) |
+
+Die [P0-Issues](https://github.com/6ktd9cnf2b-collab/firework/labels/P0) bilden den Prototyp. [P1](https://github.com/6ktd9cnf2b-collab/firework/labels/P1) umfasst den Kern der ersten vollständigen Fassung. Die [optionalen Herausforderungen](https://github.com/6ktd9cnf2b-collab/firework/issues/21) sind als P2 eingeordnet.
+
+## Woran wir die Qualität messen
+
+- **Vielfalt und Größe.** Kugel, Ring, Trauerweide, Spirale, Kometenschwarm und mehrstufige Blüte sollen selbst in Graustufen unterscheidbar sein. Die größte Blüte soll in der Spielwelt mindestens den zwanzigfachen Durchmesser der kleinsten erreichen.
+- **Fotorealismus.** Drei feste Kameras zeigen dieselbe Szene vor, während und nach jeder Explosion. Die Aufnahmen machen Licht auf nassem Pflaster, Schatten, Rauch und die Bruchflächen beschädigter Gebäude vergleichbar.
+- **Spielspaß.** Im ersten Spieltest sollen mindestens vier von fünf Personen ohne Hilfe innerhalb von 30 Sekunden eine Rakete starten. Freiwillige Wiederholungen, Lieblingsmomente und konkrete Hindernisse fließen in die Überarbeitung ein.
+- **Performance.** Das vorläufige Ziel sind 60 Bilder pro Sekunde bei nativen 1920 × 1080 auf Stufe Hoch. Mindestens 95 % der Bilder sollen in höchstens 16,7 ms und 99 % in höchstens 33,3 ms fertig sein.
+
+Für die Messung laufen ein Einzelstart, ein Finale mit 25 überlappenden Blüten und dasselbe Finale mit zwei gleichzeitigen Einstürzen. Jeder Lauf nutzt denselben Kamerapfad und Zufallsstartwert, 15 Sekunden Aufwärmzeit und 60 Sekunden Messzeit. Die Berichte enthalten Build, Hardware, Grafikprofil, Bildzeiten, CPU- und GPU-Zeiten, Speicherspitzen und aktive Objekte.
