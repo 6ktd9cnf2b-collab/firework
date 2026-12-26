@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-12-26T10:22:04.174Z",
+  "chromium": "153.0.8010.12",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "sync": "1x1 readPixels",
+  "three": "183",
+  "samples": 360,
+  "warmup": 60,
+  "quantiles": [
+    50,
+    95,
+    99
+  ],
+  "results": [
+    {
+      "particles": 2000,
+      "frameMs": [
+        1.7,
+        3.9,
+        5
+      ],
+      "gpuMs": [
+        0.5,
+        2.404,
+        2.811
+      ],
+      "gpuSamples": 360
+    },
+    {
+      "particles": 20000,
+      "frameMs": [
+        2.1,
+        4.3,
+        4.8
+      ],
+      "gpuMs": [
+        0.945,
+        2.359,
+        3.465
+      ],
+      "gpuSamples": 360
+    }
+  ]
+}
