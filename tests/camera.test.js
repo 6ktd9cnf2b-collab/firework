@@ -69,3 +69,21 @@ test('Free camera uses local movement, zoom and altitude limits; reset clears he
   assert.equal(rig.keys.size, 0);
   assert.deepEqual(camera.position.toArray(), [0, 7, 48]);
 });
+
+test('Another launch during the return takes over without a camera jump',()=>{
+  const camera = new PerspectiveCamera(48,16/9,.15,750);
+  const rig = new CameraRig(camera);
+  rig.setMode('follow');
+  const flight = new Flight({onLaunch:r=>rig.track(r)});
+  flight.launch();
+  flight.advance(1.7);
+  rig.update(1.7);
+  const before = camera.position.clone();
+  const second = flight.launch({type:1,target:new Vector3(-12,18,1.8)});
+  rig.update(0);
+  assert.ok(before.distanceTo(camera.position)<1e-6);
+  flight.advance(1.43);
+  rig.update(1.43);
+  assert.equal(rig.rocket,second);
+  assert.ok(inView(camera,second.pos));
+});

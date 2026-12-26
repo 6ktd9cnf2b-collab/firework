@@ -48,7 +48,7 @@ function boot() {
   function resize() {
     camera.aspect = innerWidth/innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.max(1,1920/innerWidth)));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(1920*1080/(innerWidth*innerHeight))));
     renderer.setSize(innerWidth,innerHeight,false);
   }
   let benchmarking = false;

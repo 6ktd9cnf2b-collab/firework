@@ -21,13 +21,18 @@ export class CameraRig {
     this.mode = mode;
     this.keys.clear();
     this.rocket = null;
+    this.transition = null;
     if (mode === 'free') this.camera.rotation.reorder('YXZ');
     else this.update(0);
   }
 
   track(rocket) {
     // Stay with the first rocket of a salvo rather than jumping back to the pad.
-    if (this.mode === 'follow' && !this.rocket) this.rocket = rocket;
+    if (this.mode !== 'follow' || !rocket || (this.rocket && !this.rocket.opened)) return;
+    if (this.rocket || rocket.age>0) {
+      this.transition = { start:rocket.age, from:this.camera.position.clone(), rotation:this.camera.quaternion.clone() };
+    }
+    this.rocket = rocket;
   }
 
   rotate(dx, dy) {
@@ -71,5 +76,11 @@ export class CameraRig {
       if (afterBurst >= 1.95) this.rocket = null;
     }
     camera.lookAt(aim);
+    if(this.transition && this.rocket){
+      const blend = smoothstep(rocket.age - this.transition.start,0,.58);
+      camera.position.lerp(this.transition.from,1-blend);
+      camera.quaternion.slerp(this.transition.rotation,1-blend);
+      if(blend>=1) this.transition=null;
+    } else this.transition=null;
   }
 }

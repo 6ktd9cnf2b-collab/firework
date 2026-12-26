@@ -31,6 +31,7 @@ export function controls({camera,rig,flight,sound,reset}) {
     timer=setTimeout(()=>$('#notice').textContent='',1450);
   }
   function refresh(){
+    lastShot=-Infinity;
     document.querySelectorAll('[data-type]').forEach((el,i)=>el.setAttribute('aria-pressed',String(state.type===i)));
     $('#less').disabled=state.size===0;
     $('#more').disabled=state.size===sizes.length-1;

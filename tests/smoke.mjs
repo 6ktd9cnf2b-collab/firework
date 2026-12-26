@@ -95,3 +95,16 @@ await withScene(async page=>{
   assert.deepEqual(last,[18,0,0]);
   console.log('Show mode, full collapse and recovery OK');
 });
+
+await withScene(async page=>{
+  // Exercise the shipped entry point too, including the first animation loop.
+  assert.equal(await page.evaluate(()=>window.firework===undefined),true);
+  assert.equal(await page.isVisible('#error'),false);
+  const first=await page.screenshot();
+  await page.click('#fire');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const next=await page.screenshot();
+  assert.ok(!first.equals(next));
+  assert.equal(await page.isVisible('#error'),false);
+  console.log('Normal startup, first launch and live render loop OK');
+},{test:false,width:960,height:540});
