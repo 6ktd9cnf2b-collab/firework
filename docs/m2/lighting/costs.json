@@ -1,0 +1,248 @@
+{
+  "commit": "79c6e50ffeb7803a99d6542677a0face74f0c49f",
+  "dirty": false,
+  "timestamp": "2026-12-26T10:57:10.995Z",
+  "chromium": "153.0.8010.12",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "seed": 1641,
+  "profile": "Hoch",
+  "smoke": false,
+  "start": 1.4,
+  "warmup": 60,
+  "frames": 160,
+  "dt": 0.008333333333333333,
+  "results": [
+    {
+      "settings": {
+        "lighting": false,
+        "shadows": false,
+        "reflections": false
+      },
+      "frameMs": {
+        "median": 2.8,
+        "p95": 5,
+        "p99": 8
+      },
+      "gpuSamples": 320,
+      "gpuMs": {
+        "median": 1.443,
+        "p95": 3.159,
+        "p99": 4.536
+      },
+      "passes": [
+        {
+          "frameMs": {
+            "median": 3.3,
+            "p95": 5.7,
+            "p99": 8.5
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 1.633,
+            "p95": 3.812,
+            "p99": 6.634
+          },
+          "disjoint": false
+        },
+        {
+          "frameMs": {
+            "median": 2.2,
+            "p95": 3.3,
+            "p99": 3.6
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 1.322,
+            "p95": 2.254,
+            "p99": 2.727
+          },
+          "disjoint": false
+        }
+      ]
+    },
+    {
+      "settings": {
+        "lighting": true,
+        "shadows": false,
+        "reflections": false
+      },
+      "frameMs": {
+        "median": 2.9,
+        "p95": 5,
+        "p99": 7
+      },
+      "gpuSamples": 320,
+      "gpuMs": {
+        "median": 1.502,
+        "p95": 3.581,
+        "p99": 5.014
+      },
+      "passes": [
+        {
+          "frameMs": {
+            "median": 3.1,
+            "p95": 5,
+            "p99": 6.3
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 1.675,
+            "p95": 3.784,
+            "p99": 5.014
+          },
+          "disjoint": false
+        },
+        {
+          "frameMs": {
+            "median": 2.8,
+            "p95": 5,
+            "p99": 7.3
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 1.466,
+            "p95": 3.049,
+            "p99": 5.43
+          },
+          "disjoint": false
+        }
+      ]
+    },
+    {
+      "settings": {
+        "lighting": true,
+        "shadows": true,
+        "reflections": false
+      },
+      "frameMs": {
+        "median": 4.3,
+        "p95": 8,
+        "p99": 8.9
+      },
+      "gpuSamples": 320,
+      "gpuMs": {
+        "median": 2.444,
+        "p95": 5.874,
+        "p99": 6.9
+      },
+      "passes": [
+        {
+          "frameMs": {
+            "median": 4.4,
+            "p95": 7.6,
+            "p99": 8.7
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 2.537,
+            "p95": 5.278,
+            "p99": 6.396
+          },
+          "disjoint": false
+        },
+        {
+          "frameMs": {
+            "median": 3.9,
+            "p95": 8.1,
+            "p99": 9
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 2.101,
+            "p95": 5.952,
+            "p99": 7.01
+          },
+          "disjoint": false
+        }
+      ]
+    },
+    {
+      "settings": {
+        "lighting": true,
+        "shadows": true,
+        "reflections": true
+      },
+      "frameMs": {
+        "median": 5.5,
+        "p95": 8.5,
+        "p99": 9.5
+      },
+      "gpuSamples": 320,
+      "gpuMs": {
+        "median": 3.08,
+        "p95": 6.069,
+        "p99": 6.971
+      },
+      "passes": [
+        {
+          "frameMs": {
+            "median": 5.6,
+            "p95": 8.8,
+            "p99": 10.4
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 3.129,
+            "p95": 6.616,
+            "p99": 7.696
+          },
+          "disjoint": false
+        },
+        {
+          "frameMs": {
+            "median": 5.3,
+            "p95": 8.2,
+            "p99": 9.2
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 3.015,
+            "p95": 5.941,
+            "p99": 6.971
+          },
+          "disjoint": false
+        }
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "feature": "lighting",
+      "gpuMs": {
+        "median": 0.059,
+        "p95": 0.422
+      },
+      "frameMs": {
+        "median": 0.1,
+        "p95": 0
+      }
+    },
+    {
+      "feature": "shadows",
+      "gpuMs": {
+        "median": 0.942,
+        "p95": 2.293
+      },
+      "frameMs": {
+        "median": 1.4,
+        "p95": 3
+      }
+    },
+    {
+      "feature": "reflections",
+      "gpuMs": {
+        "median": 0.636,
+        "p95": 0.195
+      },
+      "frameMs": {
+        "median": 1.2,
+        "p95": 0.5
+      }
+    }
+  ],
+  "method": "Two passes in opposite order. Pooled percentiles, deltas to preceding configuration. Frame includes 1px readback. Missing, disjoint or incomplete GPU timings yield null."
+}
