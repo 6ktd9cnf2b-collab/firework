@@ -1,0 +1,126 @@
+{
+  "commit": "4583a765129dc6653a5148dd2671150538075670",
+  "dirty": false,
+  "timestamp": "2026-12-26T10:59:05.203Z",
+  "chromium": "153.0.8010.12",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "seed": 1641,
+  "profile": "Hoch",
+  "smoke": true,
+  "start": 1.55,
+  "warmup": 60,
+  "frames": 160,
+  "dt": 0.008333333333333333,
+  "results": [
+    {
+      "settings": {
+        "smoke": false
+      },
+      "frameMs": {
+        "median": 12.3,
+        "p95": 20.5,
+        "p99": 24.2
+      },
+      "gpuSamples": 320,
+      "gpuMs": {
+        "median": 9.04,
+        "p95": 17.583,
+        "p99": 20.935
+      },
+      "passes": [
+        {
+          "frameMs": {
+            "median": 12.6,
+            "p95": 21.2,
+            "p99": 26
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 9.352,
+            "p95": 18.08,
+            "p99": 23.412
+          },
+          "disjoint": false
+        },
+        {
+          "frameMs": {
+            "median": 11.8,
+            "p95": 17.4,
+            "p99": 24.2
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 8.827,
+            "p95": 14.692,
+            "p99": 20.935
+          },
+          "disjoint": false
+        }
+      ]
+    },
+    {
+      "settings": {
+        "smoke": true
+      },
+      "frameMs": {
+        "median": 12.4,
+        "p95": 20.7,
+        "p99": 23.9
+      },
+      "gpuSamples": 320,
+      "gpuMs": {
+        "median": 9.148,
+        "p95": 17.601,
+        "p99": 21.001
+      },
+      "passes": [
+        {
+          "frameMs": {
+            "median": 12.4,
+            "p95": 20.9,
+            "p99": 24.1
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 9.148,
+            "p95": 17.395,
+            "p99": 21.36
+          },
+          "disjoint": false
+        },
+        {
+          "frameMs": {
+            "median": 12.4,
+            "p95": 20.6,
+            "p99": 23.7
+          },
+          "gpuSamples": 160,
+          "gpuMs": {
+            "median": 9.1,
+            "p95": 17.601,
+            "p99": 20.632
+          },
+          "disjoint": false
+        }
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "feature": "smoke",
+      "gpuMs": {
+        "median": 0.108,
+        "p95": 0.018
+      },
+      "frameMs": {
+        "median": 0.1,
+        "p95": 0.2
+      }
+    }
+  ],
+  "method": "Two passes in opposite order. Pooled percentiles, deltas to preceding configuration. Frame includes 1px readback. Missing, disjoint or incomplete GPU timings yield null."
+}
