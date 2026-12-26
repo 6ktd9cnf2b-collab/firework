@@ -1,6 +1,8 @@
-import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshLambertMaterial, Vector3 } from 'three';
+import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshLambertMaterial, Vector3 } from 'three';
 
-// Build the five planters once. Bark, branches, leaves and grass share one lit mesh.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// The stone pots stay on the quay when a trunk snaps at the soil line.
 export function createGreenery(scene) {
   let seed = 963;
   function random() {
@@ -43,6 +45,18 @@ export function createGreenery(scene) {
     indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
   }
 
+  const pots = [], trees = [];
+  const material = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  function takeGeometry() {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    vertices.length = colors.length = indices.length = 0;
+    return geometry;
+  }
+
   function tree(x, z, scale, palette) {
     const center = y => new Vector3(x, y, z);
     // Flared stone vessel with a recessed bed and a narrow brass band.
@@ -57,6 +71,7 @@ export function createGreenery(scene) {
       blade.y = .13 + .38 * random();
       leaf(root, blade, .018, i % 3 ? 0x799439 : 0xb19d56, .55 + random());
     }
+    pots.push(takeGeometry());
     const base = center(.65), fork = center(.65 + 1.45 * scale).addScaledVector(radial(random() * tau), .09);
     taper(base, fork, .16 * scale, .105 * scale, 0x715242, 9);
     const offset = tau * random();
@@ -86,22 +101,20 @@ export function createGreenery(scene) {
         }
       }
     }
+    const root = new Group();
+    root.position.copy(base);
+    root.add(new Mesh(takeGeometry().translate(-x, -base.y, -z), material));
+    scene.add(root);
+    trees.push({ kind: 'tree', root });
   }
 
   const olive = [0x809939, 0x94a73c, 0x406d39], maple = [0xbc512c, 0xc07b2c, 0xd9983c];
   tree(-23, -2, 1.17, olive);
   tree(-4.2, -4.8, .83, maple);
-  tree(20, -3.4, 1.28, olive);
+  tree(17, .1, 1.05, olive);
   tree(-18, 55, 1.15, maple);
   tree(18, 55, .95, olive);
 
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  const trees = new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
-  trees.name = 'Uferbäume';
-  scene.add(trees);
+  scene.add(new Mesh(mergeGeometries(pots), material));
   return trees;
 }

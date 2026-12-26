@@ -8,6 +8,78 @@ const channels = {
   echo:    {seconds:3.3, priority:1, gain:.27}
 };
 
+// Impacts share the master bus. Individual breakages take precedence over a
+// continuous avalanche of masonry, but never displace a firework's main attack.
+const impacts = {
+  glass:    { seconds: .72, priority: 3, gain: .43 },
+  lamp:     { seconds: 1.15, priority: 3, gain: .47 },
+  sign:     { seconds: .93, priority: 3, gain: .41 },
+  tree:     { seconds: 1.28, priority: 3, gain: .48 },
+  concrete: { seconds: 1.54, priority: 2, gain: .32 },
+};
+
+function synthesizeImpact(ctx, kind) {
+  const rate = 24000;
+  const buffer = ctx.createBuffer(1, Math.ceil(rate * impacts[kind].seconds), rate);
+  const samples = buffer.getChannelData(0);
+  let seed = 1931;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+
+  // A damped material resonance and a noisy attack, both with a short fade-in.
+  function strike(time, frequency, decay, gain, grit, bend = 0) {
+    let mid = 0, bass = 0;
+    const start = Math.round(time * rate);
+    const end = Math.min(samples.length, start + Math.ceil(6 * rate / decay));
+    for (let i = start; i < end; i++) {
+      const t = (i - start) / rate;
+      const noise = random() * 2 - 1;
+      mid += .23 * (noise - mid);
+      bass += .03 * (noise - bass);
+      const texture = frequency > 1200 ? noise - mid : frequency > 125 ? 2 * mid : 5 * bass;
+      const phase = 2 * Math.PI * frequency * t * (1 + bend * t);
+      const ring = Math.sin(phase) + .38 * Math.sin(phase * 1.573);
+      samples[i] += gain * Math.min(1, t * 1600) * Math.exp(-t * decay)
+        * (ring * (1 - grit) + texture * grit);
+    }
+  }
+  switch (kind) {
+    case 'glass':
+      strike(0, 3400, 41, 1.3, .89);
+      for (let i = 0; i < 34; i++)
+        strike(.01 + .49 * random() ** 2, 1450 + 4070 * random(), 19 + 40 * random(), .19, .23);
+      break;
+    case 'lamp':
+      strike(0, 207, 7, .56, .57, -.53); // bending pole, followed by ground contact
+      strike(.31, 93, 18, 1.3, .8);
+      strike(.31, 398, 5, .47, .28);
+      strike(.51, 620, 12, .29, .42);
+      break;
+    case 'sign':
+      for (const t of [0, .14, .22, .28]) {
+        const gain = .65 * Math.exp(-t * 5);
+        strike(t, 529, 9, gain, .38, -.11);
+        strike(t, 1374, 14, gain * .74, .36);
+        strike(t, 821, 6, gain * .59, .25);
+      }
+      break;
+    case 'tree':
+      strike(0, 184, 32, 1.2, .75);
+      for (let i = 0; i < 23; i++)
+        strike(.56 * random(), 190 + 530 * random(), 66, .53, .84);
+      strike(.48, 77, 12, .98, .87);
+      strike(.50, 1800, 4, .18, 1);
+      break;
+    case 'concrete':
+      strike(0, 62, 3.2, 1.17, .87, -.22);
+      for (let i = 0; i < 28; i++)
+        strike(.91 * random() ** 2, 84 + 220 * random(), 33, .38, .95);
+      break;
+  }
+  for (let i = 0; i < samples.length; i++)
+    samples[i] = Math.tanh(samples[i]) * Math.min(1, (samples.length - i) / 420);
+  return buffer;
+}
+
 // Generate a reproducible bank of one-shot sounds locally. No samples are loaded.
 function synthesize(ctx, key, family) {
   const rate=24000;
@@ -69,6 +141,7 @@ export class Sound {
     this.master.connect(limiter).connect(ctx.destination);
     this.buses={master:this.master};
     this.buffers={};
+    this.impactBuffers={};
     for(const key of Object.keys(channels)){
       const bus=this.buses[key]=ctx.createGain();
       bus.connect(this.master);
@@ -116,6 +189,10 @@ export class Sound {
     this.play(rocket,'crackle',.085);
     this.play(rocket,'echo',.22);
   }
+  impact(kind, pos, seed) {
+    if (!Object.hasOwn(impacts, kind)) return;
+    return this.play({ pos, seed }, kind);
+  }
   position(voice) {
     const {pan,level,distance}=spatial(this.camera,voice.pos);
     const at=this.now();
@@ -131,7 +208,8 @@ export class Sound {
   play(r,key,offset=0){
     const ctx=this.context;
     if(!ctx||this.disabled||this.muted||this.paused||ctx.state==='closed') return;
-    const def=channels[key];
+    const impact=impacts[key];
+    const def=impact || channels[key];
     // Reserve room for attacks. Echoes and tails are the first voices to retire.
     if(this.voices.size>=this.maxVoices){
       let victim;
@@ -142,12 +220,17 @@ export class Sound {
     const source=ctx.createBufferSource(), gain=ctx.createGain();
     const filter=ctx.createBiquadFilter(), pan=ctx.createStereoPanner();
     filter.type='lowpass';
-    source.buffer=this.buffers[key][r.type%3];
-    source.playbackRate.value=key==='flight'?source.buffer.duration/r.variant.flight:
-      1.17-.116*r.size+(r.seed&31)/570+(r.type%6)*.021-(r.variant.alternate?.062:0);
+    if (impact) {
+      source.buffer=this.impactBuffers[key] ??= synthesizeImpact(ctx,key);
+      source.playbackRate.value=.91 + (r.seed & 255) * .18 / 255;
+    } else {
+      source.buffer=this.buffers[key][r.type%3];
+      source.playbackRate.value=key==='flight'?source.buffer.duration/r.variant.flight:
+        1.17-.116*r.size+(r.seed&31)/570+(r.type%6)*.021-(r.variant.alternate?.062:0);
+    }
     const voice={source,gain,filter,pan,key,priority:def.priority,
-      pos:key==='flight'?r.pos:r.pos.clone(),gainBase:def.gain*(.64+r.size*.16)};
-    source.connect(filter).connect(gain).connect(pan).connect(this.buses[key]);
+      pos:key==='flight'?r.pos:r.pos.clone(),gainBase:impact?def.gain:def.gain*(.64+r.size*.16)};
+    source.connect(filter).connect(gain).connect(pan).connect(impact ? this.master : this.buses[key]);
     const distance=this.position(voice);
     voice.start=this.now()+distance/343+offset;
     this.voices.add(voice);

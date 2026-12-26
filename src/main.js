@@ -1,3 +1,4 @@
+import { createReactions } from './reactions.js';
 import { strike } from './damage.js';
 import { budget } from './quality.js';
 import { preferences } from './preferences.js';
@@ -24,22 +25,23 @@ function boot() {
   const rig = new CameraRig(camera);
   const harbor = createHarbor(scene);
   const water = createWater(scene, renderer);
-  createPier(scene);
+  const fixtures=createPier(scene);
   const house = createHouse(scene);
-  createGreenery(scene);
+  fixtures.push(...createGreenery(scene));
   const residence = createResidence(scene);
   const buildings = [structure(scene,house),structure(scene,residence)];
-  rig.blocked=point=>buildings.some(b=>b.contains(point));
   const settings={quality:'high',lighting:true,shadows:true,reflections:true,smoke:true,wind:1};
   const smoke = createSmoke(scene,settings);
   const lighting=lightRig(scene,renderer,buildings,settings);
   const sparks = createSparks(scene,renderer,settings);
   const sound = new Sound(camera);
   const events = new EventTarget();
+  const reactions=createReactions(scene,settings,buildings,fixtures,sound,events);
+  rig.blocked=point=>buildings.some(b=>b.contains(point)) || reactions.contains(point);
   const flight = new Flight({
     wind:()=>settings.wind,
     onLaunch: r => { rig.track(r); sound.launch(r); },
-    onStep: dt => { smoke.step(dt); for(const b of buildings) b.step(dt); },
+    onStep: dt => { smoke.step(dt); for(const b of buildings) b.step(dt); reactions.step(dt,ui.state.damage); },
     onBurst: r => {
       sound.burst(r);
       smoke.emit(r);
@@ -49,6 +51,7 @@ function boot() {
   events.addEventListener('burst',({detail})=>{
     if(!detail.intro && ui.state.damage) {
       strike(buildings,detail);
+      reactions.hit(detail);
     }
   });
   let elapsed = 0;
@@ -57,6 +60,7 @@ function boot() {
     sound.setPaused(false);
     elapsed = 0;
     for (const b of buildings) b.reset();
+    reactions.reset();
     sound.reset();
     lighting.reset();
     smoke.reset();
@@ -81,6 +85,7 @@ function boot() {
     mark?.('sparks');
     sparks.stats.lights=lighting.update(flight.active,dt);
     smoke.update(lighting.lamps);
+    reactions.draw(lighting.lamps);
     if(!benchmarking) {rig.update(dt,flight.active,innerHeight); ui.update();}
     sound.update();
     harbor(elapsed);
@@ -96,7 +101,7 @@ function boot() {
   const ui = controls({camera,rig,flight,sound,reset,settings});
   preferences(sound,settings);
   if (new URLSearchParams(location.search).has('test')) {
-    window.firework = { settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
+    window.firework = { reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
     window.firework.benchmark = options => {
       benchmarking = true;
       return benchmark(window.firework,options);

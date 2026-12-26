@@ -1,0 +1,411 @@
+{
+  "cases": {
+    "direct": {
+      "events": [
+        {
+          "id": "sign-0",
+          "kind": "sign",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "lamp-4",
+          "kind": "lamp",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "tree-8",
+          "kind": "tree",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-5",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-10",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-11",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-16",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-17",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-4",
+          "kind": "glass",
+          "source": "hall-11",
+          "depth": 1,
+          "tick": 257
+        }
+      ],
+      "live": 0,
+      "unchanged": false,
+      "lamps": [
+        [
+          0,
+          false
+        ]
+      ],
+      "buildings": [
+        "partial",
+        "intact"
+      ]
+    },
+    "chain": {
+      "events": [
+        {
+          "id": "glass-hall-0",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-1",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-4",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-6",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-7",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-8",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-9",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-10",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-11",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-12",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-13",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-14",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-15",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-16",
+          "kind": "glass",
+          "source": "burst",
+          "depth": 0,
+          "tick": 185
+        },
+        {
+          "id": "glass-hall-17",
+          "kind": "glass",
+          "source": "hall-16",
+          "depth": 1,
+          "tick": 242
+        },
+        {
+          "id": "tree-8",
+          "kind": "tree",
+          "source": "hall-17",
+          "depth": 1,
+          "tick": 255
+        },
+        {
+          "id": "glass-residence-9",
+          "kind": "glass",
+          "source": "residence-4",
+          "depth": 1,
+          "tick": 256
+        },
+        {
+          "id": "glass-residence-8",
+          "kind": "glass",
+          "source": "residence-9",
+          "depth": 1,
+          "tick": 256
+        },
+        {
+          "id": "glass-residence-4",
+          "kind": "glass",
+          "source": "residence-4",
+          "depth": 1,
+          "tick": 259
+        },
+        {
+          "id": "glass-residence-6",
+          "kind": "glass",
+          "source": "residence-7",
+          "depth": 1,
+          "tick": 274
+        },
+        {
+          "id": "glass-residence-11",
+          "kind": "glass",
+          "source": "residence-12",
+          "depth": 1,
+          "tick": 274
+        },
+        {
+          "id": "lamp-4",
+          "kind": "lamp",
+          "source": "tree-8",
+          "depth": 2,
+          "tick": 276
+        },
+        {
+          "id": "glass-residence-3",
+          "kind": "glass",
+          "source": "residence-3",
+          "depth": 1,
+          "tick": 277
+        },
+        {
+          "id": "glass-residence-1",
+          "kind": "glass",
+          "source": "residence-7",
+          "depth": 1,
+          "tick": 278
+        },
+        {
+          "id": "glass-residence-13",
+          "kind": "glass",
+          "source": "residence-12",
+          "depth": 1,
+          "tick": 279
+        },
+        {
+          "id": "sign-0",
+          "kind": "sign",
+          "source": "hall-5",
+          "depth": 1,
+          "tick": 283
+        },
+        {
+          "id": "glass-hall-5",
+          "kind": "glass",
+          "source": "lamp-4",
+          "depth": 3,
+          "tick": 292
+        },
+        {
+          "id": "glass-residence-0",
+          "kind": "glass",
+          "source": "residence-0",
+          "depth": 1,
+          "tick": 294
+        },
+        {
+          "id": "glass-residence-5",
+          "kind": "glass",
+          "source": "residence-0",
+          "depth": 1,
+          "tick": 299
+        },
+        {
+          "id": "glass-residence-19",
+          "kind": "glass",
+          "source": "residence-18",
+          "depth": 1,
+          "tick": 306
+        },
+        {
+          "id": "glass-residence-18",
+          "kind": "glass",
+          "source": "residence-19",
+          "depth": 1,
+          "tick": 307
+        },
+        {
+          "id": "glass-residence-15",
+          "kind": "glass",
+          "source": "residence-16",
+          "depth": 1,
+          "tick": 316
+        },
+        {
+          "id": "glass-residence-16",
+          "kind": "glass",
+          "source": "residence-15",
+          "depth": 1,
+          "tick": 318
+        },
+        {
+          "id": "glass-residence-23",
+          "kind": "glass",
+          "source": "residence-22",
+          "depth": 1,
+          "tick": 332
+        },
+        {
+          "id": "sign-1",
+          "kind": "sign",
+          "source": "residence-14",
+          "depth": 1,
+          "tick": 339
+        },
+        {
+          "id": "glass-residence-14",
+          "kind": "glass",
+          "source": "residence-8",
+          "depth": 1,
+          "tick": 343
+        },
+        {
+          "id": "lamp-3",
+          "kind": "lamp",
+          "source": "residence-10",
+          "depth": 1,
+          "tick": 348
+        },
+        {
+          "id": "glass-residence-21",
+          "kind": "glass",
+          "source": "residence-22",
+          "depth": 1,
+          "tick": 348
+        },
+        {
+          "id": "glass-residence-20",
+          "kind": "glass",
+          "source": "residence-21",
+          "depth": 1,
+          "tick": 353
+        },
+        {
+          "id": "sign-2",
+          "kind": "sign",
+          "source": "lamp-3",
+          "depth": 2,
+          "tick": 364
+        },
+        {
+          "id": "glass-residence-10",
+          "kind": "glass",
+          "source": "lamp-3",
+          "depth": 2,
+          "tick": 372
+        },
+        {
+          "id": "glass-residence-24",
+          "kind": "glass",
+          "source": "residence-19",
+          "depth": 1,
+          "tick": 440
+        }
+      ],
+      "live": 0,
+      "unchanged": false,
+      "lamps": [
+        [
+          0,
+          false
+        ],
+        [
+          0,
+          false
+        ]
+      ],
+      "buildings": [
+        "ruin",
+        "ruin"
+      ]
+    },
+    "off": {
+      "events": [],
+      "live": 0,
+      "unchanged": true,
+      "lamps": [],
+      "buildings": [
+        "intact",
+        "intact"
+      ]
+    }
+  },
+  "base": 0.3700000047683716,
+  "lit": 1.3200000524520874,
+  "reset": true,
+  "residual": 0
+}

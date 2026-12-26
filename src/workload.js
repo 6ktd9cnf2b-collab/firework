@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 
-export function workload({camera,buildings,flight,sparks,smoke,ui}, scenario, seed) {
+export function workload({camera,buildings,reactions,flight,sparks,smoke,ui}, scenario, seed) {
   const collapse = scenario === 'collapse';
   const count = scenario === 'single' ? 1 : 25;
   ui.state.damage=collapse;
@@ -13,6 +13,7 @@ export function workload({camera,buildings,flight,sparks,smoke,ui}, scenario, se
       if(Math.floor(time/6)!==round || time===0){
         round=Math.floor(time/6);
         for(const b of buildings) b.reset();
+        reactions.reset();
         flight.reset();
         flight.state=seed;
         for(let i=0;i<count;i++){

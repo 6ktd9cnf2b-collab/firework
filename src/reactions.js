@@ -1,0 +1,167 @@
+import * as T from 'three';
+import { createImpacts } from './impacts.js';
+
+// A jagged dark recess masks the lit pane after it shatters. The intact
+// window is part of the building atlas and is revealed again on reset.
+function brokenPane(){
+  const vertices=[];
+  const shape=new T.Shape();
+  shape.moveTo(-.92,-.94);
+  for(let i=0;i<14;i++){
+    const x=-.92+i*1.84/14, y=-.94;
+    shape.lineTo(x+.064,y+.025+(i*7%5)*.045);
+    shape.lineTo(x+.13,y);
+  }
+  shape.lineTo(.92,.94);
+  for(let i=0;i<14;i++){
+    const x=.92-i*1.84/14;
+    const h=(i*17%7)*.043;
+    shape.lineTo(x-.045,.92-h);
+    shape.lineTo(x-.13,.94);
+    vertices.push(x,.94,.003,x-.045,.92-h,.003,x-.045,.92-h,.003,x-.13,.94,.003);
+  }
+  shape.closePath();
+  const hole=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color:0x101521,roughness:.89}));
+  const edge=new T.BufferGeometry();
+  edge.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  hole.add(new T.LineSegments(edge,new T.LineBasicMaterial({color:0x91b3c9})));
+  return hole;
+}
+
+export const maxDepth=4;
+const reach=[1.6,3,5,7];
+const centre=new T.Vector3(), size=new T.Vector3(1.84,1.88,.08);
+
+export function createReactions(scene,settings,buildings,props,sound,events){
+  const effects=createImpacts(scene,settings);
+  const history=[], objects=[], slabs=[];
+  for(const [i,p] of props.entries()){
+    const origin=p.root.position.clone();
+    const local=new T.Box3().setFromObject(p.root).translate(centre.copy(origin).negate());
+    objects.push({...p,id:p.kind+'-'+i,origin,local,box:local.clone().translate(origin),
+      lightLevel:p.light?.intensity});
+  }
+  const pane=brokenPane();
+  for(const {damage} of buildings) for(const [index,b] of damage.blocks.entries()){
+    const {row,col,half}=b.piece.userData;
+    const id=damage.kind+'-'+index;
+    slabs.push({id,b});
+    if(damage.kind==='hall' ? !row && (col===2||col===3) : col===2) continue;
+    const hole=pane.clone();
+    hole.position.set(0,.05,half.z+.024);
+    const local=new T.Box3().setFromCenterAndSize(hole.position,size);
+    objects.push({kind:'glass',id:'glass-'+id,block:b,hole,local,
+      box:local.clone().translate(b.origin)});
+  }
+
+  let tick=0, contacts=0;
+  function reset(){
+    tick=contacts=history.length=0;
+    effects.reset();
+    for(const obj of objects){
+      obj.broken=obj.moving=false;
+      obj.elapsed=0;
+      if(obj.block){
+        obj.hole.removeFromParent();
+        obj.box.copy(obj.local).translate(obj.block.origin);
+        continue;
+      }
+      obj.root.position.copy(obj.origin);
+      obj.root.rotation.set(0,0,0);
+      obj.root.updateMatrixWorld(true);
+      obj.box.copy(obj.local).translate(obj.origin);
+      if(obj.light) obj.light.intensity=obj.lightLevel;
+      for(const m of obj.bulbs??[]) m.visible=true;
+    }
+  }
+
+  function breakObject(obj,source,depth,seed){
+    if(obj.broken || depth>maxDepth) return;
+    obj.broken=true;
+    obj.depth=depth;
+    obj.seed=seed;
+    const pos=obj.box.getCenter(centre);
+    if(obj.block) obj.block.piece.add(obj.hole);
+    else {
+      obj.moving=true;
+      obj.direction=pos.x>0 ? -1 : 1;
+      if(obj.light) obj.light.intensity=0;
+      for(const m of obj.bulbs??[]) m.visible=false;
+      if(obj.kind==='lamp') pos.y=obj.box.max.y-.15;
+    }
+    const detail={id:obj.id,kind:obj.kind,source,depth,tick};
+    history.push(detail);
+    sound.impact(obj.kind,pos,seed);
+    effects.emit(obj.kind,pos,seed);
+    events.dispatchEvent(new CustomEvent('impact',{detail}));
+  }
+
+  function hit(rocket){
+    let best=Infinity,closest;
+    for(const obj of objects){
+      if(obj.broken) continue;
+      const d=obj.box.distanceToPoint(rocket.pos);
+      if(d>reach[rocket.size]) continue;
+      if(rocket.size>0) breakObject(obj,'burst',0,rocket.seed);
+      else if(d<best){best=d;closest=obj;}
+    }
+    if(closest) breakObject(closest,'burst',0,rocket.seed);
+  }
+
+  function collide(box,id,depth,seed,owner){
+    if(depth>maxDepth) return;
+    for(const obj of objects){
+      if(obj.broken || (owner && obj.block===owner)) continue;
+      contacts++;
+      if(box.intersectsBox(obj.box)) breakObject(obj,id,depth,seed);
+    }
+  }
+
+  function step(dt,enabled){
+    tick++;
+    contacts=0;
+    effects.step(dt);
+    for(const obj of objects){
+      if(obj.block){
+        if(!obj.broken && obj.block.loose){
+          obj.block.piece.updateMatrix();
+          obj.box.copy(obj.local).applyMatrix4(obj.block.piece.matrix);
+          if(enabled && obj.block.bounces) breakObject(obj,obj.id.slice(6),1,obj.block.seed);
+        }
+        continue;
+      }
+      if(!obj.moving) continue;
+      obj.elapsed+=dt;
+      const t=Math.min(1,obj.elapsed/(obj.kind==='sign' ? .61 : obj.kind==='lamp' ? .88 : 1.16));
+      const angle=Math.PI*.5*(t*t*(2-t));
+      if(obj.kind!=='tree'){
+        // A loose post rolls onto its face, keeping its base close to the pavement.
+        obj.root.rotation.set(0,obj.direction*angle,obj.direction*angle,'ZXY');
+        if(obj.kind==='sign') obj.root.position.x=obj.origin.x-obj.direction*.47*t;
+      } else obj.root.rotation.z=obj.direction*angle;
+      obj.root.position.y=obj.origin.y*(1-t*t);
+      obj.root.updateMatrix();
+      obj.box.copy(obj.local).applyMatrix4(obj.root.matrix);
+      if(obj.box.min.y<0){
+        obj.root.position.y-=obj.box.min.y;
+        obj.box.max.y-=obj.box.min.y;
+        obj.box.min.y=0;
+      }
+      obj.moving=t<1;
+      if(enabled && t>.15) collide(obj.box,obj.id,obj.depth+1,obj.seed);
+    }
+    if(enabled) for(const {b,id} of slabs) {
+      if(!b.moving) continue;
+      if(b.age===dt) {
+        sound.impact('concrete',b.origin,b.seed);
+        effects.emit('concrete',b.origin,b.seed);
+      }
+      collide(b.collider,id,1,b.seed,b);
+    }
+  }
+  reset();
+  return {objects,history,hit,step,reset,effects,draw:lamps=>effects.draw(lamps),
+    get contacts(){return contacts;},
+    get moving(){return objects.filter(o=>o.moving).length;},
+    contains:pos=>objects.some(o=>!o.block && o.box.distanceToPoint(pos)<.16)};
+}

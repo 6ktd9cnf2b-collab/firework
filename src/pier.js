@@ -1,3 +1,5 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createSigns } from './signs.js';
 import { promenade } from './pavement.js';
 import * as T from 'three';
 
@@ -77,19 +79,19 @@ export function createWater(scene, renderer) {
   };
 }
 
-export function halo(size, color, strength = 1) {
+export function halo(size, color, strength = 1, physicalSize = 1) {
   const material = new T.ShaderMaterial({
     uniforms: { color: {value: new T.Color(color)}, strength: {value: strength} },
     transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     vertexShader: `varying vec2 v;
       void main(){v=uv-.5; vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);
-        p.xy+=position.xy*length(modelMatrix[0].xyz);
+        p.xy+=v*length(modelMatrix[0].xyz);
         gl_Position=projectionMatrix*p;}`,
     fragmentShader: `uniform vec3 color; uniform float strength; varying vec2 v;
       void main(){float r=dot(v,v);gl_FragColor=vec4(color*strength*
         (exp(-r*22.)*.13+exp(-r*155.)*.48+exp(-r*2200.)*2.),1.);}`
   });
-  const glow = new T.Mesh(new T.PlaneGeometry(), material);
+  const glow = new T.Mesh(new T.PlaneGeometry(physicalSize, physicalSize), material);
   glow.scale.setScalar(size);
   return glow;
 }
@@ -140,18 +142,31 @@ export function createPier(scene) {
     block(x,.66,4,.52,.09,.48);
     block(x,.45,4,.35,.13,.35,paint);
   }
-  for(const x of [-21,18,-3]){
-    block(x,2.4,1,.13,4.8,.13);
-    block(x,4.8,1,1.55,.12,.17);
-    for(const dx of [-.65,.65]){
-      block(x+dx,4.69,1,.44,.12,.34,bulb);
-      const glow=halo(5,0xff9638,1.45);
-      glow.position.set(x+dx,4.66,1.22);
-      scene.add(glow);
+  const fixtures = createSigns(scene);
+  const post = mergeGeometries([
+    new T.CylinderGeometry(.065, .087, 4.8, 10).translate(0, 2.4, 0),
+    new T.CylinderGeometry(.115, .18, .48, 10).translate(0, .24, 0),
+    new T.BoxGeometry(1.55, .12, .17).translate(0, 4.8, 0),
+    ...[-.65, .65].map(x => new T.BoxGeometry(.52, .16, .4).translate(x, 4.8, 0)),
+  ]);
+  const lenses = mergeGeometries([-.65, .65].map(x =>
+    new T.BoxGeometry(.44, .1, .34).translate(x, 4.67, 0)));
+  for (const [x, z] of [[-18.7, 1.6], [15.8, 1.6], [-3, 1]]) {
+    const root = new T.Group();
+    root.position.set(x, 0, z);
+    const bulbs = [new T.Mesh(lenses, bulb)];
+    for (const dx of [-.65, .65]) {
+      // The visible halo is expanded in the vertex shader. Its source is
+      // smaller than the lamp housing, so it never widens the collision box.
+      const glow = halo(5, 0xff9638, 1.45, .012);
+      glow.position.set(dx, 4.66, .16);
+      bulbs.push(glow);
     }
-    const lamp=new T.PointLight(0xffb770,83,13,2);
-    lamp.position.set(x,4.35,1);
-    scene.add(lamp);
+    const light = new T.PointLight(0xffb770, 83, 13, 2);
+    light.position.set(0, 4.35, 0);
+    root.add(new T.Mesh(post, metal), ...bulbs, light);
+    scene.add(root);
+    fixtures.push({ kind: 'lamp', root, light, bulbs });
   }
   block(-8,.12,2.8,1.3,.24,1.3);
   for (let i=0;i<5;i++){
@@ -167,4 +182,5 @@ export function createPier(scene) {
   const moon=new T.DirectionalLight(0xb4cdff,1.15);
   moon.position.set(-20,25,7);
   scene.add(moon);
+  return fixtures;
 }
