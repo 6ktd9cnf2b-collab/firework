@@ -15,6 +15,12 @@ await withScene(async page => {
   await page.keyboard.up('w');
   assert.equal(await page.evaluate(()=>window.firework.rig.keys.size),0);
   assert.ok(await page.isVisible('#showEditor'));
+  const editedEvents=()=>page.evaluate(()=>window.firework.editor.edited);
+  assert.equal(await editedEvents(),false);
+  await page.click('#cueCopy');
+  assert.equal(await editedEvents(),true);
+  await page.click('#showUndo');
+  assert.equal(await editedEvents(),false);
   const example = await show();
   assert.ok(example.events.reduce((sum, e) => sum + (e.salvo ? 5 : 1), 0) >= 30);
   assert.equal(new Set(example.events.map(e => e.pad)).size, 3);

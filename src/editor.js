@@ -56,6 +56,7 @@ export function createEditor({ play }) {
   const timeline = el('showTimeline');
   const history = [];
   let show = exampleShow(), selected = 0, pending = false;
+  let baseline = show.events;
   const draft = { tick: 0, pad: 0, type: 0, size: 2, x: 5, y: 16, salvo: false };
   function message(text, error = false) {
     el('showMessage').textContent = text;
@@ -200,7 +201,7 @@ export function createEditor({ play }) {
   // Commit only validated snapshots. Even replacing the entire show can be undone.
   function commit(candidate, index = candidate.events.length ? 0 : -1, keepDraft = false) {
     const next = validateShow(candidate);
-    history.push({ show, selected });
+    history.push({ show, selected, baseline });
     if (history.length > 50) history.shift();
     show = next;
     selected = index;
@@ -214,7 +215,7 @@ export function createEditor({ play }) {
   }
   function undo() {
     if (!history.length) return;
-    ({ show, selected } = history.pop());
+    ({ show, selected, baseline } = history.pop());
     render();
     message('Letzte Änderung rückgängig gemacht.');
   }
@@ -249,8 +250,12 @@ export function createEditor({ play }) {
     commit({ ...show, events }, Math.min(selected, events.length - 1));
   };
   el('showUndo').onclick = undo;
-  el('showNew').onclick = () => commit(emptyShow());
-  el('showExample').onclick = () => commit(exampleShow());
+  function loadShow(next) {
+    commit(next);
+    baseline = show.events;
+  }
+  el('showNew').onclick = () => loadShow(emptyShow());
+  el('showExample').onclick = () => loadShow(exampleShow());
   el('showSave').onclick = () => attempt(() => {
     checkReady();
     localStorage.setItem(storageKey, JSON.stringify(show));
@@ -259,7 +264,7 @@ export function createEditor({ play }) {
   el('showLoad').onclick = () => attempt(() => {
     const data = localStorage.getItem(storageKey);
     if (data === null) throw Error('Auf diesem Gerät ist noch keine Show gespeichert.');
-    commit(parseShow(data));
+    loadShow(parseShow(data));
     message('Gespeicherte Show geladen.');
   });
   el('showExport').onclick = () => attempt(() => {
@@ -281,7 +286,7 @@ export function createEditor({ play }) {
     try { text = await file.text(); }
     catch { return message('Die Datei ließ sich nicht lesen.', true); }
     attempt(() => {
-      commit(parseShow(text));
+      loadShow(parseShow(text));
       message('Show importiert. Die lokale Speicherung bleibt unverändert.');
     });
   };
@@ -307,6 +312,7 @@ export function createEditor({ play }) {
   return {
     open() { dialog.showModal(); render(); },
     get show() { return validateShow(show); },
+    get edited() { return JSON.stringify(show.events) !== JSON.stringify(baseline); },
     get dialog() { return dialog; },
   };
 }

@@ -103,6 +103,12 @@ await withScene(async (page,browser)=>{
     const series=report.cycles.slice(1).map(row=>row[name]);
     if(series.length>1) assert.ok(Math.max(...series)-Math.min(...series)<=2,name);
   }
+  if(!quick){
+    const live=report.cycles.slice(2).map(row=>row.liveBytes);
+    const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)];
+    report.heapChange=median(live.slice(-5))-median(live.slice(0,5));
+    assert.ok(report.heapChange<2*1024*1024,'Mehr als 2 MiB Wachstum nach GC');
+  }
   await page.reload();
   await page.click('#editor');
   await page.click('#showLoad');

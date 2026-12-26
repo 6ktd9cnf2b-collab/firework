@@ -39,7 +39,7 @@ export function study({events,flight,ui,director,buildings,reactions}){
   end.hidden=true;
   end.textContent='Test beenden';
   document.body.append(dialog,end);
-  let start,active=false,edited=false;
+  let start,active=false;
   const times={firstLaunch:null,variant:null,size:null,damage:null,collapse:null,reset:null,large:null,show:null};
   const mark=key=>{if(active) times[key]??=Math.ceil(performance.now()-start)/1000;};
   const form=$('#studyForm');
@@ -57,20 +57,13 @@ export function study({events,flight,ui,director,buildings,reactions}){
     if(buildings.some(b=>b.damage.state!=='intact') || reactions.history.length) mark('damage');
     if(buildings.some(b=>b.damage.state==='ruin')) mark('collapse');
   };
-  let prior;
-  const changes=['cueAdd','cueApply','cueCopy','cueRemove'];
-  document.addEventListener('click',e=>{
-    if(active && changes.includes(e.target.closest('button')?.id)) prior=JSON.stringify(director.editor.show.events);
-  },true);
   document.addEventListener('click',e=>{
     if(!active) return;
     const id=e.target.closest('button')?.id;
     if(id==='help' && times.firstLaunch===null) form.elements.assisted.checked=true;
     if(id==='reset' && times.damage!==null) mark('reset');
     if(id==='more' || id==='less') mark('size');
-    if(changes.includes(id) && prior!==JSON.stringify(director.editor.show.events)) edited=true;
-    if(['showNew','showExample','showLoad'].includes(id)) edited=false;
-    if(id==='showPlay' && edited && director.mode==='show' && director.editor.show.events.length>=2) mark('show');
+    if(id==='showPlay' && director.editor.edited && director.mode==='show' && director.editor.show.events.length>=2) mark('show');
     sample();
   });
   $('#studyStart').onclick=()=>{
