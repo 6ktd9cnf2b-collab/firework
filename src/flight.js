@@ -73,11 +73,11 @@ export class Flight {
     this.active.length = this.pending.length = 0;
   }
 
-  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad, seed, intro=false } = {}) {
+  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad, seed, intro=false, launchWind } = {}) {
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0;
     const startTick = this.tick + Math.max(0, delayTicks ?? Math.ceil(delay * hz));
     const rocket = {
-      intro, id: ++this.nextId, wind:this.wind(), type, variant: variants[type], size, seed: seed ?? this.state, scale:scales[size],
+      intro, id: ++this.nextId, wind:this.wind(), launchWind, type, variant: variants[type], size, seed: seed ?? this.state, scale:scales[size],
       startTick, start: startTick / hz, age: 0, opened: false,
       origin:origin.clone(), pos:origin.clone(), target: target.clone(),
     };
@@ -91,6 +91,7 @@ export class Flight {
   }
 
   start(rocket) {
+    rocket.wind=rocket.launchWind ?? this.wind();
     this.active.push(rocket);
     this.onLaunch?.(rocket);
   }
@@ -108,10 +109,11 @@ export class Flight {
       for (let i = 0; i < this.active.length; i++) {
         const r = this.active[i];
         r.age = (this.tick - r.startTick) / hz;
-        r.wind=this.wind();
         if (!r.opened) {
           flightPoint(r, r.age, r.pos);
           if (r.age >= r.variant.flight) {
+            // Applying today's wind to an entire existing arc would teleport it.
+            r.burstWind=this.wind();
             r.opened = true;
             this.onBurst?.(r);
           }

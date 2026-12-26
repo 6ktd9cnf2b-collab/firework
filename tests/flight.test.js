@@ -108,3 +108,22 @@ test('All 48 combinations scale the same geometry and terminate at their own dur
   }
   assert.equal(times.length,48);
 });
+
+test('Wind changes do not move existing trajectories and trails retroactively', () => {
+  let wind=1;
+  const f=new Flight({wind:()=>wind});
+  const first=f.launch({size:3});
+  const second=f.launch({delay:1});
+  f.advance(.75);
+  const point=flightPoint(first,.75);
+  wind=-1;
+  f.advance(.35);
+  assert.deepEqual(flightPoint(first,.75),point);
+  assert.equal(second.wind,-1);
+  f.advance(1);
+  assert.equal(first.burstWind,-1);
+  wind=1;
+  f.advance(.1);
+  assert.equal(first.burstWind,-1);
+  assert.deepEqual(flightPoint(first,.75),point);
+});

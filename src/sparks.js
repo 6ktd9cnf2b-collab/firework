@@ -183,7 +183,7 @@ export function createSparks(scene,renderer,settings) {
       u.samples.value=samples;
       u.height.value=height;
       u.seed.value=seed%8192;
-      u.wind.value=rocket.wind*drift;
+      u.wind.value=(rocket.burstWind ?? rocket.wind)*drift;
       u.clock.value=patternAge(rocket);
       u.duration.value=variant.duration;
       u.tail.value=variant.trail*rocket.scale.trail;

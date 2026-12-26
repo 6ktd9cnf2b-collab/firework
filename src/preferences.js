@@ -46,15 +46,15 @@ export function preferences(sound, settings, ui, rig, flight) {
   const storage='firework.preferences.v1';
   const note=panel.querySelector('#preferenceNote');
   const toggles=['flash','shake','autoFollow'];
-  let saved={}, wind=1;
+  let saved={};
   function warning(){
     note.hidden=false;
     note.textContent='Hinweis · Einstellungen gelten nur in diesem Fenster. Browserspeicher nicht verfügbar.';
   }
   try {saved=JSON.parse(localStorage.getItem(storage))??{};} catch {warning();}
   function persist(){
-    if(settings.mode==='free') wind=settings.wind;
-    const data={wind,quality:settings.quality,levels:sound.levels,muted:sound.muted,
+    if(settings.mode==='free') settings.freeWind=settings.wind;
+    const data={wind:settings.freeWind,quality:settings.quality,levels:sound.levels,muted:sound.muted,
       reduced:sound.reduced,bindings:settings.bindings.values};
     for(const key of toggles) data[key]=settings[key];
     try { localStorage.setItem(storage,JSON.stringify(data)); } catch {warning();}
@@ -108,8 +108,8 @@ export function preferences(sound, settings, ui, rig, flight) {
   const syncQuality = choice('quality', String);
 
   function load(data){
-    wind=[-1,0,1].includes(data.wind)?data.wind:1;
-    if(settings.mode==='free') settings.wind=wind;
+    settings.freeWind=[-1,0,1].includes(data.wind)?data.wind:1;
+    if(settings.mode==='free') settings.wind=settings.freeWind;
     settings.quality=data.quality==='balanced'?'balanced':'high';
     sound.setMuted(data.muted===true);
     for(const key of [...toggles,'reduced']) toggle(key,data[key]===true);
@@ -125,6 +125,7 @@ export function preferences(sound, settings, ui, rig, flight) {
   panel.querySelector('#resetPreferences').onclick=()=>{
     settings.bindings.reset();
     load({});
+    if(flight.active.length || flight.pending.length) sound.unlock();
     persist();
     ui.notice('Einstellungen zurückgesetzt');
   };

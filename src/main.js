@@ -88,9 +88,9 @@ function boot() {
     renderer.setSize(innerWidth,innerHeight,false);
   }
   let benchmarking = false;
-  function frame(dt,mark) {
+  function frame(dt,mark,redraw=false) {
     const cameraDt=dt;
-    if(settings.paused && settings.mode!=='replay') return;
+    if(settings.paused && settings.mode!=='replay' && !redraw) return;
     dt=settings.paused ? 0 : dt*settings.speed;
     elapsed += dt;
     flight.advance(dt);
@@ -123,7 +123,11 @@ function boot() {
   }
   resize();
   reset();
-  window.addEventListener('resize',resize);
+  window.addEventListener('resize',()=>{
+    resize();
+    // setSize clears the WebGL framebuffer, even while the clock is paused.
+    if(settings.paused) frame(0,undefined,true);
+  });
   const finale=()=>launchFinale(flight);
   const ui = controls({camera,rig,flight,sound,reset:()=>director.stop(),settings,finale,reserve:n=>director.reserve(n)});
   const director=createDirector({flight,sound,settings,ui,reset,buildings,reactions,events});

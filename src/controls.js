@@ -36,8 +36,9 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     $('#pauseMenu').hidden=!settings.paused;
     settings.bindings?.refresh();
   }
+  const canAim=()=>settings.mode==='free' || settings.mode==='challenge';
   function fire(){
-    if(settings.paused || !['free','challenge'].includes(settings.mode)) return;
+    if(settings.paused || !canAim()) return;
     const n=state.salvo?5:1;
     if(settings.mode==='challenge' && !reserve(n)) return;
     if(flight.active.length+flight.pending.length+n>40) { notice('Kurz warten …'); return; }
@@ -84,7 +85,10 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     settings.paused=!settings.paused;
     sound.setPaused(settings.paused);
     refresh();
-    if(!settings.paused) notice('Weiter');
+    if(!settings.paused){
+      if(flight.active.length || flight.pending.length) sound.unlock();
+      notice('Weiter');
+    }
   };
   $('#resume').onclick=()=>$('#pause').click();
   $('#configure').onclick=()=>$('#settings').click();
@@ -123,7 +127,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     if(!drag) return;
     const moved=drag.moved;
     drag=null;
-    if(moved) return;
+    if(moved || !canAim()) return;
     ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
     if(!ray.ray.intersectPlane(plane,position)) {notice('Zum Hafen blicken, um zu zielen');return;}
     state.target.set(MathUtils.clamp(position.x,-24,24),MathUtils.clamp(position.y,3,27),1.8);
@@ -143,7 +147,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
       else recall(index);
       return;
     }
-    if(e.code==='Digit1'||e.code==='Digit2') {select(Number(e.code.at(-1))-1);return;}
+    if(canAim() && (e.code==='Digit1'||e.code==='Digit2')) {select(Number(e.code.at(-1))-1);return;}
     if(e.code==='KeyV'&&!e.repeat && settings.mode==='free'){
       settings.wind=settings.wind===1?-1:settings.wind+1;
       settings.persist();
@@ -155,6 +159,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     const action=settings.bindings.action(e);
     if(action) {
       e.preventDefault();
+      if(!canAim() && ['#more','#less','#salvo','#choose'].includes(action)) return;
       if(hud.hidden && ['#editor','#challenges','#choose','#help'].includes(action)){
         hud.hidden=false;
         document.body.classList.remove('clean');

@@ -9,11 +9,11 @@ export function createDirector(context){
   const hud=$('#hud');
   const label=$('#playing');
   const recorder=createRecorder(context);
-  let saved, mode='free', lastLabel='';
+  let savedDamage, mode='free', lastLabel='';
   const editor=createEditor({play});
   const tasks=challenges(context,()=>{
     stop();
-    saved={wind:settings.wind,damage:ui.state.damage};
+    saveFreeState();
     setMode('challenge');
   },stop);
   function speed(value){
@@ -34,20 +34,24 @@ export function createDirector(context){
     ui.refresh();
     update();
   }
+  function saveFreeState(){
+    if(mode!=='free') return;
+    settings.freeWind=settings.wind;
+    savedDamage=ui.state.damage;
+  }
   function stop(){
     tasks.leave();
     recorder.finish();
     reset();
-    if(saved){
-      settings.wind=saved.wind;
-      ui.state.damage=saved.damage;
-      saved=null;
+    if(mode!=='free'){
+      settings.wind=settings.freeWind;
+      ui.state.damage=savedDamage;
     }
     setMode('free');
   }
   function begin(next){
     if(mode==='challenge') stop();
-    saved??={wind:settings.wind,damage:ui.state.damage};
+    saveFreeState();
     recorder.finish();
     reset();
     setMode(next);

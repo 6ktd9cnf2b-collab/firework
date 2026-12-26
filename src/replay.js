@@ -31,7 +31,9 @@ export function createRecorder({buildings,reactions,settings,flight,ui}){
     if(!recording) return;
     if(take.shots.length>=1280) return overflow();
     const {type,size,origin,target,seed}=r;
-    take.shots.push({type,size,origin,target,seed,delayTicks:r.startTick-take.start});
+    // A manual launch can follow a wind change within the same simulation tick.
+    const launchWind=r.startTick===flight.tick ? r.wind : undefined;
+    take.shots.push({type,size,origin,target,seed,launchWind,delayTicks:r.startTick-take.start});
   };
   function apply(change){
     settings.wind=change.wind;

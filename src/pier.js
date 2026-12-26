@@ -162,6 +162,8 @@ export function createPier(scene) {
       // The visible halo is expanded in the vertex shader. Its source is
       // smaller than the lamp housing, so it never widens the collision box.
       const glow = halo(5, 0xff9638, 1.45, .012);
+      // Culling must use the shader's unit quad while collisions use the tiny source.
+      glow.geometry.boundingSphere=new T.Sphere(new T.Vector3(),Math.SQRT1_2);
       glow.position.set(dx, 4.66, .16);
       bulbs.push(glow);
     }
