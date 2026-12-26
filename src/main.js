@@ -1,3 +1,4 @@
+import { structure } from './debris.js';
 import { CameraRig } from './camera.js';
 import { controls } from './controls.js';
 import { Flight } from './flight.js';
@@ -18,19 +19,27 @@ function boot() {
   const water = createWater(scene, renderer);
   createPier(scene);
   const house = createHouse(scene);
+  const buildings = [structure(scene,house)];
   const sparks = createSparks(scene,renderer);
   const sound = new Sound();
   const events = new EventTarget();
   const flight = new Flight({
     onLaunch: r => { rig.track(r); sound.launch(r); },
+    onStep: dt => { for(const b of buildings) b.step(dt); },
     onBurst: r => {
       sound.burst(r);
       events.dispatchEvent(new CustomEvent('burst',{detail:r}));
     },
   });
+  events.addEventListener('burst',({detail})=>{
+    if(!detail.intro && ui.state.damage) {
+      for(const b of buildings) b.damage.hit(detail);
+    }
+  });
   let elapsed = 0;
   function reset() {
     elapsed = 0;
+    for (const b of buildings) b.reset();
     sound.reset();
     flight.reset();
     sparks.update(flight.active);
@@ -46,6 +55,7 @@ function boot() {
   function frame(dt) {
     elapsed += dt;
     flight.advance(dt);
+    for (const b of buildings) b.draw();
     sparks.update(flight.active);
     if(!benchmarking) {rig.update(dt); ui.update();}
     harbor(elapsed);
@@ -57,7 +67,7 @@ function boot() {
   window.addEventListener('resize',resize);
   const ui = controls({camera,rig,flight,sound,reset});
   if (new URLSearchParams(location.search).has('test')) {
-    window.firework = { ui, rig, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
+    window.firework = { ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
     window.firework.benchmark = options => {
       benchmarking = true;
       return benchmark(window.firework,options);
@@ -65,8 +75,8 @@ function boot() {
     frame(0);
   } else {
     // A silent opening pair shows both silhouettes before the first player launch.
-    flight.launch({size:2,target:new T.Vector3(-10,19,1)});
-    flight.launch({size:1,type:1,target:new T.Vector3(11,18,1)});
+    flight.launch({size:2,target:new T.Vector3(-10,19,1)}).intro=true;
+    flight.launch({size:1,type:1,target:new T.Vector3(11,18,1)}).intro=true;
     frame(2.24);
     let last = performance.now();
     renderer.setAnimationLoop(now => {

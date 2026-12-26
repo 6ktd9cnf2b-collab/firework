@@ -71,3 +71,27 @@ await withScene(async page => {
   assert.equal(await page.isVisible('#fire'),true);
   console.log('UI, launch queue, follow, aim and reset OK');
 });
+
+await withScene(async page=>{
+  await page.click('#damage');
+  await page.keyboard.press('2');
+  await page.click('#more');
+  await page.click('#fire');
+  const first = await page.evaluate(()=>{
+    const f=window.firework;
+    f.frame(2.4);
+    return [f.ui.state.size,f.buildings[0].damage.broken,f.sparks.stats.blooms];
+  });
+  assert.deepEqual(first,[3,0,1]);
+  await page.keyboard.press('x');
+  await page.click('#fire');
+  const last = await page.evaluate(()=>{
+    const f=window.firework;
+    f.frame(4.5);
+    const broken=f.buildings[0].damage.broken;
+    f.reset();
+    return [broken,f.buildings[0].damage.broken,f.buildings[0].motes];
+  });
+  assert.deepEqual(last,[18,0,0]);
+  console.log('Show mode, full collapse and recovery OK');
+});

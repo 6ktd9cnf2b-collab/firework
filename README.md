@@ -35,6 +35,7 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 | B | Zwischen Einzelstart und Fünfersalve wechseln |
 | C | Übersicht, Verfolgung, freie Kamera |
 | Ziehen, Mausrad, W A S D, Q E | In der freien Kamera umsehen, zoomen, bewegen und Höhe ändern |
+| X | Gebäudeschäden ein- oder ausschalten |
 | M / F / H | Ton, Vollbild oder Bedienleiste umschalten |
 | R | Laufende Starts stoppen und Szene bei gleicher Auswahl zurücksetzen |
 

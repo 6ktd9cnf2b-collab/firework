@@ -1,20 +1,21 @@
 import { Vector3 } from 'three';
 import { createHouse } from './house.js';
+import { structure } from './debris.js';
 
-export function workload({scene,camera,house,flight,sparks}, scenario, seed) {
+export function workload({scene,camera,buildings,flight,sparks,ui}, scenario, seed) {
   const collapse = scenario === 'collapse';
   const count = scenario === 'single' ? 1 : 25;
-  const pieces = collapse ? [...house.pieces, ...createHouse(scene,-10).pieces] : [];
-  const start = pieces.map(p=>p.position.clone());
+  if(collapse) buildings.push(structure(scene,createHouse(scene,-10)));
+  ui.state.damage=collapse;
   let round = -1;
   return {
-    placeholders: collapse?['Einstürze']:[],
+    placeholders: collapse?['Zweites Gebäude nutzt dasselbe Testmodell (M3)']:[],
     update(time){
-      const t=time%6;
       camera.position.x=4*Math.sin(time*.4);
       camera.lookAt(0,11,-8);
-      if(Math.floor(time/6)!==round || (time===0 && !flight.active.length)){
+      if(Math.floor(time/6)!==round || time===0){
         round=Math.floor(time/6);
+        for(const b of buildings) b.reset();
         flight.reset();
         flight.state=seed;
         for(let i=0;i<count;i++){
@@ -22,10 +23,12 @@ export function workload({scene,camera,house,flight,sparks}, scenario, seed) {
             target:count===1 ? new Vector3(5,16,1.8) : new Vector3((i%5-2)*8,13+Math.floor(i/5)*2,1.8)});
         }
       }
-      pieces.forEach((p,i)=>{p.position.y=Math.max(1.5,start[i].y-4.9*Math.max(0,t-1.6)**2);});
     },
     counts(){
-      return {...sparks.stats,lights:4+sparks.stats.lights,bodies:pieces.length};
+      const bodies=buildings.reduce((n,b)=>n+b.damage.moving,0);
+      const moving=buildings.filter(b=>b.damage.moving>0).length;
+      return {...sparks.stats,lights:4+sparks.stats.lights,bodies,dust:buildings.reduce((n,b)=>n+b.motes,0),
+        concurrentCollapses:sparks.stats.blooms===25 ? moving : 0};
     }
   };
 }

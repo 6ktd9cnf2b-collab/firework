@@ -67,3 +67,10 @@ kbd { font:17px/16px system-ui; height:21px; border:1px solid #47240355; border-
   #tip{font-size:11px;margin-bottom:8px} button{height:36px}
 }
 @media(max-height:520px){#tip{display:none} section{bottom:6px} #tools,#brand{top:8px}}
+#damage { height:42px; padding:0 12px; font-size:13px }
+#damage i { background:#677085; border-radius:12px; width:24px; padding:3px }
+#damage i::after { display:block; content:''; width:9px; height:9px; background:#fff; border-radius:50% }
+#damage[aria-pressed=true] i { background:var(--gold) }
+#damage[aria-pressed=true] i::after { background:#231912; transform:translateX(9px) }
+#damage:hover { background:#232b3e }
+@media(max-width:670px) { #damage span,#camera span {display:none} #damage {padding:0 8px} }

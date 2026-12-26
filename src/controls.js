@@ -21,7 +21,7 @@ function swatch(type) {
 
 export function controls({camera,rig,flight,sound,reset}) {
   const aim = $('#aim'), canvas = $('#view'), hud = $('#hud');
-  const state = { type:0,size:0,salvo:false,target:new Vector3(5,16,1.8) };
+  const state = { damage:true,type:0,size:0,salvo:false,target:new Vector3(5,16,1.8) };
   const ray = new Raycaster(), plane=new Plane(new Vector3(0,0,1),-1.8);
   const position = new Vector3();
   let timer, drag, lastShot = -Infinity;
@@ -74,6 +74,11 @@ export function controls({camera,rig,flight,sound,reset}) {
     refresh();
     notice('Szene zurückgesetzt');
   };
+  $('#damage').onclick=()=>{
+    state.damage=!state.damage;
+    pressed('#damage',state.damage);
+    notice(state.damage?'Gebäudeschäden aktiviert':'Lichtshow ohne neue Schäden');
+  };
   $('#mute').onclick=()=>{sound.setMuted(!sound.muted);refresh();};
   $('#camera').onclick=()=>{
     const names=Object.keys(modes);
@@ -116,7 +121,7 @@ export function controls({camera,rig,flight,sound,reset}) {
     lastShot=-Infinity;
   };
   canvas.onwheel=e=>rig.zoom(e.deltaY);
-  const actions={Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',
+  const actions={Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyX:'#damage',
     KeyR:'#reset',Digit1:'[data-type="0"]',Digit2:'[data-type="1"]',NumpadAdd:'#more',NumpadSubtract:'#less'};
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey) return;
