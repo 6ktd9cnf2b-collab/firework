@@ -48,6 +48,7 @@ export class CameraRig {
   }
 
   setMode(mode) {
+    this.automatic = false;
     this.mode = mode;
     this.pullback = this.returnTime = 0;
     this.setZoom(1);

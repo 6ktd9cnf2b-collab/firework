@@ -3,7 +3,7 @@
 export function createRecorder({buildings,reactions,settings,flight,ui}){
   let take, recording=false, cursor=0;
   const button=document.querySelector('#replay');
-  const idle=()=>!flight.pending.length && !flight.active.length &&
+  const idle=()=>!flight.pending.length && flight.active.every(r=>r.intro) &&
     !buildings.some(b=>b.damage.awake) && !reactions.moving;
   function replace(next){
     recording=false;
@@ -21,7 +21,7 @@ export function createRecorder({buildings,reactions,settings,flight,ui}){
     ui.notice('Aufnahmelimit erreicht. Für die nächste Aufnahme ausklingen lassen.');
   }
   flight.onSchedule=r=>{
-    if(settings.mode!=='free') return;
+    if(r.intro || settings.mode!=='free') return;
     if(idle()){
       replace({start:flight.tick,buildings:buildings.map(b=>b.damage.snapshot()),
         props:reactions.snapshot(),shots:[],changes:[]});

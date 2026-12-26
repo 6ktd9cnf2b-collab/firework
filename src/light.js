@@ -37,7 +37,7 @@ export function lightRig(scene, renderer, buildings, settings) {
         (1.7*Math.exp(-t*5)+.6*Math.exp(-t*1.1))*Math.max(0,1-t/r.variant.duration) :
         .05+.035*Math.sin(r.age*7)**2;
       const brightness=r.opened?Math.min(3900,(180+150*r.scale.radius)*envelope):envelope*390;
-      r.brightness=brightness;
+      r.brightness=settings.flash ? brightness*.14 : brightness;
       selection.push(r);
     }
     selection.sort((a,b)=>b.brightness-a.brightness);

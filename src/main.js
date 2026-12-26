@@ -42,9 +42,18 @@ function boot() {
   rig.blocked=point=>buildings.some(b=>b.contains(point)) || reactions.contains(point);
   const flight = new Flight({
     wind:()=>settings.wind,
-    onLaunch: r => { rig.track(r); sound.launch(r); },
+    onLaunch: r => {
+      if(settings.autoFollow && rig.mode==='overview'){
+        rig.setMode('follow');
+        rig.automatic=true;
+        ui.refresh();
+      }
+      rig.track(r);
+      sound.launch(r);
+    },
     onStep: dt => { smoke.step(dt); for(const b of buildings) b.step(dt); reactions.step(dt,ui.state.damage); },
     onBurst: r => {
+      if(settings.shake) shake=Math.max(shake,.018*(r.size+1));
       sound.burst(r);
       smoke.emit(r);
       events.dispatchEvent(new CustomEvent('burst',{detail:r}));
@@ -56,11 +65,12 @@ function boot() {
       reactions.hit(detail);
     }
   });
-  let elapsed = 0;
+  const eye=new T.Vector3();
+  let elapsed = 0, shake=0;
   function reset() {
     settings.paused=false;
     sound.setPaused(false);
-    elapsed = 0;
+    shake=elapsed=0;
     for (const b of buildings) b.reset();
     reactions.reset();
     sound.reset();
@@ -94,9 +104,19 @@ function boot() {
     sound.update();
     harbor(elapsed);
     mark?.('lightingSmokeAndSky');
+    // Offset only the rendered view. Never accumulate offsets in a saved camera.
+    if(!settings.shake) shake=0;
+    else if(buildings.some(b=>b.damage.contacts)) shake=Math.max(shake,.035);
+    else shake*=Math.exp(-dt*5);
+    if(shake>.0001){
+      eye.copy(camera.position);
+      camera.position.x+=shake*Math.sin(elapsed*53);
+      camera.position.y+=shake*Math.cos(elapsed*68);
+    }
     water(camera,elapsed,settings.reflections,budget(settings).reflection);
     mark?.('reflections');
     renderer.render(scene,camera);
+    if(shake>.0001){ camera.position.copy(eye); camera.updateMatrixWorld(); }
     mark?.('mainPass');
   }
   resize();
@@ -105,7 +125,7 @@ function boot() {
   const finale=()=>launchFinale(flight);
   const ui = controls({camera,rig,flight,sound,reset:()=>director.stop(),settings,finale,reserve:n=>director.reserve(n)});
   const director=createDirector({flight,sound,settings,ui,reset,buildings,reactions,events});
-  preferences(sound,settings);
+  preferences(sound,settings,ui,rig,flight);
   if (new URLSearchParams(location.search).has('test')) {
     window.firework = { director,editor:director.editor,finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset:director.stop, renderer, scene, camera, house, get time(){return elapsed;} };
     window.firework.benchmark = options => {

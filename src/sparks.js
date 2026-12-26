@@ -116,15 +116,16 @@ void main() {
   gl_PointSize=clamp((2.3+2.8*b+head*10.+spark*4.)*px,1.8,46.);
 }`;
 const sparkFragment = `
+uniform float intensity;
 varying vec3 vColor;
 void main(){
   vec2 d=gl_PointCoord-.5;
   float a=dot(d,d);
-  gl_FragColor=vec4(vColor*(.18*exp(-a*16.)+1.6*exp(-a*100.)),1.);
+  gl_FragColor=vec4(intensity*vColor*(.18*exp(-a*16.)+1.6*exp(-a*100.)),1.);
 }`;
 
 function makeLayer(geometry) {
-  const uniforms = Object.fromEntries(['samples','wind','clock','radius','shape','alt','duration','seed','height','tail','tint','second']
+  const uniforms = Object.fromEntries(['intensity','samples','wind','clock','radius','shape','alt','duration','seed','height','tail','tint','second']
     .map(name=>[name,{value:0}]));
   uniforms.tint.value=new T.Color();
   uniforms.second.value=new T.Color();
@@ -135,7 +136,7 @@ function makeLayer(geometry) {
   const path = new T.BufferGeometry();
   path.setAttribute('position',new T.BufferAttribute(new Float32Array(3*tailPoints),3).setUsage(T.DynamicDrawUsage));
   const tail = new T.Points(path,new T.ShaderMaterial({
-    ...additive,uniforms:{tint:uniforms.tint, fade:{value:1},height:uniforms.height},
+    ...additive,uniforms:{intensity:uniforms.intensity,tint:uniforms.tint, fade:{value:1},height:uniforms.height},
     vertexShader:`
     varying vec3 vColor;
     uniform vec3 tint;
@@ -178,6 +179,7 @@ export function createSparks(scene,renderer,settings) {
       const t=age-variant.flight, radius=radii[size];
       const color=u.tint.value.set(variant.color);
       u.second.value.set(variant.secondary);
+      u.intensity.value=settings.flash ? .3 : 1;
       u.samples.value=samples;
       u.height.value=height;
       u.seed.value=seed%8192;
@@ -213,7 +215,7 @@ export function createSparks(scene,renderer,settings) {
       glow.position.copy(pos);
       glow.scale.setScalar(rocket.opened ? 3.35*radius : 2.7);
       glow.material.uniforms.color.value.copy(color);
-      glow.material.uniforms.strength.value=power/Math.sqrt(Math.max(1,active.length*.55));
+      glow.material.uniforms.strength.value=power*(settings.flash ? .12 : 1)/Math.sqrt(Math.max(1,active.length*.55));
     }
     for(let i=active.length;i<pool.length;i++) pool[i].group.visible=false;
     return stats;

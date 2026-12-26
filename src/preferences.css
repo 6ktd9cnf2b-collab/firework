@@ -34,3 +34,16 @@
   #preferences .mixer label { min-height:39px }
 }
 @media(max-width:350px) { #brand { display:none } }
+#preferences .toggle,#preview,#resetPreferences { width:100%; height:34px; padding:0 10px; margin-bottom:5px; background:#ffffff08; border:1px solid var(--stroke) }
+#preferences .toggle { justify-content:space-between }
+#preferences .toggle::after { content:'Aus'; color:var(--dim) }
+#preferences .toggle[aria-pressed=true]::after { content:'✓ Ein'; color:var(--gold) }
+#preview,#resetPreferences { margin:10px 0; color:var(--gold) }
+#preview { margin:2px 0 12px }
+#preferences :is(.wind,#qualitySlot) [aria-pressed=true] { border-width:2px; text-decoration:underline }
+#pauseMenu { z-index:4; position:absolute; top:48%; left:50%; transform:translate(-50%,-50%); padding:10px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; width:max-content; max-width:95vw }
+#pauseMenu strong { padding:0 10px }
+#pauseMenu button { padding:0 14px; height:36px; border-color:var(--stroke) }
+#resume { background:var(--gold); color:#251805 }
+#hud:has(#preferences:not([hidden])) #pauseMenu { visibility:hidden }
+#salvo[aria-pressed=true] { text-decoration:underline }

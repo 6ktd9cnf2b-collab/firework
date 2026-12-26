@@ -73,11 +73,11 @@ export class Flight {
     this.active.length = this.pending.length = 0;
   }
 
-  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad, seed } = {}) {
+  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad, seed, intro=false } = {}) {
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0;
     const startTick = this.tick + Math.max(0, delayTicks ?? Math.ceil(delay * hz));
     const rocket = {
-      id: ++this.nextId, wind:this.wind(), type, variant: variants[type], size, seed: seed ?? this.state, scale:scales[size],
+      intro, id: ++this.nextId, wind:this.wind(), type, variant: variants[type], size, seed: seed ?? this.state, scale:scales[size],
       startTick, start: startTick / hz, age: 0, opened: false,
       origin:origin.clone(), pos:origin.clone(), target: target.clone(),
     };

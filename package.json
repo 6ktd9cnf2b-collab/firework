@@ -9,7 +9,7 @@
   "scripts": {
     "probe": "node tools/probe.mjs",
     "build": "node tools/build.mjs",
-    "test": "npm run build && node --test && node tests/smoke.mjs && node tests/variants.mjs && node tests/lighting.mjs && node tests/audio.mjs && node tests/quality.mjs && node tests/collapse.mjs && node tests/reactions.mjs && node tests/physics.mjs && node tests/finale.mjs && node tests/editor.mjs && node tests/replay.mjs && node tests/challenges.mjs",
+    "test": "npm run build && node --test && node tests/smoke.mjs && node tests/variants.mjs && node tests/lighting.mjs && node tests/audio.mjs && node tests/quality.mjs && node tests/collapse.mjs && node tests/reactions.mjs && node tests/physics.mjs && node tests/finale.mjs && node tests/editor.mjs && node tests/replay.mjs && node tests/challenges.mjs && node tests/preferences.mjs && node tests/flashes.mjs",
     "bench": "npm run build && node tools/bench.mjs",
     "accept": "npm run build && node tools/accept.mjs",
     "clip": "npm run build && node tools/clip.mjs",
