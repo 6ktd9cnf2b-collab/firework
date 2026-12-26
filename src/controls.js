@@ -8,7 +8,7 @@ const sizes = ['Klein','Mittel','Groß','Gigantisch'];
 const modes = {overview:'Übersicht',follow:'Verfolgung',free:'Frei'};
 const pressed = (selector, value) => $(selector).setAttribute('aria-pressed',String(value));
 
-export function controls({camera,rig,flight,sound,reset,settings,finale}) {
+export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}) {
   const aim = $('#aim'), canvas = $('#view'), hud = $('#hud');
   const state = { damage:true,type:0,size:0,salvo:false,target:new Vector3(5,16,1.8) };
   const ray = new Raycaster(), plane=new Plane(new Vector3(0,0,1),-1.8);
@@ -35,8 +35,9 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
     pressed('#mute',!sound.muted);
   }
   function fire(){
-    if(settings.paused || settings.mode!=='free') return;
+    if(settings.paused || !['free','challenge'].includes(settings.mode)) return;
     const n=state.salvo?5:1;
+    if(settings.mode==='challenge' && !reserve(n)) return;
     if(flight.active.length+flight.pending.length+n>40) { notice('Kurz warten …'); return; }
     sound.unlock();
     for(let i=0;i<n;i++) {
@@ -130,7 +131,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
     views.recall(index,original);
     refresh();
   }
-  const actions={KeyL:'#editor',KeyJ:'#replay',KeyG:'#finale',Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
+  const actions={KeyZ:'#challenges',KeyL:'#editor',KeyJ:'#replay',KeyG:'#finale',Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
     KeyR:'#reset',KeyT:'#choose',NumpadAdd:'#more',NumpadSubtract:'#less'};
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey || e.target.closest?.('dialog,input,select,textarea')) return;

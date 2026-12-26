@@ -21,3 +21,26 @@
   #notice { top:111px; width:max-content; max-width:94vw }
 }
 #speed[aria-pressed=true] { border-color:var(--gold); color:var(--gold); text-decoration:underline }
+#goalDialog { border:1px solid var(--stroke); width:min(490px,94vw); border-radius:20px; color:white; background:#0b1222; pointer-events:auto; padding:22px }
+#goalDialog::backdrop { background:#02061499; backdrop-filter:blur(5px) }
+#goalDialog header { display:flex; align-items:center; justify-content:space-between }
+#goalDialog h2 { font-size:21px; margin:0 }
+#goalClose { width:32px; height:32px; font-size:24px }
+#goalDialog p,#goalStatus p { line-height:1.4; color:var(--dim) }
+#goalDialog [data-goal] { display:grid; justify-content:stretch; gap:5px; text-align:left; height:auto; margin-top:9px; padding:14px; width:100%; border-color:var(--stroke) }
+#goalDialog strong { font-size:16px; color:var(--gold) }
+#goalDialog span { font-weight:400; line-height:1.4 }
+#goalDialog small { color:var(--dim) }
+#goalStatus { position:absolute; top:78px; left:26px; font-size:13px; padding:12px; width:min(356px,94vw) }
+#goalName { color:var(--gold); margin-right:6px }
+#goalStatus p { margin:6px 0 }
+#goalStatus #goalResult { font-weight:600; color:white }
+#goalStatus button { display:inline-flex; height:30px; border-color:var(--stroke); padding:0 8px; margin:3px 4px 0 0; font-size:12px }
+#hud[data-mode=challenge] :is(#tip,#activities) { display:none }
+@media(max-width:1180px){ #activities { top:73px; left:24px } }
+@media(max-width:670px){
+  #activities { top:62px; left:50% }
+  #goalStatus { top:63px; left:50%; transform:translateX(-50%); font-size:12px; padding:8px }
+}
+@media(max-width:390px){ #activities svg { display:none } }
+@media(max-height:520px){ #goalStatus { top:56px; max-height:calc(100dvh - 156px); overflow:auto } }

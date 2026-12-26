@@ -1,3 +1,4 @@
+import { challenges } from './challenges.js';
 import { scheduleShow, validateShow } from './show.js';
 import { createEditor } from './editor.js';
 import { createRecorder } from './replay.js';
@@ -10,6 +11,11 @@ export function createDirector(context){
   const recorder=createRecorder(context);
   let saved, mode='free', lastLabel='';
   const editor=createEditor({play});
+  const tasks=challenges(context,()=>{
+    stop();
+    saved={wind:settings.wind,damage:ui.state.damage};
+    setMode('challenge');
+  },stop);
   function speed(value){
     settings.speed=value;
     $('#speed').textContent=value===1?'Zeitlupe · 1×':'Zeitlupe · 0,25×';
@@ -29,6 +35,7 @@ export function createDirector(context){
     update();
   }
   function stop(){
+    tasks.leave();
     recorder.finish();
     reset();
     if(saved){
@@ -39,6 +46,7 @@ export function createDirector(context){
     setMode('free');
   }
   function begin(next){
+    if(mode==='challenge') stop();
     saved??={wind:settings.wind,damage:ui.state.damage};
     recorder.finish();
     reset();
@@ -61,6 +69,7 @@ export function createDirector(context){
   }
   function update(){
     if(mode==='free') return;
+    if(mode==='challenge') return tasks.update();
     const seconds=Math.floor(flight.time);
     const text=(mode==='show'?'Show':'Wiederholung')+(flight.pending.length+flight.active.length ?
       ' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0') : ' beendet');
@@ -75,5 +84,5 @@ export function createDirector(context){
   $('#restartShow').onclick=()=>begin(mode);
   $('#stopShow').onclick=stop;
   setMode('free');
-  return {editor,play,stop,update,get mode(){return mode;}};
+  return {editor,play,stop,update,reserve:tasks.reserve,get mode(){return mode;}};
 }

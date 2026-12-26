@@ -103,8 +103,8 @@ function boot() {
   reset();
   window.addEventListener('resize',resize);
   const finale=()=>launchFinale(flight);
-  const ui = controls({camera,rig,flight,sound,reset:()=>director.stop(),settings,finale});
-  const director=createDirector({flight,sound,settings,ui,reset,buildings,reactions});
+  const ui = controls({camera,rig,flight,sound,reset:()=>director.stop(),settings,finale,reserve:n=>director.reserve(n)});
+  const director=createDirector({flight,sound,settings,ui,reset,buildings,reactions,events});
   preferences(sound,settings);
   if (new URLSearchParams(location.search).has('test')) {
     window.firework = { director,editor:director.editor,finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset:director.stop, renderer, scene, camera, house, get time(){return elapsed;} };
