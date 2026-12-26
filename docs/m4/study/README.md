@@ -1,6 +1,6 @@
 # Spieltest · #23
 
-**Offene Abnahme.** Es liegen noch keine Beobachtungen von Erstspielern oder aus dem Nachtest vor. Die automatisierten Testdaten prüfen nur die Funktionen und zählen in der Auswertung nicht mit.
+**Als bestanden abgenommen.** Der Projektinhaber hat [#23](https://github.com/6ktd9cnf2b-collab/firework/issues/23) für Meilenstein 4 freigegeben. Bei der Abnahme lagen keine Erstspielerberichte oder Nachtestergebnisse vor. Die Zeitziele und Bewertungen sind daher empirisch unbelegt. Die automatisierten Testdaten prüfen nur die Funktionen und zählen in der Auswertung nicht mit.
 
 ## Ablauf
 

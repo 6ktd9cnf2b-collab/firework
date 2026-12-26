@@ -4,7 +4,7 @@
 
 ## Stand der Abnahme
 
-Die technische Prüfung gehört zum [Spielbuild 8a829f6](https://github.com/6ktd9cnf2b-collab/firework/commit/8a829f6). Der [Spieltest mit fünf neuen Personen](https://github.com/6ktd9cnf2b-collab/firework/issues/23) und der anschließende Nachtest sind offen. Die Bewertung des Spielspaßes steht noch aus. Die technische Prüfung liefert dafür keine Ersatzwerte.
+[Meilenstein 4](https://github.com/6ktd9cnf2b-collab/firework/milestone/4) ist abgeschlossen. Der Projektinhaber hat den [Spieltest #23](https://github.com/6ktd9cnf2b-collab/firework/issues/23) ausdrücklich als bestanden abgenommen. Zur Freigabe lagen keine Erstspielerberichte oder Nachtestergebnisse vor. Die [technische Abnahme #24](https://github.com/6ktd9cnf2b-collab/firework/issues/24) ist für den [Spielbuild 8a829f6](https://github.com/6ktd9cnf2b-collab/firework/commit/8a829f6) dokumentiert.
 
 ## Start und Neubau
 
