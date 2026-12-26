@@ -1,0 +1,937 @@
+{
+  "commit": "8a829f681877cb749662ae001b0873a6e04f29f8",
+  "timestamp": "2026-12-26T12:39:15.578Z",
+  "chromium": "153.0.8010.12",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "quality": "high",
+  "limits": {
+    "bodies": 54,
+    "collisions": 2592,
+    "fragments": 1544,
+    "chipsPerBlock": 24,
+    "impacts": 512
+  },
+  "events": [
+    [
+      "glass-hall-13",
+      "burst",
+      168
+    ],
+    [
+      "glass-hall-14",
+      "burst",
+      168
+    ],
+    [
+      "glass-hall-15",
+      "burst",
+      168
+    ],
+    [
+      "glass-hall-16",
+      "burst",
+      168
+    ],
+    [
+      "glass-hall-17",
+      "burst",
+      168
+    ],
+    [
+      "glass-residence-19",
+      "burst",
+      173
+    ],
+    [
+      "glass-residence-23",
+      "burst",
+      173
+    ],
+    [
+      "glass-residence-24",
+      "burst",
+      173
+    ],
+    [
+      "glass-hall-9",
+      "hall-15",
+      186
+    ],
+    [
+      "glass-hall-12",
+      "burst",
+      187
+    ],
+    [
+      "glass-hall-8",
+      "hall-15",
+      190
+    ],
+    [
+      "glass-residence-20",
+      "burst",
+      190
+    ],
+    [
+      "glass-residence-21",
+      "burst",
+      190
+    ],
+    [
+      "glass-hall-10",
+      "hall-16",
+      204
+    ],
+    [
+      "glass-residence-18",
+      "burst",
+      204
+    ],
+    [
+      "glass-hall-11",
+      "hall-16",
+      214
+    ],
+    [
+      "glass-hall-7",
+      "hall-13",
+      218
+    ],
+    [
+      "glass-hall-6",
+      "hall-13",
+      223
+    ],
+    [
+      "tree-8",
+      "hall-17",
+      226
+    ],
+    [
+      "lamp-4",
+      "hall-17",
+      244
+    ],
+    [
+      "sign-0",
+      "hall-5",
+      255
+    ],
+    [
+      "glass-hall-5",
+      "lamp-4",
+      264
+    ],
+    [
+      "glass-hall-4",
+      "hall-4",
+      270
+    ],
+    [
+      "glass-hall-1",
+      "hall-1",
+      278
+    ],
+    [
+      "glass-residence-11",
+      "residence-12",
+      279
+    ],
+    [
+      "glass-residence-15",
+      "residence-16",
+      282
+    ],
+    [
+      "glass-residence-16",
+      "residence-15",
+      283
+    ],
+    [
+      "glass-hall-0",
+      "hall-0",
+      290
+    ],
+    [
+      "glass-residence-13",
+      "residence-12",
+      290
+    ],
+    [
+      "glass-residence-14",
+      "residence-9",
+      292
+    ],
+    [
+      "glass-residence-4",
+      "residence-4",
+      305
+    ],
+    [
+      "glass-residence-8",
+      "residence-9",
+      306
+    ],
+    [
+      "glass-residence-3",
+      "residence-3",
+      309
+    ],
+    [
+      "glass-residence-9",
+      "residence-8",
+      309
+    ],
+    [
+      "glass-residence-1",
+      "residence-1",
+      324
+    ],
+    [
+      "glass-residence-10",
+      "residence-5",
+      328
+    ],
+    [
+      "glass-residence-6",
+      "residence-7",
+      331
+    ],
+    [
+      "sign-1",
+      "residence-9",
+      331
+    ],
+    [
+      "glass-residence-0",
+      "residence-0",
+      340
+    ],
+    [
+      "glass-residence-5",
+      "residence-0",
+      344
+    ],
+    [
+      "lamp-3",
+      "residence-16",
+      350
+    ],
+    [
+      "sign-2",
+      "lamp-3",
+      366
+    ]
+  ],
+  "warmup": {
+    "peak": {
+      "tick": 270,
+      "particles": 267740,
+      "lights": 4,
+      "blooms": 25,
+      "smoke": 18,
+      "voices": 32,
+      "moving": [
+        18,
+        23
+      ],
+      "movingProps": 3,
+      "fragments": 1004,
+      "translation": 0.5000000000000066,
+      "rotation": 0.15485278002998143
+    },
+    "end": {
+      "ruins": [
+        {
+          "state": "ruin",
+          "broken": 18,
+          "colliders": 156,
+          "instances": 414,
+          "solid": true
+        },
+        {
+          "state": "ruin",
+          "broken": 25,
+          "colliders": 185,
+          "instances": 455,
+          "solid": true
+        }
+      ],
+      "delivered": true,
+      "bursts": 25,
+      "distinct": 25,
+      "maxContacts": 1103,
+      "moving": 0,
+      "rockets": 0
+    },
+    "reset": {
+      "pending": 4,
+      "voices": 32,
+      "ms": 4.3,
+      "immediate": 0,
+      "residual": 0,
+      "restored": true,
+      "pools": {
+        "chips": [
+          432,
+          600
+        ],
+        "ruins": [
+          252,
+          325
+        ],
+        "impacts": 512,
+        "sceneChildren": 127,
+        "geometries": 127,
+        "textures": 16
+      }
+    }
+  },
+  "rounds": [
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 4,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 4,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 3.6,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 5.2,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 3.8,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 5.5,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 5.6,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 4.9,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 3.8,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    },
+    {
+      "peak": {
+        "tick": 270,
+        "particles": 267740,
+        "lights": 4,
+        "blooms": 25,
+        "smoke": 18,
+        "voices": 32,
+        "moving": [
+          18,
+          23
+        ],
+        "movingProps": 3,
+        "fragments": 1004,
+        "translation": 0.5000000000000066,
+        "rotation": 0.15485278002998143
+      },
+      "end": {
+        "ruins": [
+          {
+            "state": "ruin",
+            "broken": 18,
+            "colliders": 156,
+            "instances": 414,
+            "solid": true
+          },
+          {
+            "state": "ruin",
+            "broken": 25,
+            "colliders": 185,
+            "instances": 455,
+            "solid": true
+          }
+        ],
+        "delivered": true,
+        "bursts": 25,
+        "distinct": 25,
+        "maxContacts": 1103,
+        "moving": 0,
+        "rockets": 0
+      },
+      "reset": {
+        "pending": 4,
+        "voices": 32,
+        "ms": 3.9,
+        "immediate": 0,
+        "residual": 0,
+        "restored": true,
+        "pools": {
+          "chips": [
+            432,
+            600
+          ],
+          "ruins": [
+            252,
+            325
+          ],
+          "impacts": 512,
+          "sceneChildren": 127,
+          "geometries": 127,
+          "textures": 16
+        }
+      }
+    }
+  ],
+  "maxResetMs": 5.6
+}

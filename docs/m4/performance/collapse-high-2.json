@@ -1,0 +1,367 @@
+{
+  "commit": "8a829f681877cb749662ae001b0873a6e04f29f8",
+  "dirty": false,
+  "platform": "darwin",
+  "os": "macOS 27.3",
+  "kernel": "27.3.0",
+  "arch": "arm64",
+  "cpu": "Apple M2 Pro",
+  "logicalCores": 12,
+  "ramBytes": 17179869184,
+  "node": "v26.15.1",
+  "timestamp": "2026-12-26T12:52:06.352Z",
+  "chromium": "153.0.8010.12",
+  "scenario": "collapse",
+  "quality": "high",
+  "warmup": 15,
+  "seconds": 60,
+  "slowMs": 0,
+  "physicsLimits": {
+    "bodies": 54,
+    "collisions": 2592,
+    "fragments": 1544,
+    "chipsPerBlock": 24,
+    "impacts": 512
+  },
+  "overlap": [
+    {
+      "first": 2.1456000000238418,
+      "frames": 117,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 3.1225
+    },
+    {
+      "first": 8.16419999998808,
+      "frames": 93,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 9.11830000001192
+    },
+    {
+      "first": 14.142300000011922,
+      "frames": 123,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 15.117
+    },
+    {
+      "first": 20.14389999997616,
+      "frames": 118,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 21.117399999976158
+    },
+    {
+      "first": 26.14589999997616,
+      "frames": 121,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 27.123800000011922
+    },
+    {
+      "first": 32.14530000001192,
+      "frames": 120,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 33.12119999998808
+    },
+    {
+      "first": 38.14589999997616,
+      "frames": 98,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 39.11780000001192
+    },
+    {
+      "first": 44.142399999976156,
+      "frames": 121,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 45.11880000001192
+    },
+    {
+      "first": 50.143600000023845,
+      "frames": 114,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 51.118
+    },
+    {
+      "first": 56.145,
+      "frames": 120,
+      "example": {
+        "particles": 269060,
+        "lights": 9,
+        "blooms": 25,
+        "visible": 25,
+        "hall": 18,
+        "house": 19,
+        "bodies": 40,
+        "collisions": 1052,
+        "fragments": 956,
+        "impacts": 21,
+        "smoke": 18,
+        "voices": 32,
+        "dust": 148,
+        "concurrentCollapses": 2
+      },
+      "last": 57.12330000001192
+    }
+  ],
+  "audio": "running",
+  "reflections": true,
+  "profile": "Hoch",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "placeholders": [],
+  "seed": 1641,
+  "samples": 10257,
+  "frameMs": {
+    "median": 5.1,
+    "p95": 9.2,
+    "p99": 15.6
+  },
+  "limits": {
+    "p95": 16.7,
+    "p99": 33.3
+  },
+  "failures": [],
+  "passed": true,
+  "cpuSubmissionMs": {
+    "median": 1.3,
+    "p95": 2.3,
+    "p99": 2.6
+  },
+  "gpuMs": {
+    "median": 1.98,
+    "p95": 5.309,
+    "p99": 11.435
+  },
+  "gpuSamples": 10256,
+  "peakJSHeapBytes": 78025495,
+  "peaks": {
+    "particles": 269280,
+    "lights": 9,
+    "blooms": 25,
+    "visible": 25,
+    "hall": 18,
+    "house": 25,
+    "bodies": 45,
+    "collisions": 1103,
+    "fragments": 1028,
+    "impacts": 42,
+    "smoke": 18,
+    "voices": 32,
+    "dust": 172,
+    "concurrentCollapses": 2
+  },
+  "phaseMs": {
+    "launch": {
+      "median": 4.2,
+      "p95": 6.5,
+      "p99": 14.6
+    },
+    "burst": {
+      "median": 7.6,
+      "p95": 11.2,
+      "p99": 23.1
+    },
+    "tail": {
+      "median": 5.2,
+      "p95": 7.7,
+      "p99": 11.4
+    }
+  },
+  "phaseCpuMs": {
+    "launch": {
+      "median": 1.1,
+      "p95": 1.6,
+      "p99": 1.9
+    },
+    "burst": {
+      "median": 2.1,
+      "p95": 2.6,
+      "p99": 2.8
+    },
+    "tail": {
+      "median": 1.3,
+      "p95": 2,
+      "p99": 2.3
+    }
+  },
+  "phaseGpuMs": {
+    "launch": {
+      "median": 1.174,
+      "p95": 2.103,
+      "p99": 10.649
+    },
+    "burst": {
+      "median": 3.899,
+      "p95": 6.92,
+      "p99": 19.26
+    },
+    "tail": {
+      "median": 2.124,
+      "p95": 3.961,
+      "p99": 7.216
+    }
+  },
+  "cpuSectionsMs": {
+    "simulation": {
+      "median": 0,
+      "p95": 0.3,
+      "p99": 0.4
+    },
+    "sparks": {
+      "median": 0,
+      "p95": 0.1,
+      "p99": 0.2
+    },
+    "lightingSmokeAndSky": {
+      "median": 0.1,
+      "p95": 0.2,
+      "p99": 0.2
+    },
+    "reflections": {
+      "median": 0.7,
+      "p95": 1.2,
+      "p99": 1.4
+    },
+    "mainPass": {
+      "median": 0.5,
+      "p95": 0.8,
+      "p99": 0.9
+    }
+  },
+  "method": "Uncapped Chromium, 1px synchronized readback. CPU = JS wall time through submission. null = unavailable."
+}

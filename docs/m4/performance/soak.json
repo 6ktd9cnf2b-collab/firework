@@ -1,0 +1,1047 @@
+{
+  "commit": "8a829f681877cb749662ae001b0873a6e04f29f8",
+  "dirty": false,
+  "start": "2026-12-26T12:38:21.934Z",
+  "duration": 1800,
+  "cycles": [
+    {
+      "elapsed": 38.61780000001192,
+      "frames": 551,
+      "peak": 33029499,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 8.2,
+        "p95": 21.9,
+        "p99": 33.3
+      },
+      "intervalMs": {
+        "median": 68.2,
+        "p95": 82.4,
+        "p99": 93.7
+      },
+      "liveBytes": 9089572
+    },
+    {
+      "elapsed": 77.25610000002384,
+      "frames": 557,
+      "peak": 24235049,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.8,
+        "p95": 25,
+        "p99": 32
+      },
+      "intervalMs": {
+        "median": 67,
+        "p95": 85.2,
+        "p99": 92.1
+      },
+      "liveBytes": 9179192
+    },
+    {
+      "elapsed": 115.9375,
+      "frames": 563,
+      "peak": 24392450,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.3,
+        "p95": 23.2,
+        "p99": 29.8
+      },
+      "intervalMs": {
+        "median": 66.4,
+        "p95": 82.9,
+        "p99": 90.1
+      },
+      "liveBytes": 9223212
+    },
+    {
+      "elapsed": 154.60220000004767,
+      "frames": 563,
+      "peak": 24463742,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 22.8,
+        "p99": 33
+      },
+      "intervalMs": {
+        "median": 66.2,
+        "p95": 82.6,
+        "p99": 94
+      },
+      "liveBytes": 9285184
+    },
+    {
+      "elapsed": 193.28210000002383,
+      "frames": 565,
+      "peak": 24612734,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.9,
+        "p95": 23.1,
+        "p99": 30.7
+      },
+      "intervalMs": {
+        "median": 66,
+        "p95": 82.9,
+        "p99": 90.7
+      },
+      "liveBytes": 9327872
+    },
+    {
+      "elapsed": 232.01760000002383,
+      "frames": 562,
+      "peak": 24712406,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.2,
+        "p95": 23.3,
+        "p99": 31.1
+      },
+      "intervalMs": {
+        "median": 66.3,
+        "p95": 83.6,
+        "p99": 89.3
+      },
+      "liveBytes": 9377216
+    },
+    {
+      "elapsed": 270.73030000001194,
+      "frames": 560,
+      "peak": 24548886,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.4,
+        "p95": 22.7,
+        "p99": 31.8
+      },
+      "intervalMs": {
+        "median": 66.5,
+        "p95": 82.6,
+        "p99": 90.8
+      },
+      "liveBytes": 9389864
+    },
+    {
+      "elapsed": 309.4003000000119,
+      "frames": 563,
+      "peak": 24578586,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6,
+        "p95": 22.8,
+        "p99": 31.3
+      },
+      "intervalMs": {
+        "median": 66.3,
+        "p95": 82.8,
+        "p99": 90.2
+      },
+      "liveBytes": 9398888
+    },
+    {
+      "elapsed": 348.03910000002384,
+      "frames": 564,
+      "peak": 24597074,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.8,
+        "p95": 22.4,
+        "p99": 32.1
+      },
+      "intervalMs": {
+        "median": 66,
+        "p95": 82.4,
+        "p99": 91.9
+      },
+      "liveBytes": 9296980
+    },
+    {
+      "elapsed": 386.7279000000358,
+      "frames": 563,
+      "peak": 24524912,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.3,
+        "p95": 22.3,
+        "p99": 28.4
+      },
+      "intervalMs": {
+        "median": 66.3,
+        "p95": 82.5,
+        "p99": 89
+      },
+      "liveBytes": 9301896
+    },
+    {
+      "elapsed": 425.4217000000477,
+      "frames": 563,
+      "peak": 24503824,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.2,
+        "p95": 22.8,
+        "p99": 29.3
+      },
+      "intervalMs": {
+        "median": 66.2,
+        "p95": 82.5,
+        "p99": 90.1
+      },
+      "liveBytes": 9306712
+    },
+    {
+      "elapsed": 464.0293000000119,
+      "frames": 564,
+      "peak": 24491276,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6,
+        "p95": 21.9,
+        "p99": 29.9
+      },
+      "intervalMs": {
+        "median": 66,
+        "p95": 81.9,
+        "p99": 88.7
+      },
+      "liveBytes": 9306604
+    },
+    {
+      "elapsed": 502.7292000000477,
+      "frames": 565,
+      "peak": 24501696,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6,
+        "p95": 22.5,
+        "p99": 31.4
+      },
+      "intervalMs": {
+        "median": 66.1,
+        "p95": 82.7,
+        "p99": 91.2
+      },
+      "liveBytes": 9310672
+    },
+    {
+      "elapsed": 541.3459000000357,
+      "frames": 562,
+      "peak": 24520112,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 22.6,
+        "p99": 28.9
+      },
+      "intervalMs": {
+        "median": 66.1,
+        "p95": 82.4,
+        "p99": 89.8
+      },
+      "liveBytes": 9328556
+    },
+    {
+      "elapsed": 580.039800000012,
+      "frames": 563,
+      "peak": 24522628,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.2,
+        "p95": 23.3,
+        "p99": 31.4
+      },
+      "intervalMs": {
+        "median": 66.3,
+        "p95": 83.3,
+        "p99": 91.5
+      },
+      "liveBytes": 9344124
+    },
+    {
+      "elapsed": 618.6785,
+      "frames": 564,
+      "peak": 24317591,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 22.1,
+        "p99": 29.1
+      },
+      "intervalMs": {
+        "median": 66.1,
+        "p95": 82.5,
+        "p99": 88.1
+      },
+      "liveBytes": 9359120
+    },
+    {
+      "elapsed": 657.2524000000358,
+      "frames": 570,
+      "peak": 24620959,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.8,
+        "p95": 22.1,
+        "p99": 29.6
+      },
+      "intervalMs": {
+        "median": 65.3,
+        "p95": 81.4,
+        "p99": 88.4
+      },
+      "liveBytes": 9359480
+    },
+    {
+      "elapsed": 695.8616000000238,
+      "frames": 568,
+      "peak": 24617960,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 23,
+        "p99": 29.5
+      },
+      "intervalMs": {
+        "median": 65.6,
+        "p95": 82.7,
+        "p99": 89.1
+      },
+      "liveBytes": 9371396
+    },
+    {
+      "elapsed": 734.4746000000239,
+      "frames": 567,
+      "peak": 24604192,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 24,
+        "p99": 31.8
+      },
+      "intervalMs": {
+        "median": 65.6,
+        "p95": 83.1,
+        "p99": 91.5
+      },
+      "liveBytes": 9377136
+    },
+    {
+      "elapsed": 773.1257000000477,
+      "frames": 569,
+      "peak": 24599072,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 22.7,
+        "p99": 32.2
+      },
+      "intervalMs": {
+        "median": 65.6,
+        "p95": 81.9,
+        "p99": 90.5
+      },
+      "liveBytes": 9380140
+    },
+    {
+      "elapsed": 811.7829000000357,
+      "frames": 571,
+      "peak": 24605660,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.9,
+        "p95": 22.5,
+        "p99": 27
+      },
+      "intervalMs": {
+        "median": 65.2,
+        "p95": 81.8,
+        "p99": 85.4
+      },
+      "liveBytes": 9381900
+    },
+    {
+      "elapsed": 850.4505,
+      "frames": 570,
+      "peak": 24707716,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 22,
+        "p99": 30.1
+      },
+      "intervalMs": {
+        "median": 65.5,
+        "p95": 81.3,
+        "p99": 90
+      },
+      "liveBytes": 9388804
+    },
+    {
+      "elapsed": 889.129,
+      "frames": 570,
+      "peak": 24449479,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 22.2,
+        "p99": 28.6
+      },
+      "intervalMs": {
+        "median": 65.6,
+        "p95": 81.4,
+        "p99": 87.7
+      },
+      "liveBytes": 9391888
+    },
+    {
+      "elapsed": 927.794800000012,
+      "frames": 570,
+      "peak": 24612720,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6,
+        "p95": 22.2,
+        "p99": 31.3
+      },
+      "intervalMs": {
+        "median": 65.4,
+        "p95": 81.6,
+        "p99": 89.4
+      },
+      "liveBytes": 9399052
+    },
+    {
+      "elapsed": 966.5189000000357,
+      "frames": 569,
+      "peak": 24630212,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.9,
+        "p95": 22.2,
+        "p99": 27.4
+      },
+      "intervalMs": {
+        "median": 65.6,
+        "p95": 82,
+        "p99": 87.1
+      },
+      "liveBytes": 9403600
+    },
+    {
+      "elapsed": 1005.1859000000358,
+      "frames": 561,
+      "peak": 24678012,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.2,
+        "p95": 23.2,
+        "p99": 30.6
+      },
+      "intervalMs": {
+        "median": 66.3,
+        "p95": 83.4,
+        "p99": 90.7
+      },
+      "liveBytes": 9405676
+    },
+    {
+      "elapsed": 1043.8835,
+      "frames": 561,
+      "peak": 24574568,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.2,
+        "p95": 22.4,
+        "p99": 28
+      },
+      "intervalMs": {
+        "median": 66.4,
+        "p95": 82.1,
+        "p99": 87.7
+      },
+      "liveBytes": 9406768
+    },
+    {
+      "elapsed": 1082.5445,
+      "frames": 564,
+      "peak": 24698112,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.9,
+        "p95": 22.4,
+        "p99": 30.7
+      },
+      "intervalMs": {
+        "median": 66,
+        "p95": 82.8,
+        "p99": 91.5
+      },
+      "liveBytes": 9399164
+    },
+    {
+      "elapsed": 1121.2012000000477,
+      "frames": 566,
+      "peak": 24637412,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.8,
+        "p95": 22.3,
+        "p99": 28.5
+      },
+      "intervalMs": {
+        "median": 66.1,
+        "p95": 82.4,
+        "p99": 87
+      },
+      "liveBytes": 9411164
+    },
+    {
+      "elapsed": 1159.8622000000478,
+      "frames": 563,
+      "peak": 24481063,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.2,
+        "p95": 23.2,
+        "p99": 28.8
+      },
+      "intervalMs": {
+        "median": 66.3,
+        "p95": 83.1,
+        "p99": 88.2
+      },
+      "liveBytes": 9433012
+    },
+    {
+      "elapsed": 1198.5807000000477,
+      "frames": 562,
+      "peak": 24595188,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6.1,
+        "p95": 22.3,
+        "p99": 28.5
+      },
+      "intervalMs": {
+        "median": 66.3,
+        "p95": 82.2,
+        "p99": 88.7
+      },
+      "liveBytes": 9435636
+    },
+    {
+      "elapsed": 1237.242,
+      "frames": 565,
+      "peak": 24667964,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.9,
+        "p95": 22,
+        "p99": 28.8
+      },
+      "intervalMs": {
+        "median": 66,
+        "p95": 82.1,
+        "p99": 88.3
+      },
+      "liveBytes": 9435920
+    },
+    {
+      "elapsed": 1275.8886000000239,
+      "frames": 565,
+      "peak": 24644452,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.9,
+        "p95": 22.2,
+        "p99": 28.7
+      },
+      "intervalMs": {
+        "median": 66.2,
+        "p95": 82,
+        "p99": 89
+      },
+      "liveBytes": 9439836
+    },
+    {
+      "elapsed": 1314.523800000012,
+      "frames": 564,
+      "peak": 24628704,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 6,
+        "p95": 22.6,
+        "p99": 27.4
+      },
+      "intervalMs": {
+        "median": 66.3,
+        "p95": 82.6,
+        "p99": 87.5
+      },
+      "liveBytes": 9440148
+    },
+    {
+      "elapsed": 1353.2498000000119,
+      "frames": 565,
+      "peak": 24704728,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.9,
+        "p95": 22.1,
+        "p99": 31.5
+      },
+      "intervalMs": {
+        "median": 66.2,
+        "p95": 82.5,
+        "p99": 91.3
+      },
+      "liveBytes": 9443792
+    },
+    {
+      "elapsed": 1391.9025,
+      "frames": 565,
+      "peak": 24760580,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.9,
+        "p95": 22.2,
+        "p99": 28.6
+      },
+      "intervalMs": {
+        "median": 66,
+        "p95": 82.3,
+        "p99": 88.9
+      },
+      "liveBytes": 9445908
+    },
+    {
+      "elapsed": 1430.6146000000238,
+      "frames": 567,
+      "peak": 24652036,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 5.7,
+        "p95": 22.2,
+        "p99": 32.3
+      },
+      "intervalMs": {
+        "median": 65.8,
+        "p95": 82,
+        "p99": 92
+      },
+      "liveBytes": 9448808
+    },
+    {
+      "elapsed": 1469.243,
+      "frames": 552,
+      "peak": 24400483,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 7.5,
+        "p95": 21.4,
+        "p99": 34.6
+      },
+      "intervalMs": {
+        "median": 67.9,
+        "p95": 81.6,
+        "p99": 93.7
+      },
+      "liveBytes": 9448952
+    },
+    {
+      "elapsed": 1507.906300000012,
+      "frames": 559,
+      "peak": 24522095,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 7.1,
+        "p95": 20.5,
+        "p99": 25
+      },
+      "intervalMs": {
+        "median": 67.2,
+        "p95": 80.4,
+        "p99": 85
+      },
+      "liveBytes": 9449924
+    },
+    {
+      "elapsed": 1546.5536000000238,
+      "frames": 559,
+      "peak": 24520871,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 7.4,
+        "p95": 20.3,
+        "p99": 21.6
+      },
+      "intervalMs": {
+        "median": 67.3,
+        "p95": 80.5,
+        "p99": 81.9
+      },
+      "liveBytes": 9450224
+    },
+    {
+      "elapsed": 1585.2645,
+      "frames": 559,
+      "peak": 24464051,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 7.3,
+        "p95": 21.3,
+        "p99": 24.4
+      },
+      "intervalMs": {
+        "median": 67.4,
+        "p95": 81,
+        "p99": 85
+      },
+      "liveBytes": 9450896
+    },
+    {
+      "elapsed": 1624.0029000000357,
+      "frames": 547,
+      "peak": 24410155,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 9.1,
+        "p95": 22.6,
+        "p99": 25.9
+      },
+      "intervalMs": {
+        "median": 69.1,
+        "p95": 82.8,
+        "p99": 85.3
+      },
+      "liveBytes": 9448644
+    },
+    {
+      "elapsed": 1662.7408000000119,
+      "frames": 548,
+      "peak": 24416511,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 9,
+        "p95": 22.2,
+        "p99": 27.6
+      },
+      "intervalMs": {
+        "median": 69.2,
+        "p95": 82.1,
+        "p99": 87.8
+      },
+      "liveBytes": 9451868
+    },
+    {
+      "elapsed": 1701.4517000000476,
+      "frames": 547,
+      "peak": 24443903,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 9.2,
+        "p95": 22.7,
+        "p99": 26.8
+      },
+      "intervalMs": {
+        "median": 69.4,
+        "p95": 82.9,
+        "p99": 87.3
+      },
+      "liveBytes": 9453536
+    },
+    {
+      "elapsed": 1740.1545,
+      "frames": 547,
+      "peak": 24413255,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 9.1,
+        "p95": 22.5,
+        "p99": 26.6
+      },
+      "intervalMs": {
+        "median": 69.2,
+        "p95": 82.8,
+        "p99": 87
+      },
+      "liveBytes": 9454508
+    },
+    {
+      "elapsed": 1778.883,
+      "frames": 547,
+      "peak": 24621735,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 9,
+        "p95": 22.1,
+        "p99": 24.5
+      },
+      "intervalMs": {
+        "median": 69.1,
+        "p95": 82.5,
+        "p99": 84.5
+      },
+      "liveBytes": 9456452
+    },
+    {
+      "elapsed": 1817.5978000000118,
+      "frames": 547,
+      "peak": 24572699,
+      "objects": 272,
+      "geometries": 131,
+      "textures": 16,
+      "programs": 50,
+      "dom": 436,
+      "audio": "running",
+      "frameMs": {
+        "median": 9.1,
+        "p95": 22.1,
+        "p99": 23.8
+      },
+      "intervalMs": {
+        "median": 69.3,
+        "p95": 82.1,
+        "p99": 84.5
+      },
+      "liveBytes": 9457856
+    }
+  ],
+  "passed": true,
+  "chromium": "153.0.8010.12",
+  "elapsed": 1817.5978000000118,
+  "heapChange": 126636,
+  "reload": true
+}

@@ -6,6 +6,14 @@ Drücke **G** für das Finale. 25 Raketen öffnen sich über dem Hafen. Das Hall
 
 [15 Sekunden Finale mit Spielton](docs/m3/Finale.mp4) · [Leistung und Abnahme](docs/m3/README.md) · [Meilenstein 3](https://github.com/6ktd9cnf2b-collab/firework/milestone/3)
 
+## Eigene Show starten
+
+Mit **L** die [Zeitleiste](docs/m4/shows/README.md) öffnen. Das Beispiel hat 38 Starts von drei Orten. **Neu** legt eine leere Show an. Einen Ort und eine Zeit wählen, eine Rakete einstellen und **Einfügen** drücken. **Speichern** nutzt den Browserplatz, **Export** schreibt eine transportable JSON-Datei.
+
+**J** startet die [Wiederholung](docs/m4/replay/README.md) des letzten Durchlaufs. In Zeitlupe kann die Kamera frei weiterfliegen. **Z** öffnet [Gleichklang, Farbenmeer und Domino](docs/m4/tasks/README.md). Über das Zahnrad lassen sich [Blitze, Kamera, Ton und Tasten](docs/m4/preferences/README.md) bereits vor dem ersten Start anpassen.
+
+[Technische Abnahme und Bilder](docs/m4/README.md) · [Freiwilliger Spieltest](docs/m4/study/README.md)
+
 ## Feuerwerk bei Nacht
 
 - **Zwölf Raketen** aus [sechs Familien](docs/m2/families/README.md) mit animierten Vorschauen. Die vier Größen reichen von 2,3 bis 49 Metern Hauptdurchmesser.
@@ -44,6 +52,9 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 | 1 / 2 und − / + | Goldweide oder blaue Kugel wählen und Größe ändern |
 | Leertaste | Zünden |
 | B | Zwischen Einzelstart und Fünfersalve wechseln |
+| L | Showeditor mit drei Startorten |
+| J | Letzten Durchlauf wiederholen, Zeitlupe über die Wiedergabeleiste |
+| Z | Freiwillige Herausforderungen |
 | G | Finale mit 25 Raketen starten |
 | C | Übersicht, Verfolgung, freie Kamera |
 | Ziehen, Mausrad, W A S D, Q E | In der freien Kamera umsehen, zoomen, bewegen und Höhe ändern |
@@ -81,6 +92,10 @@ Zur Auswahl stehen ein Einzelstart, ein Finale mit 25 überlappenden Blüten und
 Die JSON-Dateien in `reports/` enthalten Commit, Maschine, feste Startwerte, Spitzenwerte und Perzentile. `null` bedeutet, dass ein Messwert nicht verfügbar war. Ein synchroner Pixelabruf pro Bild stellt auch ohne sichtbares Fenster sicher, dass die GPU das Bild berechnet hat. Die CPU-Angabe ist die verstrichene Zeit bis zur Übergabe der Grafikbefehle. Die Speicherspitze bezieht sich auf den JavaScript-Heap. Software-Rendering im CI prüft die Funktion und dient nicht als Leistungsreferenz.
 
 ## Abnahme wiederholen
+
+- `npm run m4` führt alle 18 Messungen auf dem Referenzrechner aus. `npm run m4 -- --resume` setzt einen unterbrochenen Lauf desselben sauberen Commits fort.
+- `npm run soak` prüft mindestens 30 Minuten lang Speichern, Laden und Wiedergeben, Einstürze, Zeitlupe und Neustarts. `npm run views` erzeugt neun Aufnahmen aus den drei Referenzkameras.
+- `npm run build` erzeugt zusätzlich die freiwillige lokale Testfassung `dist/Spieltest.html`. Die [Anleitung](docs/m4/study/README.md) erklärt Ablauf und Auswertung.
 
 - `npm run m3` misst das komplette Finale dreimal sowie die beiden Vergleichsszenen mit aktivem Ton. Danach folgen zehn Resetzyklen, die Kameraprüfung und ein Bildvergleich für alle 25 Blüten.
 - `node tools/finale-clip.mjs` erzeugt nach dem Build mit FFmpeg die Aufnahme aus zwei Perspektiven unter `reports/Finale.mp4`.
