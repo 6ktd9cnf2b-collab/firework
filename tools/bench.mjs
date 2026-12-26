@@ -47,10 +47,18 @@ for (const scenario of positionals.length ? positionals : scenarios) {
   };
   const path = `reports/${scenario}${values.balanced ? '-balanced' : ''}.json`;
   console.log(`Starte ${scenario} (${options.warmup} s Aufwärmzeit, ${options.seconds} s Messung)`);
-  const report = await withScene(async (page, browser) => ({
-    ...host, timestamp: new Date().toISOString(), chromium: browser.version(), ...options,
-    ...await page.evaluate(config => window.firework.benchmark(config), options),
-  }), { width: 1920, height: 1080, uncapped: true });
+  const report = await withScene(async (page, browser) => {
+    await page.click('#fire');
+    await page.evaluate(async () => {
+      const sound=window.firework.sound;
+      if(!sound.context) throw Error('Audio konnte nicht gestartet werden');
+      await sound.context.resume();
+    });
+    return {
+      ...host, timestamp: new Date().toISOString(), chromium: browser.version(), ...options,
+      ...await page.evaluate(config => window.firework.benchmark(config), options),
+    };
+  }, { width: 1920, height: 1080, uncapped: true });
   const json = JSON.stringify(report, null, 2);
   await writeFile(path, json + '\n');
   console.log(path, json);

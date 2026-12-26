@@ -8,7 +8,7 @@ const sizes = ['Klein','Mittel','Groß','Gigantisch'];
 const modes = {overview:'Übersicht',follow:'Verfolgung',free:'Frei'};
 const pressed = (selector, value) => $(selector).setAttribute('aria-pressed',String(value));
 
-export function controls({camera,rig,flight,sound,reset,settings}) {
+export function controls({camera,rig,flight,sound,reset,settings,finale}) {
   const aim = $('#aim'), canvas = $('#view'), hud = $('#hud');
   const state = { damage:true,type:0,size:0,salvo:false,target:new Vector3(5,16,1.8) };
   const ray = new Raycaster(), plane=new Plane(new Vector3(0,0,1),-1.8);
@@ -55,6 +55,13 @@ export function controls({camera,rig,flight,sound,reset,settings}) {
   }
   const showVariant=catalog($('#choose'),select);
   $('#fire').onclick=fire;
+  $('#finale').onclick=()=>{
+    if(settings.paused) return;
+    if(flight.active.length+flight.pending.length+25>40) {notice('Kurz warten …');return;}
+    sound.unlock();
+    finale();
+    lastShot=flight.time;
+  };
   $('#less').onclick=()=>{state.size--;refresh();};
   $('#more').onclick=()=>{state.size++;refresh();};
   $('#salvo').onclick=()=>{state.salvo=!state.salvo;refresh();};
@@ -122,7 +129,7 @@ export function controls({camera,rig,flight,sound,reset,settings}) {
     views.recall(index,original);
     refresh();
   }
-  const actions={Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
+  const actions={KeyG:'#finale',Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
     KeyR:'#reset',KeyT:'#choose',NumpadAdd:'#more',NumpadSubtract:'#less'};
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey) return;

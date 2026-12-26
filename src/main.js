@@ -1,3 +1,4 @@
+import { launchFinale } from './workload.js';
 import { createReactions } from './reactions.js';
 import { strike } from './damage.js';
 import { budget } from './quality.js';
@@ -98,10 +99,11 @@ function boot() {
   resize();
   reset();
   window.addEventListener('resize',resize);
-  const ui = controls({camera,rig,flight,sound,reset,settings});
+  const finale=()=>launchFinale(flight);
+  const ui = controls({camera,rig,flight,sound,reset,settings,finale});
   preferences(sound,settings);
   if (new URLSearchParams(location.search).has('test')) {
-    window.firework = { reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
+    window.firework = { finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
     window.firework.benchmark = options => {
       benchmarking = true;
       return benchmark(window.firework,options);

@@ -22,7 +22,7 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs, quality
     (sections[key] ??= []).push(t-markTime);
     markTime = t;
   };
-  const peaks = {}, pending = [];
+  const peaks = {}, pending = [], overlap=[];
   const pixel = new Uint8Array(4);
   let heap = 0, disjoint = false;
   for (const [measure,duration] of [[false,warmup],[true,seconds]]) {
@@ -35,8 +35,8 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs, quality
       if (query) gl.beginQuery(timer.TIME_ELAPSED_EXT,query);
       const phase=t%6<1.6?'launch':t%6<3.6?'burst':'tail';
       markTime = begin;
-      job.update(t);
-      app.frame(t - app.time,measure?mark:null);
+      const dt=job.update(t);
+      app.frame(dt,measure?mark:null);
       if (query) { gl.endQuery(timer.TIME_ELAPSED_EXT); pending.push({query,phase}); }
       // Diagnostic fault injection, never enabled in the ordinary run.
       if (slowMs) { const until = now()+slowMs; while(now()<until) {} }
@@ -47,6 +47,13 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs, quality
       if (gl.isContextLost() || gl.getError()!==gl.NO_ERROR) throw Error('WebGL-Messung fehlgeschlagen');
       if (measure) {
         const counts = job.counts();
+        if(counts.concurrentCollapses===2 && counts.voices && counts.smoke && counts.impacts &&
+            app.sound.context?.state==='running'){
+          const slot=Math.floor(t/6);
+          const interval=overlap[slot]??={first:t,frames:0,example:counts};
+          interval.frames++;
+          interval.last=t;
+        }
         const interval=end-last;
         frame.push(interval);
         cpu.push(submitted-begin);
@@ -72,7 +79,8 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs, quality
   for (const {query} of pending) gl.deleteQuery(query);
   const frameMs=distribution(frame);
   return {
-    physicsLimits:physicsLimits(app.settings),
+    physicsLimits:physicsLimits(app.settings),overlap,
+    audio:app.sound.context?.state??'off', reflections:app.settings.reflections,
     profile:quality==='balanced'?'Ausgewogen':'Hoch',resolution:[gl.drawingBufferWidth,gl.drawingBufferHeight],
     renderer:gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER),
     placeholders:job.placeholders, seed, samples:frame.length, frameMs, ...verdict(frameMs),

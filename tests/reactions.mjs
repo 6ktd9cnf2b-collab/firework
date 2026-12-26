@@ -65,7 +65,7 @@ for(const c of [direct,chain]){
 }
 for (const kind of ['glass','sign','lamp','tree']){
   assert.ok(direct.events.some(e=>e.kind===kind && e.source==='burst'),kind+' direct');
-  assert.ok(chain.events.some(e=>e.kind===kind && /^(hall|residence)-/.test(e.source)),kind+' slab');
+  assert.ok(chain.events.some(e=>e.kind===kind && /^(hall|residence)-/.test(e.source) && e.id!=='glass-'+e.source),kind+' slab');
 }
 const linked=chain.events.find(e=>e.depth>=2 && e.kind==='sign' && e.source.startsWith('lamp-'));
 assert.ok(linked && chain.events.some(e=>e.id===linked.source && e.tick<linked.tick));

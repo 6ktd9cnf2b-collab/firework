@@ -66,7 +66,7 @@ export function createReactions(scene,settings,buildings,props,sound,events){
     for(let i=0;i<objects.length;i++) targets[i]=objects[i];
     effects.reset();
     for(const obj of objects){
-      obj.broken=obj.moving=false;
+      obj.broken=obj.moving=obj.landed=false;
       obj.elapsed=0;
       if(obj.block){
         obj.hole.removeFromParent();
@@ -144,7 +144,10 @@ export function createReactions(scene,settings,buildings,props,sound,events){
         if(!obj.broken && obj.block.loose){
           obj.block.piece.updateMatrix();
           obj.box.copy(obj.local).applyMatrix4(obj.block.piece.matrix);
-          if(enabled && obj.block.bounces) breakObject(obj,obj.id.slice(6),1,obj.block.seed);
+          if(!obj.landed && obj.block.bounces){
+            obj.landed=true;
+            if(enabled) breakObject(obj,obj.id.slice(6),1,obj.block.seed);
+          }
         }
         continue;
       }
@@ -184,5 +187,13 @@ export function createReactions(scene,settings,buildings,props,sound,events){
     get contacts(){return contacts;},
     get maxContacts(){return maxContacts;},
     get moving(){return moving;},
-    contains:pos=>objects.some(o=>!o.block && o.box.distanceToPoint(pos)<.16)};
+    contains:pos=>objects.some(o=>{
+      if(o.block) return false;
+      if(o.kind==='tree' && !o.broken && pos.y<2){
+        // Below the crown only the trunk and planter obstruct the camera.
+        const radius=pos.y<.9 ? .88 : .36;
+        return (pos.x-o.origin.x)**2+(pos.z-o.origin.z)**2<radius**2;
+      }
+      return o.box.distanceToPoint(pos)<.16;
+    })};
 }
