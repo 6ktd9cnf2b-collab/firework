@@ -2,7 +2,7 @@
 
 Alle Klänge stammen aus [unserem Synthesizer](../../../src/sound.js). Er erzeugt beim ersten Start lokal 15 Mono-Puffer mit 24 kHz aus gefiltertem Rauschen, Sinusschwingungen, Hüllkurven und verzögerten Kopien. Für diese projektinternen Klänge wurden keine Aufnahmen, Musikstücke oder fremden Samples übernommen. Es fallen keine zusätzlichen Lizenzbedingungen für Tonmaterial an.
 
-Unter dem Zahnrad lassen sich Gesamtpegel, Start, Flug, Öffnung, Knistern und Nachhall regeln. Die Flugdauer folgt der Rakete. Größe, Variante und Startwert verändern Tonhöhe, Länge und Lautstärke. Die Option zur reduzierten Dynamik senkt die Öffnung auf 32 % und die übrigen Ebenen auf 70 %. M schaltet den Ton ab. Pause, Stummschalten und Reset verwerfen laufende und vorgemerkte Klänge. Neue Ereignisse sind beim Fortsetzen wieder hörbar.
+In den Einstellungen lassen sich Gesamtpegel, Start, Flug, Öffnung, Knistern und Nachhall regeln. Die Flugdauer folgt der Rakete. Größe, Variante und Startwert verändern Tonhöhe, Länge und Lautstärke. Die Option zur reduzierten Dynamik senkt die Öffnung auf 32 % und die übrigen Ebenen auf 70 %. M schaltet den Ton ab. Pause, Stummschalten und Reset verwerfen laufende und vorgemerkte Klänge. Neue Ereignisse sind beim Fortsetzen wieder hörbar.
 
 ## Messung
 

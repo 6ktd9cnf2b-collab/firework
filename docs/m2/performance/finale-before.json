@@ -1,0 +1,138 @@
+{
+  "commit": "0730440303823555228d1303e977913dfbde4e91",
+  "dirty": false,
+  "platform": "darwin",
+  "os": "macOS 27.3",
+  "kernel": "27.3.0",
+  "arch": "arm64",
+  "cpu": "Apple M2 Pro",
+  "logicalCores": 12,
+  "ramBytes": 17179869184,
+  "node": "v26.15.1",
+  "timestamp": "2026-12-26T11:05:30.808Z",
+  "chromium": "153.0.8010.12",
+  "scenario": "finale",
+  "warmup": 15,
+  "seconds": 60,
+  "slowMs": 0,
+  "profile": "Hoch",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "placeholders": [],
+  "seed": 1641,
+  "samples": 11722,
+  "frameMs": {
+    "median": 4.7,
+    "p95": 7.4,
+    "p99": 8.6
+  },
+  "limits": {
+    "p95": 16.7,
+    "p99": 33.3
+  },
+  "failures": [],
+  "passed": true,
+  "cpuSubmissionMs": {
+    "median": 1,
+    "p95": 1.5,
+    "p99": 1.7
+  },
+  "gpuMs": {
+    "median": 2.052,
+    "p95": 4.188,
+    "p99": 5.49
+  },
+  "gpuSamples": 11721,
+  "peakJSHeapBytes": 55207013,
+  "peaks": {
+    "particles": 269280,
+    "lights": 9,
+    "blooms": 25,
+    "bodies": 0,
+    "smoke": 18,
+    "dust": 0,
+    "concurrentCollapses": 0
+  },
+  "phaseMs": {
+    "launch": {
+      "median": 3.9,
+      "p95": 4.8,
+      "p99": 5.1
+    },
+    "burst": {
+      "median": 6.8,
+      "p95": 8.5,
+      "p99": 9.6
+    },
+    "tail": {
+      "median": 4.9,
+      "p95": 6.4,
+      "p99": 7.5
+    }
+  },
+  "phaseCpuMs": {
+    "launch": {
+      "median": 1,
+      "p95": 1.2,
+      "p99": 1.4
+    },
+    "burst": {
+      "median": 1.3,
+      "p95": 1.7,
+      "p99": 1.8
+    },
+    "tail": {
+      "median": 0.9,
+      "p95": 1.2,
+      "p99": 1.4
+    }
+  },
+  "phaseGpuMs": {
+    "launch": {
+      "median": 1.38,
+      "p95": 1.978,
+      "p99": 2.368
+    },
+    "burst": {
+      "median": 3.654,
+      "p95": 5.307,
+      "p99": 6.413
+    },
+    "tail": {
+      "median": 2.237,
+      "p95": 3.418,
+      "p99": 4.526
+    }
+  },
+  "cpuSectionsMs": {
+    "simulation": {
+      "median": 0,
+      "p95": 0.1,
+      "p99": 0.1
+    },
+    "sparks": {
+      "median": 0,
+      "p95": 0.2,
+      "p99": 0.3
+    },
+    "lightingSmokeAndSky": {
+      "median": 0,
+      "p95": 0.1,
+      "p99": 0.1
+    },
+    "reflections": {
+      "median": 0.5,
+      "p95": 0.8,
+      "p99": 0.9
+    },
+    "mainPass": {
+      "median": 0.4,
+      "p95": 0.6,
+      "p99": 0.7
+    }
+  },
+  "method": "Uncapped Chromium, 1px synchronized readback. CPU = JS wall time through submission. null = unavailable."
+}

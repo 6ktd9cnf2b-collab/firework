@@ -1,12 +1,17 @@
 # Firework
 
-Starte eine Goldweide über dem Wasser, wechsle zur blauen Kugel und beobachte den Einsturz von **Pier 07** aus der Verfolgerkamera. Für eine reine Lichtshow lässt sich der Gebäudeschaden abschalten.
+Lass einen **Doppelorbit** über dem Kai aufgehen, schicke eine **Kirschblüte** durch den beleuchteten Rauch und beobachte den Einsturz von **Pier 07** aus der Verfolgerkamera. Mit **X** schaltest du auf eine reine Lichtshow um.
 
-Der erste spielbare Prototyp enthält zwei Raketen, vier Größenstufen, eine Fünfersalve und drei Kameras. Er läuft unter Windows und macOS. Weitere Raketenfamilien, fotorealistische Materialien, zusätzliche Gebäude und der Show-Editor sind für [spätere Meilensteine](https://github.com/6ktd9cnf2b-collab/firework/milestones) geplant.
+[![Goldweide, Doppelorbit und Kirschblüte über dem Hafen](docs/m2/preview.jpg)](docs/m2/Firework.mp4)
 
-[![Goldweide und blaue Kugel über Pier 07](docs/m1/preview.png)](docs/m1/Firework.mp4)
+[14 Sekunden Spielablauf mit Ton](docs/m2/Firework.mp4) · [Grafikprofile und Leistung](docs/m2/performance/README.md) · [Meilenstein 2](https://github.com/6ktd9cnf2b-collab/firework/milestone/2)
 
-[14 Sekunden Spielablauf mit Ton](docs/m1/Firework.mp4) · [Leistung und Abnahme](docs/m1/README.md)
+## Feuerwerk bei Nacht
+
+- **Zwölf Raketen** aus [sechs Familien](docs/m2/families/README.md) mit animierten Vorschauen. Die vier Größen reichen von 2,3 bis 49 Metern Hauptdurchmesser.
+- **Zwei zerstörbare Gebäude** mit insgesamt 43 Abschnitten auf einem 56 × 18 Meter großen Kai. [Drei gespeicherte Perspektiven](docs/m2/harbor/README.md) und die freie Kamera zeigen das Viertel aus verschiedenen Richtungen.
+- **Dynamisches Licht** wirft [Schatten und Reflexionen](docs/m2/lighting/README.md). Der [Rauch](docs/m2/smoke/README.md) folgt dem Wind und leuchtet bei der nächsten Explosion wieder auf.
+- **Räumlicher Ton** mit Entfernung, Verzögerung und [fünf regelbaren Klangebenen](docs/m2/audio/README.md). Die Einstellungen oben rechts enthalten auch die reduzierte Dynamik, Windrichtung und die Profile Hoch und Ausgewogen.
 
 ## Spielen und entwickeln
 
@@ -20,16 +25,16 @@ npx playwright install chromium
 npm test
 ```
 
-`npm test` erzeugt die HTML-Datei und prüft die Szene in Chromium. Für einen reinen Build genügt nach `npm ci` der Befehl `npm run build`. Für den [Engine-Vergleich](docs/engine.md) gibt es `npm run probe`. In der Szene entspricht eine Einheit einem Meter. Der 56 m breite Kai trägt eine 16 m breite und 9 m hohe Testfassade. **R** setzt die Szene zurück.
+`npm test` erzeugt die HTML-Datei und prüft die Szene in Chromium. Für einen reinen Build genügt nach `npm ci` der Befehl `npm run build`. Für den [Engine-Vergleich](docs/engine.md) gibt es `npm run probe`.
 
 Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Lizenz von Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) ist im Build enthalten. Versionen und Prüfsummen der Abhängigkeiten stehen in `package-lock.json`.
 
-## Der erste spielbare Versuch
+## Erste Salve
 
-1. Eine kleine goldene Weide direkt aus der Startansicht abfeuern.
-2. Zu einer großen blauen Kugel wechseln und den Öffnungspunkt in der Vorschau wählen.
-3. Eine Testfassade beschädigen, den Einsturz beobachten und die Szene in höchstens zwei Sekunden zurücksetzen.
-4. Dieselbe Salve mit ausgeschalteter Zerstörung aus der freien Kamera verfolgen.
+1. **T** drücken und eine Rakete aus der Vorschau wählen.
+2. In den Himmel oder auf eine Fassade klicken. Mit **−** und **+** die Größe einstellen.
+3. **B** schaltet die Fünfersalve ein. Die **Leertaste** zündet sie.
+4. **R** stellt die Gebäude wieder her. Für die nächste Salve mit **C** die Kamera wechseln.
 
 | Eingabe | Aktion |
 | --- | --- |
@@ -43,6 +48,7 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 | 7 / 8 / 9 | Kai, gegenüberliegendes Ufer, Dächer. Mit Umschalttaste die aktuelle Kamera im jeweiligen Platz speichern. |
 | V | Windrichtung wechseln oder Windstille einstellen |
 | X | Gebäudeschäden ein- oder ausschalten |
+| P | Anhalten oder fortsetzen |
 | M / F / H | Ton, Vollbild oder Bedienleiste umschalten |
 | R | Laufende Starts stoppen und Szene bei gleicher Auswahl zurücksetzen |
 
@@ -64,11 +70,11 @@ Die [P0-Issues](https://github.com/6ktd9cnf2b-collab/firework/labels/P0) bilden 
 - **Spielspaß.** Im ersten Spieltest sollen mindestens vier von fünf Personen ohne Hilfe innerhalb von 30 Sekunden eine Rakete starten. Freiwillige Wiederholungen, Lieblingsmomente und konkrete Hindernisse fließen in die Überarbeitung ein.
 - **Performance.** Das vorläufige Ziel sind 60 Bilder pro Sekunde bei nativen 1920 × 1080 auf Stufe Hoch. Mindestens 95 % der Bilder sollen in höchstens 16,7 ms und 99 % in höchstens 33,3 ms fertig sein.
 
-Für die Messung laufen ein Einzelstart, ein Finale mit 25 überlappenden Blüten und dasselbe Finale mit zwei gleichzeitigen Einstürzen. Jeder Lauf nutzt denselben Kamerapfad und Zufallsstartwert, 15 Sekunden Aufwärmzeit und 60 Sekunden Messzeit. Die Berichte enthalten Build, Hardware, Grafikprofil, Bildzeiten, CPU- und GPU-Zeiten, Speicherspitzen und aktive Objekte.
+Zur Auswahl stehen ein Einzelstart, ein Finale mit 25 überlappenden Blüten und dasselbe Finale mit zwei gleichzeitigen Einstürzen. Jeder Lauf nutzt denselben Kamerapfad und Zufallsstartwert, 15 Sekunden Aufwärmzeit und 60 Sekunden Messzeit. Die Berichte enthalten Build, Hardware, Grafikprofil, Bildzeiten, CPU- und GPU-Zeiten, Speicherspitzen und aktive Objekte.
 
 ## Leistungstests
 
-`npm run bench` öffnet den eigenständigen Build ohne Bildratenlimit. Jeder Test läuft mit 1920 × 1080, 15 s Aufwärmzeit und 60 s Messzeit. Für einen einzelnen Test `npm run bench -- single`, `npm run bench -- finale` oder `npm run bench -- collapse` verwenden. Der kurze Negativtest `npm run bench -- single --quick --slow` muss unter `failures` beide Grenzwerte melden.
+`npm run bench` öffnet den eigenständigen Build ohne Bildratenlimit. Jeder Test läuft mit 1920 × 1080, 15 s Aufwärmzeit und 60 s Messzeit. Für einen einzelnen Test `npm run bench -- single`, `npm run bench -- finale` oder `npm run bench -- collapse` verwenden. Mit `npm run bench -- finale --balanced` läuft das Finale im Profil Ausgewogen. Der kurze Negativtest `npm run bench -- single --quick --slow` muss unter `failures` beide Grenzwerte melden.
 
 Die JSON-Dateien in `reports/` enthalten Commit, Maschine, feste Startwerte, Spitzenwerte und Perzentile. `null` bedeutet, dass ein Messwert nicht verfügbar war. Ein synchroner Pixelabruf pro Bild stellt auch ohne sichtbares Fenster sicher, dass die GPU das Bild berechnet hat. Die CPU-Angabe ist die verstrichene Zeit bis zur Übergabe der Grafikbefehle. Die Speicherspitze bezieht sich auf den JavaScript-Heap. Software-Rendering im CI prüft die Funktion und dient nicht als Leistungsreferenz.
 
@@ -76,4 +82,5 @@ Die JSON-Dateien in `reports/` enthalten Commit, Maschine, feste Startwerte, Spi
 
 - `npm run accept` prüft zehn vollständige Durchläufe und speichert die einzelnen Resetzeiten in `reports/reset.json`.
 - `npm run clip` nimmt mit installiertem FFmpeg den Ablauf im Offline-Build auf. Der Clip liegt danach unter `reports/Firework.mp4`.
+- [Messwerte und Grafikvergleich des zweiten Meilensteins](docs/m2/performance/README.md)
 - [Messwerte und Spielablauf des ersten Meilensteins](docs/m1/README.md)

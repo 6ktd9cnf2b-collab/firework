@@ -84,4 +84,52 @@ await withScene(async page => {
     }
     console.log(count, 'Blüten mit identischen Ereignissen, Schäden und eingehaltenen Profilgrenzen');
   }
+  // Keep the very same bloom on screen and isolate its particles from the lit background.
+  const check=await page.evaluate(()=>{
+    const f=window.firework, gl=f.renderer.getContext();
+    const w=gl.drawingBufferWidth, h=gl.drawingBufferHeight;
+    function pixels(){
+      const rgba=new Uint8Array(w*h*4);
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+      return rgba;
+    }
+    const shadows=[], visible=[];
+    let draws=0;
+    for(const building of f.buildings) {
+      for(const block of building.damage.blocks) block.mesh.onBeforeShadow=()=>draws++;
+    }
+    function render(dt){
+      draws=0;
+      f.frame(dt);
+      shadows.push(draws);
+    }
+    f.reset();
+    f.ui.state.damage=false;
+    const ring=f.flight.launch({type:8,size:2});
+    ring.target.set(5,16,1.8);
+    render(2.4);
+    for(const profile of ['high','balanced','high']){
+      document.querySelector('[data-quality="'+profile+'"]').click();
+      render(0);
+      const full=pixels();
+      f.sparks.update([]);
+      f.renderer.render(f.scene,f.camera);
+      const background=pixels();
+      let count=0;
+      for(let i=0;i<full.length;i+=4) {
+        if(Math.max(full[i]-background[i],full[i+1]-background[i+1],full[i+2]-background[i+2])>50) count++;
+      }
+      visible.push(count);
+    }
+    // Force movement of the building while keeping the burst at the same location.
+    f.buildings[0].damage.hit({pos:ring.pos.clone().set(7,6,1),size:2,seed:123});
+    render(1/60);
+    render(1/60);
+    return {visible,shadows};
+  });
+  const [first,still,balanced,restored,moving,next]=check.shadows;
+  assert.ok(first>0 && still===0 && balanced===0 && restored>0 && moving>0 && next>0, JSON.stringify(check));
+  assert.ok(check.visible.every(n=>n>80),JSON.stringify(check));
+  assert.equal(check.visible[0],check.visible[2]);
+  console.log('Sichtbare Pixel und Schattenaufrufe beim Profilwechsel',check);
 }, { width: 480, height: 270 });
