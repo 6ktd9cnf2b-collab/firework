@@ -57,4 +57,4 @@ await withScene(async page=>{
 await mkdir('reports',{recursive:true});
 execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',String(fps),'-i','.build/movie/%04d.jpg',
   '-f','f32le','-ar','24000','-ac','2','-i','.build/movie/audio.pcm','-c:v','libx264','-preset','fast',
-  '-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','112k','-movflags','+faststart','-t',String(seconds),'reports/Firework.mp4']);
+  '-crf','24','-pix_fmt','yuv420p','-c:a','aac','-b:a','112k','-movflags','+faststart','-t',String(seconds),'reports/Firework.mp4']);

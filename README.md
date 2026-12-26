@@ -1,8 +1,12 @@
 # Firework
 
-Eine goldene Weide fällt über dem Kai in langen Bögen auseinander. Im Rauch öffnet sich ein blauer Ring. Sein Licht wandert über die Fenster und das Wasser. Beim nächsten Start füllt eine einzige Blüte den Himmel, das Hallendach gibt nach und eine umstürzende Laterne reißt ein Schild mit sich.
+Starte eine Goldweide über dem Wasser, wechsle zur blauen Kugel und beobachte den Einsturz von **Pier 07** aus der Verfolgerkamera. Für eine reine Lichtshow lässt sich der Gebäudeschaden abschalten.
 
-**Firework** soll eine fotorealistische 3D-Feuerwerkssimulation werden. Wer eine Lichtshow gestalten möchte, kann die Zerstörung abschalten. Wer mit Kettenreaktionen experimentiert, kann die Szene mit einer Eingabe zurücksetzen und denselben Moment aus einer anderen Perspektive wiederholen.
+Der erste spielbare Prototyp enthält zwei Raketen, vier Größenstufen, eine Fünfersalve und drei Kameras. Er läuft unter Windows und macOS. Weitere Raketenfamilien, fotorealistische Materialien, zusätzliche Gebäude und der Show-Editor sind für [spätere Meilensteine](https://github.com/6ktd9cnf2b-collab/firework/milestones) geplant.
+
+[![Goldweide und blaue Kugel über Pier 07](docs/m1/preview.png)](docs/m1/Firework.mp4)
+
+[14 Sekunden Spielablauf mit Ton](docs/m1/Firework.mp4) · [Leistung und Abnahme](docs/m1/README.md)
 
 ## Spielen und entwickeln
 
@@ -64,3 +68,9 @@ Für die Messung laufen ein Einzelstart, ein Finale mit 25 überlappenden Blüte
 `npm run bench` öffnet den eigenständigen Build ohne Bildratenlimit. Jeder Test läuft mit 1920 × 1080, 15 s Aufwärmzeit und 60 s Messzeit. Für einen einzelnen Test `npm run bench -- single`, `npm run bench -- finale` oder `npm run bench -- collapse` verwenden. Der kurze Negativtest `npm run bench -- single --quick --slow` muss unter `failures` beide Grenzwerte melden.
 
 Die JSON-Dateien in `reports/` enthalten Commit, Maschine, feste Startwerte, Spitzenwerte und Perzentile. `null` bedeutet, dass ein Messwert nicht verfügbar war. Ein synchroner Pixelabruf pro Bild stellt auch ohne sichtbares Fenster sicher, dass die GPU das Bild berechnet hat. Die CPU-Angabe ist die verstrichene Zeit bis zur Übergabe der Grafikbefehle. Die Speicherspitze bezieht sich auf den JavaScript-Heap. Software-Rendering im CI prüft die Funktion und dient nicht als Leistungsreferenz.
+
+## Abnahme wiederholen
+
+- `npm run accept` prüft zehn vollständige Durchläufe und speichert die einzelnen Resetzeiten in `reports/reset.json`.
+- `npm run clip` nimmt mit installiertem FFmpeg den Ablauf im Offline-Build auf. Der Clip liegt danach unter `reports/Firework.mp4`.
+- [Messwerte und Spielablauf des ersten Meilensteins](docs/m1/README.md)

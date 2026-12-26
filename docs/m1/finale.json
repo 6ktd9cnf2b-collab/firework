@@ -1,0 +1,76 @@
+{
+  "commit": "b4db69ffe60988e9fdf55c3e3b5b9f95cc620c72",
+  "dirty": false,
+  "platform": "darwin",
+  "os": "macOS 27.3",
+  "kernel": "27.3.0",
+  "arch": "arm64",
+  "cpu": "Apple M2 Pro",
+  "logicalCores": 12,
+  "ramBytes": 17179869184,
+  "node": "v26.15.1",
+  "timestamp": "2026-12-26T10:37:28.939Z",
+  "chromium": "153.0.8010.12",
+  "scenario": "finale",
+  "warmup": 15,
+  "seconds": 60,
+  "slowMs": 0,
+  "profile": "Hoch",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "placeholders": [],
+  "seed": 1641,
+  "samples": 12775,
+  "frameMs": {
+    "median": 4.8,
+    "p95": 6.6,
+    "p99": 7.7
+  },
+  "limits": {
+    "p95": 16.7,
+    "p99": 33.3
+  },
+  "failures": [],
+  "passed": true,
+  "cpuSubmissionMs": {
+    "median": 0.5,
+    "p95": 0.9,
+    "p99": 1.1
+  },
+  "gpuMs": {
+    "median": 1.748,
+    "p95": 3.345,
+    "p99": 4.266
+  },
+  "gpuSamples": 12774,
+  "peakJSHeapBytes": 32776427,
+  "peaks": {
+    "particles": 269500,
+    "lights": 8,
+    "blooms": 25,
+    "bodies": 0,
+    "dust": 0,
+    "concurrentCollapses": 0
+  },
+  "phaseMs": {
+    "launch": {
+      "median": 4.2,
+      "p95": 5.8,
+      "p99": 7.6
+    },
+    "burst": {
+      "median": 5.3,
+      "p95": 7.1,
+      "p99": 8.4
+    },
+    "tail": {
+      "median": 4.6,
+      "p95": 6.2,
+      "p99": 7.2
+    }
+  },
+  "method": "Uncapped Chromium, 1px synchronized readback. CPU = JS wall time through submission. null = unavailable."
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 8.9,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 13.8,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 7,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 6.5,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 5.9,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 5.9,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 5.9,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 7.3,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 7.1,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  },
+  {
+    "local": 1,
+    "collapsed": 18,
+    "pending": 4,
+    "resetMs": 7.2,
+    "residual": 0,
+    "geometry": true,
+    "blooms": 5
+  }
+]
