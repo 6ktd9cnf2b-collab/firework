@@ -14,6 +14,9 @@ export async function withScene(run, { width=1280, height=720, test=true, uncapp
   try {
     await mkdir('.build',{recursive:true});
     const page = await browser.newPage({ viewport: {width,height}, deviceScaleFactor:1 });
+    // A cold SwiftShader load recompiles the scene shaders on the hosted CPU.
+    // Keep input, rendering and simulation assertions at their original limits.
+    if (process.env.CI) page.setDefaultNavigationTimeout(120000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.stack));
     page.on('console', m => { if(m.type()==='error') errors.push(m.text()); });
