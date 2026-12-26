@@ -10,7 +10,7 @@ export function createWater(scene, renderer) {
   const mirror = new T.PerspectiveCamera();
   const target = new T.WebGLRenderTarget(1, 1, { colorSpace: T.SRGBColorSpace });
   const shader = new T.ShaderMaterial({
-    uniforms: { reflection: { value: target.texture }, resolution: { value: size }, time: { value: 0 } },
+    uniforms: { reflection: { value: target.texture }, resolution: { value: size }, time: { value: 0 }, enabled:{value:true} },
     vertexShader: `
       varying vec3 world;
       void main() {
@@ -21,6 +21,7 @@ export function createWater(scene, renderer) {
       uniform sampler2D reflection;
       uniform vec2 resolution;
       uniform float time;
+      uniform bool enabled;
       varying vec3 world;
       float random(vec2 p){
         vec3 q = fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
@@ -48,6 +49,7 @@ export function createWater(scene, renderer) {
         col+=texture2D(reflection,q+vec2(.001,.012*wave)).rgb*.46;
         col+=texture2D(reflection,q-vec2(.001,.019*wave)).rgb*.38;
         col*=vec3(.35,.41,.5)*(.35+fresnel*.65)*(.6+c*.44);
+        if(!enabled) col=vec3(.008,.015,.037);
         gl_FragColor=vec4(col+vec3(.001,.003,.009)*(1.1+wave),1.);
         #include <colorspace_fragment>
       }`
@@ -57,9 +59,11 @@ export function createWater(scene, renderer) {
   plane.position.y = waterline;
   scene.add(plane);
   const angles = new T.Euler(0, 0, 0, 'YXZ');
-  return (camera, time) => {
+  return (camera, time, enabled) => {
     shader.uniforms.time.value = time;
     renderer.getDrawingBufferSize(size);
+    shader.uniforms.enabled.value=enabled;
+    if(!enabled) return;
     target.setSize(Math.ceil(size.x * .58), Math.ceil(size.y * .58));
     mirror.copy(camera);
     mirror.position.y = 2 * waterline - camera.position.y;

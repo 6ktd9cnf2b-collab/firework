@@ -1,3 +1,4 @@
+import { lightRig } from './light.js';
 import { createResidence } from './residence.js';
 import { createGreenery } from './greenery.js';
 import { structure } from './debris.js';
@@ -24,6 +25,8 @@ function boot() {
   createGreenery(scene);
   const residence = createResidence(scene);
   const buildings = [structure(scene,house),structure(scene,residence)];
+  const settings={lighting:true,shadows:true,reflections:true};
+  const lighting=lightRig(scene,renderer,buildings,settings);
   const sparks = createSparks(scene,renderer);
   const sound = new Sound();
   const events = new EventTarget();
@@ -45,6 +48,7 @@ function boot() {
     elapsed = 0;
     for (const b of buildings) b.reset();
     sound.reset();
+    lighting.reset();
     flight.reset();
     sparks.update(flight.active);
     rig.reset();
@@ -61,9 +65,10 @@ function boot() {
     flight.advance(dt);
     for (const b of buildings) b.draw();
     sparks.update(flight.active);
+    sparks.stats.lights=lighting.update(flight.active,dt);
     if(!benchmarking) {rig.update(dt,flight.active,innerHeight); ui.update();}
     harbor(elapsed);
-    water(camera,elapsed);
+    water(camera,elapsed,settings.reflections);
     renderer.render(scene,camera);
   }
   resize();
@@ -71,7 +76,7 @@ function boot() {
   window.addEventListener('resize',resize);
   const ui = controls({camera,rig,flight,sound,reset});
   if (new URLSearchParams(location.search).has('test')) {
-    window.firework = { ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
+    window.firework = { settings, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
     window.firework.benchmark = options => {
       benchmarking = true;
       return benchmark(window.firework,options);

@@ -33,7 +33,7 @@ void main() {
   float a=6.283185*n, y=2.*f-1.;
   float horizontal=sqrt(1.-y*y);
   vec3 dir=vec3(horizontal*cos(a),y,horizontal*sin(a));
-  float willow=1.-step(.5,shape);
+
   float branch=mod(i,2.);
   float delay=.06*r;
   float scale=.91+.105*r;
@@ -150,18 +150,13 @@ export function createSparks(scene,renderer) {
   const geo=sparkGeometry();
   const pool=[];
   const point=new T.Vector3();
-  const lights=Array.from({length:4},()=>{
-    const light=new T.PointLight(0xffcc88,0,45,2);
-    scene.add(light);
-    return light;
-  });
   const stats={particles:0,lights:0,blooms:0};
   function update(active) {
     const height=renderer.domElement.height;
     const strands=active.length>14?110:active.length>6?200:410;
     geo.setDrawRange(0,stride*strands);
     stats.particles=stats.lights=stats.blooms=0;
-    for(const light of lights) light.intensity=0;
+
     for (let k=0;k<active.length;k++) {
       const rocket=active[k], {variant,age,size,pos,seed}=rocket;
       if(k===pool.length) {
@@ -208,13 +203,7 @@ export function createSparks(scene,renderer) {
       glow.position.copy(pos);
       glow.scale.setScalar(rocket.opened ? 3.35*radius : 2.7);
       glow.material.uniforms.color.value.copy(color);
-      glow.material.uniforms.strength.value=power;
-      if(k>=active.length-lights.length) {
-        const light=lights[stats.lights++];
-        light.position.copy(pos);
-        light.color.copy(color);
-        light.intensity=rocket.opened ? radius*radius*(15*flash+4*Math.max(0,1-t/2.5)) : 18;
-      }
+      glow.material.uniforms.strength.value=power/Math.sqrt(Math.max(1,active.length*.55));
     }
     for(let i=active.length;i<pool.length;i++) pool[i].group.visible=false;
     return stats;
