@@ -11,13 +11,7 @@ await withScene(async page=>{
     const ctx = new OfflineAudioContext(2,seconds*24000,24000);
     window.movieAudio=ctx;
     window.movieTime=0;
-    const source=ctx.createBufferSource.bind(ctx);
-    ctx.createBufferSource=()=>{
-      const s=source(), start=s.start.bind(s), stop=s.stop.bind(s);
-      s.start=()=>start(window.movieTime);
-      s.stop=()=>stop(window.movieTime);
-      return s;
-    };
+    window.firework.sound.now=()=>window.movieTime;
     window.AudioContext=class {constructor(){return ctx;}};
   },seconds);
   for(let i=0;i<fps*seconds;i++) {

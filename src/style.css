@@ -70,3 +70,6 @@ kbd { font:17px/16px system-ui; height:21px; border:1px solid #47240355; border-
 @media(max-width:670px) { #damage span,#camera span {display:none} #damage {padding:0 8px} }
 
 #salvo[aria-pressed=true] {border-color:#ffc56b91;background:#fdb44c1f;color:var(--gold)}
+#pause[aria-pressed=false] path:last-child,#pause[aria-pressed=true] path:first-child {display:none}
+#pause[aria-pressed=true] {color:var(--gold)}
+@media(max-width:450px){ #brand{display:none} #tools{gap:4px} .icons button{width:29px} #damage{padding-inline:6px} }

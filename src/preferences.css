@@ -1,0 +1,34 @@
+#settings[aria-expanded=true] { color:var(--gold); background:#ffc56b1a }
+#preferences {
+  --offset:75px;
+  position:absolute; z-index:7; top:var(--offset); right:26px;
+  width:min(340px,calc(100% - 20px)); max-height:calc(100dvh - var(--offset) - 12px);
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  background:#0b101df5; padding:14px 18px 17px; font-size:13px; border-radius:17px;
+}
+#preferences header,#reduced,#preferences .wind { display:flex; align-items:center; justify-content:space-between }
+#preferences header { font-size:17px; font-weight:650; margin-bottom:8px }
+#preferences header button { width:32px; height:32px; color:var(--dim); margin-right:-5px }
+#preferences .mixer label { display:grid; grid-template-columns:74px minmax(0,1fr) 46px; gap:8px; align-items:center; min-height:34px }
+#preferences .mixer label:first-child { font-weight:650; padding-bottom:7px; margin-bottom:6px; border-bottom:1px solid var(--stroke) }
+#preferences .mixer span { text-align:right; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums }
+#preferences input[type=range] { width:100%; margin:0; height:28px; cursor:pointer; accent-color:var(--gold) }
+#preferences input:focus-visible { outline:2px solid white; border-radius:6px; outline-offset:2px }
+#reduced { width:100%; text-align:left; height:54px; margin:7px 0 10px; padding:0 10px; background:#ffffff08; border:1px solid #ffffff0f }
+#reduced:hover { background:#ffffff13 }
+#reduced small { display:block; font-size:12px; font-weight:400; margin-top:3px; color:var(--dim) }
+#reduced i { width:32px; border-radius:14px; padding:3px; background:#626d83 }
+#reduced i::before { content:''; display:block; width:13px; height:13px; border-radius:50%; background:white }
+#reduced[aria-pressed=true] i { background:var(--gold) }
+#reduced[aria-pressed=true] i::before { background:#231912; transform:translateX(13px) }
+#preferences .wind { gap:5px }
+#preferences .wind strong { margin-right:auto; font-weight:550 }
+#preferences .wind button { font-size:18px; width:42px; height:34px; border-color:var(--stroke) }
+#preferences .wind [data-wind="0"] { width:84px; font-size:13px }
+#preferences .wind [aria-pressed=true] { background:#ffc56b18; border-color:#ffc56b88; color:var(--gold) }
+#qualitySlot:not(:empty) { border-top:1px solid var(--stroke); margin-top:12px; padding-top:12px }
+@media(max-width:670px) {
+  #preferences { --offset:63px; right:10px; padding-inline:15px }
+  #preferences .mixer label { min-height:39px }
+}
+@media(max-width:350px) { #brand { display:none } }

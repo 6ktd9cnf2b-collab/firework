@@ -30,9 +30,11 @@ export function controls({camera,rig,flight,sound,reset,settings}) {
     $('#camera span').textContent=modes[rig.mode];
     $('#tip span').textContent=rig.mode==='free'?'Ziehen zum Umsehen · WASD zum Fliegen':'Klick zum Zielen';
     pressed('#salvo',state.salvo);
+    pressed('#pause',!!settings.paused);
     pressed('#mute',!sound.muted);
   }
   function fire(){
+    if(settings.paused) return;
     const n=state.salvo?5:1;
     if(flight.active.length+flight.pending.length+n>40) { notice('Kurz warten …'); return; }
     sound.unlock();
@@ -67,7 +69,13 @@ export function controls({camera,rig,flight,sound,reset,settings}) {
     pressed('#damage',state.damage);
     notice(state.damage?'Gebäudeschäden aktiviert':'Lichtshow ohne neue Schäden');
   };
-  $('#mute').onclick=()=>{sound.setMuted(!sound.muted);refresh();};
+  $('#pause').onclick=()=>{
+    settings.paused=!settings.paused;
+    sound.setPaused(settings.paused);
+    refresh();
+    notice(settings.paused?'Pause · P zum Fortsetzen':'Weiter');
+  };
+  $('#mute').onclick=()=>{sound.setMuted(!sound.muted); if(!sound.muted) sound.unlock(); refresh();};
   $('#camera').onclick=()=>{
     const names=Object.keys(modes);
     rig.setMode(names[(names.indexOf(rig.mode)+1)%names.length]);
@@ -114,7 +122,7 @@ export function controls({camera,rig,flight,sound,reset,settings}) {
     views.recall(index,original);
     refresh();
   }
-  const actions={Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyX:'#damage',
+  const actions={Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
     KeyR:'#reset',KeyT:'#choose',NumpadAdd:'#more',NumpadSubtract:'#less'};
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey) return;
@@ -125,6 +133,12 @@ export function controls({camera,rig,flight,sound,reset,settings}) {
       return;
     }
     if(e.code==='Digit1'||e.code==='Digit2') {select(Number(e.code.at(-1))-1);return;}
+    if(e.code==='KeyV'&&!e.repeat){
+      settings.wind=settings.wind===1?-1:settings.wind+1;
+      notice(['Wind nach links','Windstill','Wind nach rechts'][settings.wind+1]);
+      return;
+    }
+    if(e.target.matches?.('input,select')) return;
     rig.keys.add(e.code);
     const action=actions[e.code]||({'+':'#more','=':'#more','-':'#less','?':'#help'})[e.key];
     if(action) {

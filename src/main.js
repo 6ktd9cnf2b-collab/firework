@@ -1,3 +1,4 @@
+import { preferences } from './preferences.js';
 import { createSmoke } from './smoke.js';
 import { lightRig } from './light.js';
 import { createResidence } from './residence.js';
@@ -30,7 +31,7 @@ function boot() {
   const smoke = createSmoke(scene,settings);
   const lighting=lightRig(scene,renderer,buildings,settings);
   const sparks = createSparks(scene,renderer);
-  const sound = new Sound();
+  const sound = new Sound(camera);
   const events = new EventTarget();
   const flight = new Flight({
     wind:()=>settings.wind,
@@ -49,6 +50,8 @@ function boot() {
   });
   let elapsed = 0;
   function reset() {
+    settings.paused=false;
+    sound.setPaused(false);
     elapsed = 0;
     for (const b of buildings) b.reset();
     sound.reset();
@@ -66,6 +69,7 @@ function boot() {
   }
   let benchmarking = false;
   function frame(dt) {
+    if(settings.paused) return;
     elapsed += dt;
     flight.advance(dt);
     for (const b of buildings) b.draw();
@@ -73,6 +77,7 @@ function boot() {
     sparks.stats.lights=lighting.update(flight.active,dt);
     smoke.update(lighting.lamps);
     if(!benchmarking) {rig.update(dt,flight.active,innerHeight); ui.update();}
+    sound.update();
     harbor(elapsed);
     water(camera,elapsed,settings.reflections);
     renderer.render(scene,camera);
@@ -81,6 +86,7 @@ function boot() {
   reset();
   window.addEventListener('resize',resize);
   const ui = controls({camera,rig,flight,sound,reset,settings});
+  preferences(sound,settings);
   if (new URLSearchParams(location.search).has('test')) {
     window.firework = { settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
     window.firework.benchmark = options => {
