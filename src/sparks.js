@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { radii, flightPoint, shapes } from './flight.js';
+import { radii, flightPoint, shapes, patternAge } from './flight.js';
 import { halo } from './pier.js';
 
 const additive = { transparent:true, depthWrite:false, blending:T.AdditiveBlending };
@@ -90,9 +90,10 @@ void main() {
     p+=dir*radius*.32*(1.-exp(-max(0.,age-stage)*4.));
     sparkColor=smoothstep(stage,stage+.4,age);
   }
-  p.y-=age*age*fall;
-  p.x+=.38*age*age+sin(age*4.+a)*age*.12;
-  p+=vec3(b-.5,rand(j+60.)-.5,rand(j+90.)-.5)*scale*l*age*.52;
+  vec3 bend=vec3(0.,-age*age*fall,0.);
+  bend.x+=.38*age*age+sin(age*4.+a)*age*.12;
+  bend+=vec3(b-.5,rand(j+60.)-.5,rand(j+90.)-.5)*scale*l*age*.52;
+  p+=bend*(radius/9.2);
   vec4 eye=modelViewMatrix*vec4(p,1.);
   gl_Position=projectionMatrix*eye;
   float px=clamp(height/900.*50./max(4.,-eye.z),.65,4.);
@@ -176,9 +177,9 @@ export function createSparks(scene,renderer) {
       u.second.value=new T.Color(variant.secondary);
       u.height.value=height;
       u.seed.value=seed%8192;
-      u.clock.value=t;
+      u.clock.value=patternAge(rocket);
       u.duration.value=variant.duration;
-      u.tail.value=variant.trail;
+      u.tail.value=variant.trail*rocket.scale.trail;
       u.radius.value=radius;
       u.shape.value=shapes.indexOf(variant.shape);
       u.alt.value=Number(variant.alternate);
@@ -194,7 +195,7 @@ export function createSparks(scene,renderer) {
         const count=Math.min(attr.count,Math.floor(age*320)+1);
         for(let i=0;i<count;i++) {
           const s=i/attr.count;
-          flightPoint(rocket,Math.min(variant.flight,age)-s*.68,point);
+          flightPoint(rocket,Math.min(variant.flight,age)-s*.68*rocket.scale.trail,point);
           attr.setXYZ(i,point.x+Math.sin(i*53)*s*.19,point.y-s*s*.33,point.z+Math.cos(i*13)*s*.2);
         }
         attr.needsUpdate=true;
@@ -202,7 +203,7 @@ export function createSparks(scene,renderer) {
         tail.material.uniforms.fade.value=Math.min(1,1-t/.63);
         stats.particles+=count;
       }
-      const flash = Math.exp(-Math.max(0,t)*5);
+      const flash = Math.exp(-Math.max(0,u.clock.value)*5);
       const power = rocket.opened ? (1.55*flash+.39*Math.exp(-t*1.1)) : .95;
       glow.position.copy(pos);
       glow.scale.setScalar(rocket.opened ? 3.35*radius : 2.7);

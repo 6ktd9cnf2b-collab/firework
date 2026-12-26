@@ -61,7 +61,7 @@ function boot() {
     flight.advance(dt);
     for (const b of buildings) b.draw();
     sparks.update(flight.active);
-    if(!benchmarking) {rig.update(dt); ui.update();}
+    if(!benchmarking) {rig.update(dt,flight.active,innerHeight); ui.update();}
     harbor(elapsed);
     water(camera,elapsed);
     renderer.render(scene,camera);

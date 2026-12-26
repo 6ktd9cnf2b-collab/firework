@@ -85,3 +85,26 @@ test('Twelve variants form six pairs with complete render and timing data',()=>{
     }
   }
 });
+
+test('All 48 combinations scale the same geometry and terminate at their own duration', async()=>{
+  const { patternAge, scales } = await import('../src/flight.js');
+  const times=[];
+  for(const [type,variant] of variants.entries()){
+    const dimensions=[];
+    for(const [size,s] of scales.entries()){
+      const f = new Flight();
+      const r = f.launch({type,size});
+      f.advance(variant.flight+variant.duration*.36*s.expansion);
+      assert.ok(Math.abs(patternAge(r)-variant.duration*.36)<.02);
+      dimensions.push(2*r.scale.radius);
+      assert.ok(r.opened);
+      const ttl=variant.flight+variant.duration*s.afterglow;
+      f.advance(ttl-f.time+.01);
+      assert.equal(f.active.length,0);
+      times.push(ttl);
+    }
+    assert.ok(dimensions.every((d,i)=>!i||d>dimensions[i-1]));
+    assert.ok(dimensions.at(-1)/dimensions[0]>=20);
+  }
+  assert.equal(times.length,48);
+});

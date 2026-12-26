@@ -1,7 +1,7 @@
 import { catalog } from './catalog.js';
 import { bookmarks } from './camera.js';
 import { MathUtils, Plane, Raycaster, Vector3 } from 'three';
-import { variants } from './flight.js';
+import { variants, radii } from './flight.js';
 
 const $ = selector => document.querySelector(selector);
 const sizes = ['Klein','Mittel','Groß','Gigantisch'];
@@ -25,6 +25,7 @@ export function controls({camera,rig,flight,sound,reset}) {
     $('#less').disabled=state.size===0;
     $('#more').disabled=state.size===sizes.length-1;
     $('#size strong').textContent=sizes[state.size];
+    $('#size').title='Blütendurchmesser ca. '+(radii[state.size]*2).toLocaleString('de-DE')+' m';
     document.querySelectorAll('#size b').forEach((bar,i)=>bar.classList.toggle('lit',i<=state.size));
     $('#camera span').textContent=modes[rig.mode];
     $('#tip span').textContent=rig.mode==='free'?'Ziehen zum Umsehen · WASD zum Fliegen':'Klick zum Zielen';

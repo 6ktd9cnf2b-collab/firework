@@ -6,6 +6,36 @@ const home = new Vector3(0, 11, -8);
 const movement = new Vector3();
 const aim = new Vector3();
 
+// Largest slope from the camera to a sphere, accounting for its depth.
+// Widen the lens at the quay instead of pulling back through the shoreline.
+function slope(offset, distance, radius) {
+  const d = distance * distance - radius * radius;
+  return (offset * distance + radius * Math.sqrt(d + offset * offset)) / d;
+}
+
+function fitGiant(active, aspect, tangent, height, base) {
+  const width = height * aspect;
+  const top = width <= 670 || height <= 520 ? 60 : 70;
+  const dock = width <= 670 ? 176 : 100 + Math.max(22, height * .04);
+  const x = tangent * aspect * .93;
+  const up = tangent * Math.max(.43, 1 - 2 * top / height);
+  const down = tangent * Math.max(.28, 1 - 2 * dock / height);
+  const radius = radii[3] * 1.12;
+  let extra = 0;
+  for (const r of active) {
+    if (r.size !== 3) continue;
+    const dy = r.target.y - 7;
+    const distance = base - r.target.z;
+    const lens = Math.max(
+      slope(Math.abs(r.target.x), distance, radius) / x,
+      slope(dy, distance, radius) / up,
+      slope(-dy, distance, radius) / down,
+    );
+    extra = Math.max(extra, (lens - 1) * smoothstep(r.age, 0, r.variant.flight * .94));
+  }
+  return extra;
+}
+
 export class CameraRig {
   constructor(camera) {
     this.camera = camera;
@@ -19,6 +49,8 @@ export class CameraRig {
 
   setMode(mode) {
     this.mode = mode;
+    this.pullback = this.returnTime = 0;
+    this.setZoom(1);
     this.keys.clear();
     this.rocket = null;
     this.transition = null;
@@ -48,7 +80,13 @@ export class CameraRig {
     this.camera.position.y = Math.max(1, this.camera.position.y);
   }
 
-  update(dt) {
+  setZoom(value) {
+    if (this.camera.zoom === value) return;
+    this.camera.zoom = value;
+    this.camera.updateProjectionMatrix();
+  }
+
+  update(dt, active = [], height = 720) {
     const { camera, keys, rocket } = this;
     if (this.mode === 'free') {
       const speed = keys.has('ShiftLeft') ? 30 : 10;
@@ -61,13 +99,26 @@ export class CameraRig {
     }
 
     // At least 18 m of horizontal space on either side of the launch area.
-    const halfWidth = Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-    camera.position.set(0, 7, Math.max(48, 3 + 18 / halfWidth));
+    const tangent = Math.tan(MathUtils.degToRad(camera.fov / 2));
+    const base = Math.max(48, 3 + 18 / (tangent * camera.aspect));
+    camera.position.set(0, 7, base);
     aim.copy(home);
+    if (this.mode === 'overview') {
+      let extra = fitGiant(active, camera.aspect, tangent, height, base);
+      if (extra < this.pullback) {
+        if (!this.returnTime) this.returnFrom = this.pullback;
+        this.returnTime += dt;
+        extra = MathUtils.lerp(this.returnFrom, extra, smoothstep(this.returnTime, 0, 1.35));
+      } else this.returnTime = 0;
+      this.pullback = extra;
+      aim.y -= 4 * smoothstep(extra, 0, .8);
+      this.setZoom(1 / (1 + extra));
+    }
     if (rocket) {
       const afterBurst = rocket.age - rocket.variant.flight;
-      const weight = smoothstep(rocket.age, 0, .85) * (1 - smoothstep(afterBurst, .18, 1.95));
-      const distance = Math.max(22, radii[rocket.size] * 2.8 / Math.min(1, camera.aspect));
+      const hold = rocket.size === 0 ? .9 : .4;
+      const weight = smoothstep(rocket.age, 0, .85) * (1 - smoothstep(afterBurst, hold, 1.95));
+      const distance = Math.max(5.5, radii[rocket.size] * 3.65 / Math.min(1, camera.aspect));
       movement.copy(rocket.pos);
       movement.y += 1;
       movement.z += distance;

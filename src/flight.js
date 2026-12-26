@@ -20,7 +20,23 @@ export const variants = [
   variant('fan','Eisfächer','comet','#59c4ff','#f2faff',1.52,3.39,1.02,1,'Kometen steigen im Fächer',true),
   variant('orchard','Blütentanz','cascade','#a683ff','#ffb8ff',1.62,3.62,.39,2,'Neun versetzte Blüten',true),
 ];
-export const radii = [4.2, 7, 11, 16];
+// The full spatial trajectory, including bending, is expressed in units of
+// the main radius. Temporal controls do not change the outer envelope.
+export const scales = [
+  { radius:1.15, expansion:.65, trail:.52, afterglow:.75 },
+  { radius:5.2, expansion:.84, trail:.81, afterglow:.90 },
+  { radius:9.2, expansion:1, trail:1, afterglow:1 },
+  { radius:24.5, expansion:1.28, trail:1.19, afterglow:1.14 }
+];
+export const radii = scales.map(s=>s.radius);
+export function patternAge(rocket) {
+  const age = rocket.age-rocket.variant.flight;
+  const scale = rocket.scale;
+  const transition = rocket.variant.duration*.36;
+  const time = age / scale.expansion;
+  if(time<=transition) return time;
+  return transition+(age-transition*scale.expansion)*(1-.36)/(scale.afterglow-.36*scale.expansion);
+}
 const hz = 120;
 const acceleration = new Vector3(1.35, -9.81, -.55); // crosswind and gravity
 
@@ -57,7 +73,7 @@ export class Flight {
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0;
     const startTick = this.tick + Math.max(0, Math.ceil(delay * hz));
     const rocket = {
-      id: ++this.nextId, type, variant: variants[type], size, seed: this.state,
+      id: ++this.nextId, type, variant: variants[type], size, seed: this.state, scale:scales[size],
       startTick, start: startTick / hz, age: 0, opened: false,
       pos: launchPad.clone(), target: target.clone(),
     };
@@ -93,7 +109,7 @@ export class Flight {
             this.onBurst?.(r);
           }
         }
-        if (r.age >= r.variant.flight + r.variant.duration) this.active.splice(i--, 1);
+        if (r.age >= r.variant.flight + r.variant.duration*r.scale.afterglow) this.active.splice(i--, 1);
       }
       this.onStep?.(1 / hz);
     }

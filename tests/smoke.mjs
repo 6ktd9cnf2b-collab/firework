@@ -100,11 +100,22 @@ await withScene(async page=>{
   // Exercise the shipped entry point too, including the first animation loop.
   assert.equal(await page.evaluate(()=>window.firework===undefined),true);
   assert.equal(await page.isVisible('#error'),false);
-  const first=await page.screenshot();
-  await page.click('#fire');
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
-  const next=await page.screenshot();
-  assert.ok(!first.equals(next));
+  // Read the canvas in the same animation callback as the game.
+  // This avoids a separate full-window capture on software-rendered CI hosts.
+  const changed=await page.evaluate(async()=>{
+    const gl=document.querySelector('#view').getContext('webgl2');
+    const capture=()=>new Promise(resolve=>requestAnimationFrame(()=>{
+      const sample=new Uint8Array(4*gl.drawingBufferWidth*gl.drawingBufferHeight);
+      gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,sample);
+      resolve(sample);
+    }));
+    const first=await capture();
+    document.querySelector('#fire').click();
+    await capture();
+    const next=await capture();
+    return next.some((v,i)=>Math.abs(v-first[i])>5);
+  });
+  assert.equal(changed,true);
   assert.equal(await page.isVisible('#error'),false);
   console.log('Normal startup, first launch and live render loop OK');
 },{test:false,width:960,height:540});

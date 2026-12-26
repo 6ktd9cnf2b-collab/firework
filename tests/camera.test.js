@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { Flight } from '../src/flight.js';
+import { Flight, radii } from '../src/flight.js';
 import { CameraRig } from '../src/camera.js';
 
 function inView(camera, point) {
@@ -105,4 +105,66 @@ test('All three camera slots restore independent positions and viewing direction
   }
   assert.equal(cache.size,3);
   assert.equal(bookmarks(rig,()=>{throw Error()}).save(1),false);
+});
+
+test('Oversized salvos fit between the HUD and dock during overlapping blooms', () => {
+  for (const [width, height] of [[1920, 1080], [1280, 720], [390, 844]]) {
+    const camera = new PerspectiveCamera(48, width / height, .15, 750);
+    const rig = new CameraRig(camera);
+    const flight = new Flight();
+    const start = camera.position.clone();
+    for (const size of [0, 1, 2]) flight.launch({ size });
+    flight.advance(2);
+    rig.update(2, flight.active, height);
+    assert.ok(camera.position.equals(start));
+    flight.launch({ size: 3, type: 2, target: new Vector3(-24, 27, 1.8) });
+    flight.launch({ size: 3, type: 0, target: new Vector3(24, 3, 1.8), delay: .38 });
+    const previous = camera.position.clone();
+    let previousZoom = 1, overlap = false;
+    for (let frame = 0; frame < 8 * 60; frame++) {
+      flight.advance(1 / 60);
+      rig.update(1 / 60, flight.active, height);
+      assert.ok(previous.equals(camera.position));
+      assert.ok(Math.abs(camera.zoom - previousZoom) < .06, [frame, camera.zoom, previousZoom].join(', '));
+      previousZoom = camera.zoom;
+      if (frame === 45) assert.ok(camera.zoom < .9);
+      if (frame % 6) continue;
+      camera.updateMatrixWorld();
+      const blooms = flight.active.filter(r => r.size === 3 && r.opened);
+      if (blooms.length === 2) overlap = true;
+      for (const r of blooms) {
+        for (let i = 0; i < 144; i++) {
+          const point = new Vector3().setFromSphericalCoords(1.12 * radii[3], Math.acos(i / 72 - 1), i * 2.4);
+          const p = point.add(r.target).project(camera);
+          assert.ok(Math.abs(p.x) < 1 && Math.abs(p.z) < 1);
+          const y = (1 - p.y) * height / 2;
+          assert.ok(y > 60 && y < height - (width <= 670 ? 170 : 115));
+        }
+      }
+    }
+    assert.ok(overlap);
+    assert.ok(camera.position.equals(start));
+    assert.equal(camera.zoom, 1);
+    flight.launch({ size: 3 });
+    flight.advance(2);
+    rig.update(2, flight.active, height);
+    rig.reset();
+    assert.ok(camera.position.equals(start));
+    assert.equal(camera.zoom, 1);
+  }
+});
+
+test('Close follow keeps the smallest opening large enough to see the individual trails', () => {
+  const camera = new PerspectiveCamera(48, 16 / 9, .15, 750);
+  const rig = new CameraRig(camera);
+  rig.setMode('follow');
+  const flight = new Flight({ onLaunch: r => rig.track(r) });
+  const rocket = flight.launch({ size: 0 });
+  flight.advance(rocket.variant.flight + .75);
+  rig.update(rocket.age, flight.active);
+  camera.updateMatrixWorld();
+  const top = rocket.pos.clone().add(new Vector3(0, radii[0], 0)).project(camera);
+  const bottom = rocket.pos.clone().sub(new Vector3(0, radii[0], 0)).project(camera);
+  assert.ok(top.y < .8 && bottom.y > -.7);
+  assert.ok((top.y - bottom.y) / 2 > .35);
 });

@@ -44,3 +44,39 @@ await withScene(async page=>{
   assert.ok(result.visible.every(n=>n>80),JSON.stringify(result.visible));
   console.log('Rendered brighter sky pixels, 12 variants',result.visible);
 },{width:800,height:450});
+
+await withScene(async page=>{
+  const results=await page.evaluate(()=>{
+    const f=window.firework;
+    const gl=f.renderer.getContext(), px=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+    const read=()=>gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    const counts=[];
+    f.ui.state.damage=false;
+    for(let type=0;type<12;type++) {
+      const row=[];
+      for(let size=0;size<4;size++){
+        f.reset();
+        const r=f.flight.launch({type,size});
+        r.target.set(0,19,1.8);
+        f.frame(r.variant.flight+1.09*r.scale.expansion);
+        if(f.sparks.stats.blooms!==1) throw Error('Blüte fehlt');
+        read();
+        const before=px.slice();
+        f.sparks.update([]);
+        f.renderer.render(f.scene,f.camera);
+        read();
+        let pixels=0;
+        for(let i=0;i<px.length;i+=4){
+          if(Math.max(before[i]-px[i],before[i+1]-px[i+1],before[i+2]-px[i+2])>30) pixels++;
+        }
+        row.push(pixels);
+        f.frame(5);
+        if(f.flight.active.length || f.buildings.some(b=>b.damage.broken+b.damage.marked)) throw Error('Rückstand');
+      }
+      counts.push(row);
+    }
+    return counts;
+  });
+  assert.ok(results.flat().every(n=>n>10),JSON.stringify(results));
+  console.log('48 combinations with visible output and no damage:',results.flat().length);
+},{width:640,height:360});
