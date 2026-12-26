@@ -41,7 +41,7 @@ for (const scenario of positionals.length ? positionals : scenarios) {
   const options = {
     scenario,
     warmup: values.quick ? 0.3 : 15,
-    seconds: values.quick ? 1.2 : 60,
+    seconds: values.quick ? 5.5 : 60,
     slowMs: values.slow ? 38 : 0,
   };
   const path = `reports/${scenario}.json`;

@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Vector3 } from 'three';
+import { Flight, flightPoint, variants } from '../src/flight.js';
+
+test('Trajectory bends in gravity and crosswind, then reaches the preview point exactly', () => {
+  const target = new Vector3(4, 17, -1);
+  const r = new Flight().launch({ target });
+  target.set(1, 2, 3);
+  assert.deepEqual(r.pos, new Vector3(-8, .24, 2.8));
+  const mid = flightPoint(r, r.variant.flight / 2);
+  const straight = r.pos.clone().lerp(r.target, .5);
+  assert.ok(mid.y > straight.y && mid.x < straight.x && mid.z > straight.z);
+  assert.deepEqual(flightPoint(r, r.variant.flight), new Vector3(4, 17, -1));
+});
+
+function run(fps, seed = 1641) {
+  const events = [];
+  let steps = 0;
+  const f = new Flight({
+    seed,
+    onStep(dt) { assert.equal(dt, 1 / 120); steps++; },
+    onBurst(r) {
+      assert.ok(r.opened && r.age >= r.variant.flight && r.age - r.variant.flight < 1 / 120);
+      assert.deepEqual(r.pos, r.target);
+      events.push([r.id, r.variant.id, r.size, r.seed, r.pos.toArray(), f.time]);
+    },
+  });
+  f.launch({ type: 0, size: 0 });
+  f.launch({ type: 1, size: 2, target: new Vector3(-2, 13, 1), delay: .22 });
+  for (let i = 0; i < fps * 6; i++) f.advance(1 / fps);
+  assert.equal(steps, 720);
+  assert.equal(events.length, 2);
+  assert.deepEqual(events.map(e => e.slice(0, 3)), [[1, 'willow', 0], [2, 'sphere', 2]]);
+  return events;
+}
+
+test('Burst times, seeds and event data match at 30, 60 and 120 fps', () => {
+  assert.deepEqual(run(30), run(60));
+  assert.deepEqual(run(30), run(120));
+  assert.notDeepEqual(run(30), run(30, 42));
+});
+
+test('Salvos keep chronological order and reset cancels outstanding launches', () => {
+  const starts = [];
+  const f = new Flight({ onLaunch(r) { starts.push([r.id, f.time]); } });
+  const first = f.launch({ delay: .5 });
+  f.launch({ delay: .25 });
+  f.launch({ delay: 2 });
+  f.advance(.5);
+  assert.deepEqual(starts, [[2, .25], [1, .5]]);
+  assert.equal(first.age, 0);
+  f.reset();
+  assert.equal(f.time, 0);
+  f.advance(3);
+  assert.equal(starts.length, 2);
+  assert.equal(f.active.length + f.pending.length, 0);
+  assert.equal(f.launch().seed, first.seed);
+});
+
+test('100 consecutive launches each open once and leave no expired objects', () => {
+  const bursts = [];
+  const f = new Flight({ onBurst(r) { bursts.push(r.id); } });
+  for (let i = 0; i < 100; i++) {
+    f.launch({ type: i % variants.length, size: i % 4 });
+    f.advance(.125);
+  }
+  f.advance(6);
+  assert.deepEqual(bursts.sort((a, b) => a - b), Array.from({ length: 100 }, (_, i) => i + 1));
+  assert.equal(f.active.length + f.pending.length, 0);
+});

@@ -22,7 +22,7 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs}) {
       const begin = now();
       const query = measure && timer && gl.createQuery();
       if (query) gl.beginQuery(timer.TIME_ELAPSED_EXT,query);
-      const counts = job.update(t);
+      job.update(t);
       app.frame(t - app.time);
       if (query) { gl.endQuery(timer.TIME_ELAPSED_EXT); pending.push(query); }
       // Diagnostic fault injection, never enabled in the ordinary run.
@@ -33,6 +33,7 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs}) {
       const end = now();
       if (gl.isContextLost() || gl.getError()!==gl.NO_ERROR) throw Error('WebGL-Messung fehlgeschlagen');
       if (measure) {
+        const counts = job.counts();
         const interval=end-last;
         frame.push(interval);
         cpu.push(submitted-begin);

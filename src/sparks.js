@@ -1,0 +1,174 @@
+import * as T from 'three';
+import { radii, flightPoint } from './flight.js';
+import { halo } from './pier.js';
+
+const additive = { transparent:true, depthWrite:false, blending:T.AdditiveBlending };
+// Each row represents one ballistic strand. A vertex evaluates a slightly older
+// sample of the same trajectory, so tails never depend on the display refresh rate.
+const stride = 96;
+function sparkGeometry() {
+  const geo = new T.BufferGeometry();
+  const data = new Float32Array(420*stride*3);
+  for(let i=0;i<data.length/3;i++) {
+    data[i*3] = Math.floor(i/stride);
+    data[i*3+1] = (i%stride)/(stride-1);
+    data[i*3+2] = i;
+  }
+  geo.setAttribute('position',new T.BufferAttribute(data,3));
+  return geo;
+}
+
+const burstVertex = `
+uniform float clock, radius, willow, duration, seed, height, tail;
+uniform vec3 tint, second;
+varying vec3 vColor;
+float rand(float x){
+  vec3 p=fract(vec3(x+seed)*vec3(.1031,.103,.0973));
+  p+=dot(p,p.yzx+33.33);
+  return fract((p.x+p.y)*p.z);
+}
+void main() {
+  float i=position.x, s=position.y, j=position.z;
+  float n=rand(i), f=rand(i+432.), r=rand(i+820.), b=rand(j+43.);
+  float a=6.283185*n, y=2.*f-1.;
+  float horizontal=sqrt(1.-y*y);
+  vec3 dir=vec3(horizontal*cos(a),y,horizontal*sin(a));
+  float scale=mix(.88+.17*r,.53+.57*r,willow);
+  if(rand(i+1000.)<.16) scale*=.52;
+  float life=(clock-.065*r)/duration;
+  float endAt=.65+.35*rand(i+2000.);
+  float l=s*(.9+.2*b);
+  float age=clock-.065*r-l*tail*(.45+.7*r);
+  if (age<0. || life>endAt) {
+    gl_Position=vec4(0.,0.,2.,1.); gl_PointSize=1.; vColor=vec3(0.); return;
+  }
+  float dist=radius*scale*(1.-exp(-age*mix(2.85,1.9,willow)));
+  vec3 p=dir*dist;
+  p.y-=age*age*mix(.45,1.78,willow);
+  p.x+=.38*age*age+sin(age*4.+a)*age*.12;
+  p+=vec3(b-.5,rand(j+60.)-.5,rand(j+90.)-.5)*scale*l*age*.52;
+  vec4 eye=modelViewMatrix*vec4(p,1.);
+  gl_Position=projectionMatrix*eye;
+  float px=clamp(height/900.*50./max(4.,-eye.z),.65,4.);
+  float head=1.-step(.001,s);
+  float glitter=.55+.45*sin(clock*(14.+r*15.)+j*21.);
+  float fade=(1.-smoothstep(endAt*.46,endAt,life))*(1.-smoothstep(.0,1.,l));
+  vec3 c=mix(tint,second,r*r*.8+head*.2);
+  float spark=step(.93,b)*smoothstep(.1,.45,life);
+  c=mix(c,vec3(1.,.96,.82),spark*.78+.12*head);
+  vColor=c*fade*(.22+.78*glitter)*(.33+.9*r+spark*1.1+head*1.6)
+          *mix(.26,1.,smoothstep(.01,.29,age));
+  gl_PointSize=clamp((2.3+2.8*b+head*10.+spark*4.)*px,1.8,46.);
+}`;
+const sparkFragment = `
+varying vec3 vColor;
+void main(){
+  vec2 d=gl_PointCoord-.5;
+  float a=dot(d,d);
+  gl_FragColor=vec4(vColor*(.18*exp(-a*16.)+1.6*exp(-a*100.)),1.);
+}`;
+
+function makeLayer(geometry) {
+  const uniforms = Object.fromEntries(['clock','radius','willow','duration','seed','height','tail','tint','second']
+    .map(name=>[name,{value:0}]));
+  const burst = new T.Points(geometry,new T.ShaderMaterial({
+    ...additive, uniforms, vertexShader:burstVertex, fragmentShader:sparkFragment
+  }));
+  burst.frustumCulled=false;
+  const path = new T.BufferGeometry();
+  path.setAttribute('position',new T.BufferAttribute(new Float32Array(3*220),3).setUsage(T.DynamicDrawUsage));
+  const tail = new T.Points(path,new T.ShaderMaterial({
+    ...additive,uniforms:{tint:uniforms.tint, fade:{value:1},height:uniforms.height},
+    vertexShader:`
+    varying vec3 vColor;
+    uniform vec3 tint;
+    uniform float fade,height;
+    void main(){
+      float i=float(gl_VertexID), s=i/220.;
+      vec4 p=modelViewMatrix*vec4(position,1.);
+      gl_Position=projectionMatrix*p;
+      gl_PointSize=clamp((i==0.?22.:4.+2.*sin(i*54.))*height/800.*50./max(4.,-p.z),1.6,42.);
+      vColor=mix(tint,vec3(1.,.9,.65),.37)*fade*(1.-s)*(.65+.37*sin(87.*i));
+    }`, fragmentShader:sparkFragment
+  }));
+  tail.frustumCulled=false;
+  const glow=halo(1,0xffffff);
+  const group=new T.Group();
+  group.add(burst,tail,glow);
+  return {group,burst,tail,glow,uniforms};
+}
+
+export function createSparks(scene,renderer) {
+  const geo=sparkGeometry();
+  const pool=[];
+  const point=new T.Vector3();
+  const lights=Array.from({length:4},()=>{
+    const light=new T.PointLight(0xffcc88,0,45,2);
+    scene.add(light);
+    return light;
+  });
+  const stats={particles:0,lights:0,blooms:0};
+  function update(active) {
+    const height=renderer.domElement.height;
+    const strands=active.length>14?110:active.length>6?200:410;
+    geo.setDrawRange(0,stride*strands);
+    stats.particles=stats.lights=stats.blooms=0;
+    for(const light of lights) light.intensity=0;
+    for (let k=0;k<active.length;k++) {
+      const rocket=active[k], {variant,age,size,pos,seed}=rocket;
+      if(k===pool.length) {
+        const layer=makeLayer(geo);
+        scene.add(layer.group);
+        pool.push(layer);
+      }
+      const {group,burst,tail,glow,uniforms:u}=pool[k];
+      group.visible=true;
+      const t=age-variant.flight, radius=radii[size];
+      const color=new T.Color(variant.color);
+      u.tint.value=color;
+      u.second.value=new T.Color(variant.secondary);
+      u.height.value=height;
+      u.seed.value=seed%8192;
+      u.clock.value=t;
+      u.duration.value=variant.duration;
+      u.tail.value=variant.trail;
+      u.radius.value=radius;
+      u.willow.value=variant.shape==='willow'?1:0;
+      burst.visible=rocket.opened;
+      burst.position.copy(pos);
+      if (burst.visible) {
+        stats.blooms++;
+        stats.particles+=geo.drawRange.count;
+      }
+      tail.visible=t<.63;
+      if (tail.visible) {
+        const attr=tail.geometry.attributes.position;
+        const count=Math.min(attr.count,Math.floor(age*320)+1);
+        for(let i=0;i<count;i++) {
+          const s=i/attr.count;
+          flightPoint(rocket,Math.min(variant.flight,age)-s*.68,point);
+          attr.setXYZ(i,point.x+Math.sin(i*53)*s*.19,point.y-s*s*.33,point.z+Math.cos(i*13)*s*.2);
+        }
+        attr.needsUpdate=true;
+        tail.geometry.setDrawRange(0,count);
+        tail.material.uniforms.fade.value=Math.min(1,1-t/.63);
+        stats.particles+=count;
+      }
+      const flash = Math.exp(-Math.max(0,t)*5);
+      const power = rocket.opened ? (1.55*flash+.39*Math.exp(-t*1.1)) : .95;
+      glow.position.copy(pos);
+      glow.scale.setScalar(rocket.opened ? 3.35*radius : 2.7);
+      glow.material.uniforms.color.value.copy(color);
+      glow.material.uniforms.strength.value=power;
+      if(k>=active.length-lights.length) {
+        const light=lights[stats.lights++];
+        light.position.copy(pos);
+        light.color.copy(color);
+        light.intensity=rocket.opened ? radius*radius*(15*flash+4*Math.max(0,1-t/2.5)) : 18;
+      }
+    }
+    for(let i=active.length;i<pool.length;i++) pool[i].group.visible=false;
+    return stats;
+  }
+  return {update,stats};
+}
