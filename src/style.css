@@ -1,0 +1,4 @@
+body{margin:0;color:white;background:#060a16;font-family:system-ui,sans-serif;overflow:hidden}
+#view{display:block;width:100vw;height:100dvh}
+#hud{position:absolute;inset:auto 0 24px;text-align:center}
+#error{position:absolute;inset:30%;font-size:20px}

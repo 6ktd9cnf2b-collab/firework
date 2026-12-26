@@ -3,9 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "probe": "node tools/probe.mjs"
+    "probe": "node tools/probe.mjs",
+    "build": "node tools/build.mjs",
+    "test": "npm run build && node --test && node tests/smoke.mjs"
   },
   "dependencies": {
     "three": "0.183.2"

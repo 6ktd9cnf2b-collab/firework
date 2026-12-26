@@ -4,7 +4,21 @@ Eine goldene Weide fällt über dem Kai in langen Bögen auseinander. Im Rauch �
 
 **Firework** soll eine fotorealistische 3D-Feuerwerkssimulation werden. Wer eine Lichtshow gestalten möchte, kann die Zerstörung abschalten. Wer mit Kettenreaktionen experimentiert, kann die Szene mit einer Eingabe zurücksetzen und denselben Moment aus einer anderen Perspektive wiederholen.
 
-**Stand der Entwicklung** · Die Umsetzung ist in [GitHub Issues](https://github.com/6ktd9cnf2b-collab/firework/issues) geplant. Es gibt noch keinen spielbaren Build. Engine, Zielplattform und Referenzhardware werden in [Issue #1](https://github.com/6ktd9cnf2b-collab/firework/issues/1) anhand einer Testszene ausgewählt.
+## Spielen und entwickeln
+
+**Windows 11 und macOS** · Die Datei `dist/Firework.html` per Doppelklick in einem aktuellen Browser mit WebGL 2 und aktiver Hardwarebeschleunigung öffnen. Die Anwendung läuft lokal und offline. Die [automatischen Builds](https://github.com/6ktd9cnf2b-collab/firework/actions) stellen die Datei als ZIP bereit. Vor dem Öffnen entpacken.
+
+Für einen frischen Checkout Node.js 24 mit npm verwenden. Die Befehle funktionieren in PowerShell und im macOS-Terminal.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+`npm test` erzeugt die HTML-Datei und prüft die Szene in Chromium. Für einen reinen Build genügt nach `npm ci` der Befehl `npm run build`. Für den [Engine-Vergleich](docs/engine.md) gibt es `npm run probe`. In der Szene entspricht eine Einheit einem Meter. Der 44 m breite Kai trägt eine 16 m breite und 9 m hohe Testfassade. **R** setzt die Szene zurück.
+
+Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Lizenz von Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) ist im Build enthalten. Versionen und Prüfsummen der Abhängigkeiten stehen in `package-lock.json`.
 
 ## Der erste spielbare Versuch
 
