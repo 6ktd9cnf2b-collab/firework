@@ -14,7 +14,8 @@
         <path stroke-width="3" stroke-linecap="round" d="M20 34v.1M6 13h.1M34 13h.1M6 25h.1M34 25h.1M14 5h.1M26 5h.1M14 33h.1M26 33h.1"/></g>
     </svg>Firework</div>
     <nav id="activities" class="glass" aria-label="Spielmodi">
-      <button id="editor" title="Show bearbeiten (E)"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><path stroke-width="4" d="M6 5h4m3 7h5M8 19h6"/></svg>Showeditor</button>
+      <button id="editor" title="Show bearbeiten (L)"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><path stroke-width="4" d="M6 5h4m3 7h5M8 19h6"/></svg>Showeditor</button>
+      <button id="replay" title="Letzten Durchlauf wiederholen (J)" disabled><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 7M4 4v6h6M10 9l5 3-5 3Z"/></svg>Wiederholen</button>
     </nav>
     <div id="tools">
       <button class="glass" id="damage" aria-pressed="true" title="Gebäudeschaden umschalten (X)"><svg viewBox="0 0 24 24"><path d="M4 20V4h11v5h5v11H4Zm4-12h2m-2 4h2m5 1h1m-8 3h2m5 1h1"/></svg><span>Schäden</span><i></i></button>
@@ -33,7 +34,8 @@
       <p>Klicke in die Szene, um den Öffnungspunkt der Rakete zu setzen.</p>
       <dl>
         <dt>Zünden</dt><dd>Leertaste</dd>
-        <dt>Showeditor</dt><dd>E</dd>
+        <dt>Showeditor</dt><dd>L</dd>
+        <dt>Wiederholen</dt><dd>J</dd>
         <dt>Raketenmenü</dt><dd>T</dd>
         <dt>Goldweide / Blaue Kugel</dt><dd>1 / 2</dd>
         <dt>Größe</dt><dd>− / +</dd>
@@ -56,6 +58,7 @@
     <section>
       <div id="transport" class="glass">
         <strong id="playing"></strong>
+        <button id="speed" aria-pressed="false" hidden>Zeitlupe · 1×</button>
         <button id="restartShow">Neu starten</button><button id="stopShow">Beenden</button>
       </div>
       <div id="tip"><span>Klick zum Zielen</span><b>·</b><button id="finale" title="25 Raketen zünden (G)">Finale zünden <kbd>G</kbd></button></div>

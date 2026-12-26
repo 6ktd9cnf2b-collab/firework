@@ -59,6 +59,37 @@ export class Damage {
   get broken() { return this.blocks.filter(b => b.loose).length; }
   get marked() { return this.blocks.filter(b => b.cracks.parent).length; }
 
+  snapshot() {
+    if (this.awake) throw Error('Der Einsturz ist noch nicht abgeschlossen.');
+    return this.blocks.map(b => ({
+      position: b.piece.position.toArray(), rotation: b.piece.rotation.toArray(),
+      scale: b.piece.scale.toArray(), visible: b.piece.visible,
+      min: b.collider.min.toArray(), max: b.collider.max.toArray(),
+      loose: b.loose, marked: !!b.cracks.parent,
+      bounces: b.loose ? b.bounces : 0, seed: b.loose ? b.seed : 0,
+    }));
+  }
+
+  // Restore the settled geometry after reset without triggering another burst.
+  restore(snapshot) {
+    this.geometryVersion++;
+    this.blocks.forEach((b, i) => {
+      const state = snapshot[i];
+      b.piece.position.fromArray(state.position);
+      b.piece.rotation.fromArray(state.rotation);
+      b.piece.scale.fromArray(state.scale);
+      b.piece.visible = state.visible;
+      b.collider.min.fromArray(state.min);
+      b.collider.max.fromArray(state.max);
+      b.loose = state.loose;
+      b.bounces = state.bounces;
+      b.seed = state.seed;
+      b.mesh.material = state.loose || state.marked ? b.scorched : b.original;
+      if (state.marked) b.piece.add(b.cracks);
+      b.piece.updateMatrixWorld(true);
+    });
+  }
+
   reset() {
     this.awake=this.contacts=this.inMotion=0;
     this.geometryVersion++;

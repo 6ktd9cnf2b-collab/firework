@@ -61,6 +61,56 @@ export function createReactions(scene,settings,buildings,props,sound,events){
     throw Error('Kapazität für Hauptteile überschritten');
   const targets=objects.slice();
   let tick=0, contacts=0, moving=0, maxContacts=0, lastBroken=0;
+  function snapshot() {
+    if (moving) throw Error('Die Umgebung bewegt sich noch.');
+    return objects.map(obj => {
+      const state = {
+        broken: obj.broken, landed: obj.landed,
+        min: obj.box.min.toArray(), max: obj.box.max.toArray(),
+      };
+      if (obj.block) return state;
+      const root = obj.root;
+      state.position = root.position.toArray();
+      state.rotation = root.rotation.toArray();
+      state.scale = root.scale.toArray();
+      state.visible = root.visible;
+      if (obj.light) {
+        state.intensity = obj.light.intensity;
+        state.lit = obj.light.visible;
+      }
+      if (obj.bulbs) state.bulbs = obj.bulbs.map(m => m.visible);
+      return state;
+    });
+  }
+
+  // Building pieces have already been restored. Do not replay old impacts.
+  function restore(saved) {
+    targets.length = 0;
+    objects.forEach((obj, i) => {
+      const state = saved[i];
+      obj.broken = state.broken;
+      obj.landed = state.landed;
+      obj.box.min.fromArray(state.min);
+      obj.box.max.fromArray(state.max);
+      if (!obj.broken) targets.push(obj);
+      if (obj.block) {
+        if (obj.broken) obj.block.piece.add(obj.hole);
+        return;
+      }
+      const root = obj.root;
+      root.position.fromArray(state.position);
+      root.rotation.fromArray(state.rotation);
+      root.scale.fromArray(state.scale);
+      root.visible = state.visible;
+      if (obj.light) {
+        obj.light.intensity = state.intensity;
+        obj.light.visible = state.lit;
+      }
+      obj.bulbs?.forEach((m, j) => { m.visible = state.bulbs[j]; });
+      root.updateMatrixWorld(true);
+    });
+  }
+
   function reset(){
     tick=contacts=moving=maxContacts=lastBroken=history.length=0;
     for(let i=0;i<objects.length;i++) targets[i]=objects[i];
@@ -183,7 +233,7 @@ export function createReactions(scene,settings,buildings,props,sound,events){
     maxContacts=Math.max(maxContacts,contacts);
   }
   reset();
-  return {objects,history,hit,step,reset,effects,draw:lamps=>effects.draw(lamps),
+  return {objects,history,hit,step,reset,snapshot,restore,effects,draw:lamps=>effects.draw(lamps),
     get contacts(){return contacts;},
     get maxContacts(){return maxContacts;},
     get moving(){return moving;},

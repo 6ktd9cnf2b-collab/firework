@@ -1,6 +1,6 @@
 # Showeditor · #19
 
-Mit **E** öffnet sich die Zeitleiste. Ein Klick in eine Spur wählt Ort und Zeitpunkt für einen neuen Start. Felder ausfüllen und **Einfügen** drücken. Zum Bearbeiten eine Marke auswählen und **Übernehmen** drücken oder die Marke horizontal ziehen. **Kopieren** setzt die Kopie eine Sekunde später ein. **Rückgängig** (Strg/⌘ + Z) kennt die letzten 50 Änderungen. Mit **Abspielen**, **Neu starten** und **Beenden** lässt sich eine Show ausprobieren. Beim erneuten Öffnen des Editors bleiben die Einträge erhalten.
+Mit **L** öffnet sich die Zeitleiste. Ein Klick in eine Spur wählt Ort und Zeitpunkt für einen neuen Start. Felder ausfüllen und **Einfügen** drücken. Zum Bearbeiten eine Marke auswählen und **Übernehmen** drücken oder die Marke horizontal ziehen. **Kopieren** setzt die Kopie eine Sekunde später ein. **Rückgängig** (Strg/⌘ + Z) kennt die letzten 50 Änderungen. Mit **Abspielen**, **Neu starten** und **Beenden** lässt sich eine Show ausprobieren. Beim erneuten Öffnen des Editors bleiben die Einträge erhalten.
 
 ![Drei Spuren mit gleichzeitigem Start und Salven](editor.png)
 

@@ -73,14 +73,15 @@ export class Flight {
     this.active.length = this.pending.length = 0;
   }
 
-  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad } = {}) {
+  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad, seed } = {}) {
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0;
     const startTick = this.tick + Math.max(0, delayTicks ?? Math.ceil(delay * hz));
     const rocket = {
-      id: ++this.nextId, wind:this.wind(), type, variant: variants[type], size, seed: this.state, scale:scales[size],
+      id: ++this.nextId, wind:this.wind(), type, variant: variants[type], size, seed: seed ?? this.state, scale:scales[size],
       startTick, start: startTick / hz, age: 0, opened: false,
       origin:origin.clone(), pos:origin.clone(), target: target.clone(),
     };
+    this.onSchedule?.(rocket);
     if (startTick === this.tick) this.start(rocket);
     else {
       this.pending.push(rocket);
@@ -99,6 +100,7 @@ export class Flight {
     const steps = Math.floor(this.remainder + 1e-9);
     this.remainder -= steps;
     for (let step = 0; step < steps; step++) {
+      this.beforeStep?.();
       this.tick++;
       while (this.pending.length && this.pending[0].startTick <= this.tick) {
         this.start(this.pending.shift());

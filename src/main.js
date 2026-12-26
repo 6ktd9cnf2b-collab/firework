@@ -78,7 +78,9 @@ function boot() {
   }
   let benchmarking = false;
   function frame(dt,mark) {
-    if(settings.paused) return;
+    const cameraDt=dt;
+    if(settings.paused && settings.mode!=='replay') return;
+    dt=settings.paused ? 0 : dt*settings.speed;
     elapsed += dt;
     flight.advance(dt);
     for (const b of buildings) b.draw();
@@ -88,7 +90,7 @@ function boot() {
     sparks.stats.lights=lighting.update(flight.active,dt);
     smoke.update(lighting.lamps);
     reactions.draw(lighting.lamps);
-    if(!benchmarking) {rig.update(dt,flight.active,innerHeight); ui.update(); director.update();}
+    if(!benchmarking) {rig.update(cameraDt,flight.active,innerHeight); ui.update(); director.update();}
     sound.update();
     harbor(elapsed);
     mark?.('lightingSmokeAndSky');
@@ -102,7 +104,7 @@ function boot() {
   window.addEventListener('resize',resize);
   const finale=()=>launchFinale(flight);
   const ui = controls({camera,rig,flight,sound,reset:()=>director.stop(),settings,finale});
-  const director=createDirector({flight,sound,settings,ui,reset});
+  const director=createDirector({flight,sound,settings,ui,reset,buildings,reactions});
   preferences(sound,settings);
   if (new URLSearchParams(location.search).has('test')) {
     window.firework = { director,editor:director.editor,finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset:director.stop, renderer, scene, camera, house, get time(){return elapsed;} };
@@ -112,10 +114,7 @@ function boot() {
     };
     frame(0);
   } else {
-    // A silent opening pair shows both silhouettes before the first player launch.
-    flight.launch({size:2,target:new T.Vector3(-10,19,1)}).intro=true;
-    flight.launch({size:1,type:1,target:new T.Vector3(11,18,1)}).intro=true;
-    frame(2.24);
+    frame(0);
     let last = performance.now();
     renderer.setAnimationLoop(now => {
       frame(Math.min(.1,Math.max(0,(now-last)/1000)));

@@ -29,6 +29,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
     document.querySelectorAll('#size b').forEach((bar,i)=>bar.classList.toggle('lit',i<=state.size));
     $('#camera span').textContent=modes[rig.mode];
     $('#tip span').textContent=rig.mode==='free'?'Ziehen zum Umsehen · WASD zum Fliegen':'Klick zum Zielen';
+    pressed('#damage',state.damage);
     pressed('#salvo',state.salvo);
     pressed('#pause',!!settings.paused);
     pressed('#mute',!sound.muted);
@@ -129,7 +130,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
     views.recall(index,original);
     refresh();
   }
-  const actions={KeyE:'#editor',KeyG:'#finale',Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
+  const actions={KeyL:'#editor',KeyJ:'#replay',KeyG:'#finale',Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
     KeyR:'#reset',KeyT:'#choose',NumpadAdd:'#more',NumpadSubtract:'#less'};
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey || e.target.closest?.('dialog,input,select,textarea')) return;
@@ -140,7 +141,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
       return;
     }
     if(e.code==='Digit1'||e.code==='Digit2') {select(Number(e.code.at(-1))-1);return;}
-    if(e.code==='KeyV'&&!e.repeat){
+    if(e.code==='KeyV'&&!e.repeat && settings.mode==='free'){
       settings.wind=settings.wind===1?-1:settings.wind+1;
       notice(['Wind nach links','Windstill','Wind nach rechts'][settings.wind+1]);
       return;

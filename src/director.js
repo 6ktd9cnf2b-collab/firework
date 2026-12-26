@@ -1,21 +1,35 @@
 import { scheduleShow, validateShow } from './show.js';
 import { createEditor } from './editor.js';
+import { createRecorder } from './replay.js';
 
-export function createDirector({flight,sound,settings,ui,reset}){
+export function createDirector(context){
+  const {flight,sound,settings,ui,reset}=context;
   const $=selector=>document.querySelector(selector);
   const hud=$('#hud');
   const label=$('#playing');
-  let show, saved, mode='free', lastLabel='';
+  const recorder=createRecorder(context);
+  let saved, mode='free', lastLabel='';
   const editor=createEditor({play});
+  function speed(value){
+    settings.speed=value;
+    $('#speed').textContent=value===1?'Zeitlupe · 1×':'Zeitlupe · 0,25×';
+    $('#speed').setAttribute('aria-pressed', String(value!==1));
+  }
   function setMode(next){
     mode=next;
     settings.mode=mode;
     hud.dataset.mode=mode;
     $('#damage').disabled=mode!=='free';
+    if($('#choose').getAttribute('aria-expanded')==='true') $('#choose').click();
+    $('#choose').disabled=mode==='replay' || mode==='show';
+    document.querySelectorAll('[data-wind]').forEach(b=>b.disabled=mode!=='free');
+    $('#speed').hidden=mode!=='replay';
+    speed(1);
     ui.refresh();
     update();
   }
   function stop(){
+    recorder.finish();
     reset();
     if(saved){
       settings.wind=saved.wind;
@@ -24,30 +38,41 @@ export function createDirector({flight,sound,settings,ui,reset}){
     }
     setMode('free');
   }
+  function begin(next){
+    saved??={wind:settings.wind,damage:ui.state.damage};
+    recorder.finish();
+    reset();
+    setMode(next);
+    sound.unlock();
+    const {show}=recorder.take;
+    if(show){
+      settings.wind=show.wind;
+      ui.state.damage=show.damage;
+      scheduleShow(flight,show);
+    } else recorder.restore();
+    ui.refresh();
+    update();
+  }
   function play(input){
     const checked=validateShow(input);
     if(!checked.events.length) throw Error('Bitte zuerst einen Start einfügen.');
-    show=checked;
-    saved??={wind:settings.wind,damage:ui.state.damage};
-    reset();
-    settings.wind=show.wind;
-    ui.state.damage=show.damage;
-    sound.unlock();
-    scheduleShow(flight,show);
-    setMode('show');
+    recorder.remember(checked);
+    begin('show');
   }
   function update(){
     if(mode==='free') return;
     const seconds=Math.floor(flight.time);
-    const text=flight.pending.length+flight.active.length ?
-      'Show · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0') : 'Show beendet';
+    const text=(mode==='show'?'Show':'Wiederholung')+(flight.pending.length+flight.active.length ?
+      ' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0') : ' beendet');
     if(lastLabel!==text) label.textContent=lastLabel=text;
   }
   $('#editor').onclick=()=>{
     if(mode!=='free') stop();
     editor.open();
   };
-  $('#restartShow').onclick=()=>play(show);
+  $('#replay').onclick=()=>begin('replay');
+  $('#speed').onclick=()=>speed(settings.speed===1?.25:1);
+  $('#restartShow').onclick=()=>begin(mode);
   $('#stopShow').onclick=stop;
   setMode('free');
   return {editor,play,stop,update,get mode(){return mode;}};

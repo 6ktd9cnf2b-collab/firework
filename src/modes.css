@@ -20,3 +20,4 @@
   #playing { width:100%; font-size:13px }
   #notice { top:111px; width:max-content; max-width:94vw }
 }
+#speed[aria-pressed=true] { border-color:var(--gold); color:var(--gold); text-decoration:underline }
