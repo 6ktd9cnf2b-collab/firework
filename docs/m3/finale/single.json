@@ -1,0 +1,156 @@
+{
+  "commit": "a8e77a5c041e5cd607461d4c2574c65f18a45a70",
+  "dirty": false,
+  "platform": "darwin",
+  "os": "macOS 27.3",
+  "kernel": "27.3.0",
+  "arch": "arm64",
+  "cpu": "Apple M2 Pro",
+  "logicalCores": 12,
+  "ramBytes": 17179869184,
+  "node": "v26.15.1",
+  "timestamp": "2026-12-26T12:00:51.042Z",
+  "chromium": "153.0.8010.12",
+  "scenario": "single",
+  "quality": "high",
+  "warmup": 15,
+  "seconds": 60,
+  "slowMs": 0,
+  "physicsLimits": {
+    "bodies": 54,
+    "collisions": 2592,
+    "fragments": 1544,
+    "chipsPerBlock": 24,
+    "impacts": 512
+  },
+  "overlap": [],
+  "audio": "running",
+  "reflections": true,
+  "profile": "Hoch",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "placeholders": [],
+  "seed": 1641,
+  "samples": 13463,
+  "frameMs": {
+    "median": 3.7,
+    "p95": 7.8,
+    "p99": 10.1
+  },
+  "limits": {
+    "p95": 16.7,
+    "p99": 33.3
+  },
+  "failures": [],
+  "passed": true,
+  "cpuSubmissionMs": {
+    "median": 0.6,
+    "p95": 0.9,
+    "p99": 1.1
+  },
+  "gpuMs": {
+    "median": 1.123,
+    "p95": 4.668,
+    "p99": 6.718
+  },
+  "gpuSamples": 13462,
+  "peakJSHeapBytes": 46031157,
+  "peaks": {
+    "particles": 39580,
+    "lights": 6,
+    "blooms": 1,
+    "visible": 1,
+    "hall": 0,
+    "house": 0,
+    "bodies": 0,
+    "collisions": 0,
+    "fragments": 0,
+    "impacts": 0,
+    "smoke": 1,
+    "voices": 4,
+    "dust": 0,
+    "concurrentCollapses": 0
+  },
+  "phaseMs": {
+    "launch": {
+      "median": 3.6,
+      "p95": 4.4,
+      "p99": 4.8
+    },
+    "burst": {
+      "median": 6.7,
+      "p95": 10.1,
+      "p99": 11.1
+    },
+    "tail": {
+      "median": 3.6,
+      "p95": 5,
+      "p99": 5.7
+    }
+  },
+  "phaseCpuMs": {
+    "launch": {
+      "median": 0.6,
+      "p95": 0.8,
+      "p99": 1
+    },
+    "burst": {
+      "median": 0.8,
+      "p95": 1,
+      "p99": 1.2
+    },
+    "tail": {
+      "median": 0.6,
+      "p95": 0.8,
+      "p99": 0.9
+    }
+  },
+  "phaseGpuMs": {
+    "launch": {
+      "median": 1.104,
+      "p95": 1.685,
+      "p99": 2.058
+    },
+    "burst": {
+      "median": 3.711,
+      "p95": 6.669,
+      "p99": 7.667
+    },
+    "tail": {
+      "median": 1.005,
+      "p95": 2.218,
+      "p99": 2.712
+    }
+  },
+  "cpuSectionsMs": {
+    "simulation": {
+      "median": 0,
+      "p95": 0.1,
+      "p99": 0.1
+    },
+    "sparks": {
+      "median": 0,
+      "p95": 0,
+      "p99": 0.1
+    },
+    "lightingSmokeAndSky": {
+      "median": 0,
+      "p95": 0.1,
+      "p99": 0.1
+    },
+    "reflections": {
+      "median": 0.3,
+      "p95": 0.5,
+      "p99": 0.6
+    },
+    "mainPass": {
+      "median": 0.3,
+      "p95": 0.4,
+      "p99": 0.5
+    }
+  },
+  "method": "Uncapped Chromium, 1px synchronized readback. CPU = JS wall time through submission. null = unavailable."
+}

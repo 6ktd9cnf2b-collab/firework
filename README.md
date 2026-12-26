@@ -1,15 +1,16 @@
 # Firework
 
-Lass einen **Doppelorbit** über dem Kai aufgehen, schicke eine **Kirschblüte** durch den beleuchteten Rauch und beobachte den Einsturz von **Pier 07** aus der Verfolgerkamera. Mit **X** schaltest du auf eine reine Lichtshow um.
+Drücke **G** für das Finale. 25 Raketen öffnen sich über dem Hafen. Das Hallendach knickt ein, am Wohnhaus lösen sich die Balkone. Eine fallende Platte kann ein Schild umwerfen oder eine Laterne ausschalten. **R** stellt den Hafen wieder her. Für eine Lichtshow ohne neue Schäden vor dem Start **X** drücken.
 
-[![Goldweide, Doppelorbit und Kirschblüte über dem Hafen](docs/m2/preview.jpg)](docs/m2/Firework.mp4)
+[![Feuerwerk und einstürzende Gebäude am Kai](docs/m3/preview.jpg)](docs/m3/Finale.mp4)
 
-[14 Sekunden Spielablauf mit Ton](docs/m2/Firework.mp4) · [Grafikprofile und Leistung](docs/m2/performance/README.md) · [Meilenstein 2](https://github.com/6ktd9cnf2b-collab/firework/milestone/2)
+[15 Sekunden Finale mit Spielton](docs/m3/Finale.mp4) · [Leistung und Abnahme](docs/m3/README.md) · [Meilenstein 3](https://github.com/6ktd9cnf2b-collab/firework/milestone/3)
 
 ## Feuerwerk bei Nacht
 
 - **Zwölf Raketen** aus [sechs Familien](docs/m2/families/README.md) mit animierten Vorschauen. Die vier Größen reichen von 2,3 bis 49 Metern Hauptdurchmesser.
-- **Zwei zerstörbare Gebäude** mit insgesamt 43 Abschnitten auf einem 56 × 18 Meter großen Kai. [Drei gespeicherte Perspektiven](docs/m2/harbor/README.md) und die freie Kamera zeigen das Viertel aus verschiedenen Richtungen.
+- [**Zwei zerstörbare Gebäude**](docs/m3/stages/README.md) mit insgesamt 43 Abschnitten auf einem 56 × 18 Meter großen Kai. [Drei gespeicherte Perspektiven](docs/m2/harbor/README.md) und die freie Kamera zeigen das Viertel aus verschiedenen Richtungen.
+- **Kettenreaktionen** erfassen [Fenster, Laternen, Schilder und Bäume](docs/m3/reactions/README.md). [Große Teile](docs/m3/physics/README.md) bleiben als Hindernisse liegen.
 - **Dynamisches Licht** wirft [Schatten und Reflexionen](docs/m2/lighting/README.md). Der [Rauch](docs/m2/smoke/README.md) folgt dem Wind und leuchtet bei der nächsten Explosion wieder auf.
 - **Räumlicher Ton** mit Entfernung, Verzögerung und [fünf regelbaren Klangebenen](docs/m2/audio/README.md). Die Einstellungen oben rechts enthalten auch die reduzierte Dynamik, Windrichtung und die Profile Hoch und Ausgewogen.
 
@@ -43,11 +44,12 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 | 1 / 2 und − / + | Goldweide oder blaue Kugel wählen und Größe ändern |
 | Leertaste | Zünden |
 | B | Zwischen Einzelstart und Fünfersalve wechseln |
+| G | Finale mit 25 Raketen starten |
 | C | Übersicht, Verfolgung, freie Kamera |
 | Ziehen, Mausrad, W A S D, Q E | In der freien Kamera umsehen, zoomen, bewegen und Höhe ändern |
 | 7 / 8 / 9 | Kai, gegenüberliegendes Ufer, Dächer. Mit Umschalttaste die aktuelle Kamera im jeweiligen Platz speichern. |
 | V | Windrichtung wechseln oder Windstille einstellen |
-| X | Gebäudeschäden ein- oder ausschalten |
+| X | Schäden an Gebäuden und Umgebung ein- oder ausschalten |
 | P | Anhalten oder fortsetzen |
 | M / F / H | Ton, Vollbild oder Bedienleiste umschalten |
 | R | Laufende Starts stoppen und Szene bei gleicher Auswahl zurücksetzen |
@@ -80,6 +82,9 @@ Die JSON-Dateien in `reports/` enthalten Commit, Maschine, feste Startwerte, Spi
 
 ## Abnahme wiederholen
 
+- `npm run m3` misst das komplette Finale dreimal sowie die beiden Vergleichsszenen mit aktivem Ton. Danach folgen zehn Resetzyklen, die Kameraprüfung und ein Bildvergleich für alle 25 Blüten.
+- `node tools/finale-clip.mjs` erzeugt nach dem Build mit FFmpeg die Aufnahme aus zwei Perspektiven unter `reports/Finale.mp4`.
+- [Messwerte und Ablauf des dritten Meilensteins](docs/m3/README.md)
 - `npm run accept` prüft zehn vollständige Durchläufe und speichert die einzelnen Resetzeiten in `reports/reset.json`.
 - `npm run clip` nimmt mit installiertem FFmpeg den Ablauf im Offline-Build auf. Der Clip liegt danach unter `reports/Firework.mp4`.
 - [Messwerte und Grafikvergleich des zweiten Meilensteins](docs/m2/performance/README.md)
