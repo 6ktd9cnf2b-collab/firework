@@ -30,6 +30,10 @@ await withScene(async page=>{
   await page.click('#resume');
   await advance(.8);
   assert.ok(await page.evaluate(()=>window.firework.sound.voices.size>0),'Ton nach stummem Start');
+  await page.waitForFunction(()=>{
+    const {context}=window.firework.sound;
+    return context.state==='running' && context.currentTime>.05;
+  });
   for(const mode of ['show','replay']){
     if(mode==='replay') await page.click('#replay');
     await page.keyboard.press('2');

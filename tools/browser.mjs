@@ -6,7 +6,9 @@ export const buildURL = pathToFileURL('dist/Firework.html').href;
 export async function withScene(run, { width=1280, height=720, test=true, uncapped=false } = {}) {
   const args = [];
   if (uncapped) args.push('--enable-precise-memory-info','--disable-frame-rate-limit','--disable-gpu-vsync');
-  if (process.env.CI) args.push('--use-angle=swiftshader','--enable-unsafe-swiftshader');
+  // Hosted Windows runners can lose their system audio endpoint during a
+  // replay. Keep the Web Audio graph and clock running on a silent output.
+  if (process.env.CI) args.push('--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-audio-output');
   else if (process.platform === 'darwin') args.push('--use-angle=metal');
   const browser = await chromium.launch({ channel:'chromium', args });
   try {
