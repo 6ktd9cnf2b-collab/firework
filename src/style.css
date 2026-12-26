@@ -35,12 +35,6 @@ section { position:absolute; bottom:max(22px,4vh); left:50%; transform:translate
 #tip b { margin:0 10px }
 #dock,.group { display:flex; align-items:center; gap:6px; white-space:nowrap }
 #dock { padding:10px; gap:10px; border-radius:19px }
-#rockets button { padding:0 13px 0 9px; color:#e2e8f4 }
-#rockets svg { width:33px; height:33px }
-[data-type="0"] svg { color:var(--gold); filter:drop-shadow(0 0 4px #ffae4166) }
-[data-type="1"] svg { color:#7eb9ff; filter:drop-shadow(0 0 4px #479aff77) }
-#dock [aria-pressed=true] { border-color:#ffc56b91; background:#fdb44c1f; color:var(--gold) }
-#rockets [data-type="1"][aria-pressed=true] { border-color:#72aff7ae; background:#508ee52b; color:#a0caff }
 #size { border-inline:1px solid var(--stroke); padding-inline:12px; gap:0 }
 #size button { font-size:20px; width:30px; height:31px; border-radius:8px; background:#ffffff0b; border-color:#ffffff12 }
 #size button:enabled:hover { background:#ffffff25 }
@@ -56,13 +50,13 @@ kbd { font:17px/16px system-ui; height:21px; border:1px solid #47240355; border-
 #error { position:absolute; inset:30%; font-size:20px }
 @media(max-width:850px) {
   #dock{gap:4px;padding:7px} #size{padding-inline:6px} #size span{width:72px} #fire{padding:0 11px}
-  #fire kbd{display:none} #rockets button{padding:0 7px} button{gap:5px;font-size:13px}
+  #fire kbd{display:none}  #choose{padding:0 7px} button{gap:5px;font-size:13px}
 }
 @media(max-width:670px) {
   #brand{top:14px;left:12px;font-size:0} #tools{top:12px;right:10px;gap:6px}
   #camera{padding:0 9px} .icons button{width:32px}
   #dock{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-  #rockets{grid-column:span 2;justify-content:space-between} #rockets button{flex:1}
+  #choose{grid-column:span 2}  #choose{flex:1}
   #size{border:0} #fire{grid-column:span 2} section{bottom:12px}
   #tip{font-size:11px;margin-bottom:8px} button{height:36px}
 }
@@ -74,3 +68,5 @@ kbd { font:17px/16px system-ui; height:21px; border:1px solid #47240355; border-
 #damage[aria-pressed=true] i::after { background:#231912; transform:translateX(9px) }
 #damage:hover { background:#232b3e }
 @media(max-width:670px) { #damage span,#camera span {display:none} #damage {padding:0 8px} }
+
+#salvo[aria-pressed=true] {border-color:#ffc56b91;background:#fdb44c1f;color:var(--gold)}

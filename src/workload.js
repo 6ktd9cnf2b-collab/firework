@@ -16,7 +16,7 @@ export function workload({camera,buildings,flight,sparks,ui}, scenario, seed) {
         flight.reset();
         flight.state=seed;
         for(let i=0;i<count;i++){
-          flight.launch({type:i%2,size:count===1?0:i%4,delay:i*.018,
+          flight.launch({type:i%12,size:count===1?0:i%4,delay:i*.018,
             target:count===1 ? new Vector3(5,16,1.8) : new Vector3((i%5-2)*8,13+Math.floor(i/5)*2,1.8)});
         }
       }

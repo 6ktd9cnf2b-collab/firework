@@ -1,3 +1,4 @@
+import { catalog } from './catalog.js';
 import { bookmarks } from './camera.js';
 import { MathUtils, Plane, Raycaster, Vector3 } from 'three';
 import { variants } from './flight.js';
@@ -6,19 +7,6 @@ const $ = selector => document.querySelector(selector);
 const sizes = ['Klein','Mittel','Groß','Gigantisch'];
 const modes = {overview:'Übersicht',follow:'Verfolgung',free:'Frei'};
 const pressed = (selector, value) => $(selector).setAttribute('aria-pressed',String(value));
-
-function swatch(type) {
-  let d='';
-  for(let i=0;i<24;i++) {
-    const a=2*Math.PI*i/24;
-    const r=i%2===0?19:13;
-    const x=Math.sin(a), y=Math.cos(a);
-    const start=type?24:19;
-    const end=type?24+y*r:start+y*r*.7+11;
-    d+='M'+(24+4*x)+' '+(start+y*4)+' Q'+(24+x*r*.8)+' '+(start+y*r*.85)+' '+(24+x*r)+' '+end;
-  }
-  return '<path d="'+d+'"/>';
-}
 
 export function controls({camera,rig,flight,sound,reset}) {
   const aim = $('#aim'), canvas = $('#view'), hud = $('#hud');
@@ -33,7 +21,7 @@ export function controls({camera,rig,flight,sound,reset}) {
   }
   function refresh(){
     lastShot=-Infinity;
-    document.querySelectorAll('[data-type]').forEach((el,i)=>el.setAttribute('aria-pressed',String(state.type===i)));
+    showVariant(state.type);
     $('#less').disabled=state.size===0;
     $('#more').disabled=state.size===sizes.length-1;
     $('#size strong').textContent=sizes[state.size];
@@ -62,10 +50,7 @@ export function controls({camera,rig,flight,sound,reset}) {
     state.size=variants[index].defaultSize;
     refresh();
   }
-  document.querySelectorAll('[data-type]').forEach((el,i)=>{
-    el.querySelector('svg').innerHTML=swatch(i);
-    el.onclick=()=>select(i);
-  });
+  const showVariant=catalog($('#choose'),select);
   $('#fire').onclick=fire;
   $('#less').onclick=()=>{state.size--;refresh();};
   $('#more').onclick=()=>{state.size++;refresh();};
@@ -129,7 +114,7 @@ export function controls({camera,rig,flight,sound,reset}) {
     refresh();
   }
   const actions={Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyX:'#damage',
-    KeyR:'#reset',Digit1:'[data-type="0"]',Digit2:'[data-type="1"]',NumpadAdd:'#more',NumpadSubtract:'#less'};
+    KeyR:'#reset',KeyT:'#choose',NumpadAdd:'#more',NumpadSubtract:'#less'};
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey) return;
     if(/^Digit[789]$/.test(e.code) && !e.repeat){
@@ -138,6 +123,7 @@ export function controls({camera,rig,flight,sound,reset}) {
       else recall(index);
       return;
     }
+    if(e.code==='Digit1'||e.code==='Digit2') {select(Number(e.code.at(-1))-1);return;}
     rig.keys.add(e.code);
     const action=actions[e.code]||({'+':'#more','=':'#more','-':'#less','?':'#help'})[e.key];
     if(action) {

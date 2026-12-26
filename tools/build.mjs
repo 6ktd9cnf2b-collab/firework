@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
 const template = await readFile('src/index.html', 'utf8')
-const style = await readFile('src/style.css', 'utf8')
+const style = (await Promise.all(['style','catalog'].map(file => readFile('src/'+file+'.css','utf8')))).join('\n')
 const license = await readFile('node_modules/three/LICENSE', 'utf8')
 const { outputFiles } = await build({
   entryPoints: ['src/main.js'],

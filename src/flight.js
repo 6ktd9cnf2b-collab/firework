@@ -1,11 +1,24 @@
 import { Vector3 } from 'three';
 import { launchPad } from './pier.js';
 
+function variant(id,name,shape,color,secondary,flight,duration,trail,defaultSize,hint,alternate=false) {
+  return {id,name,shape,color,secondary,flight,duration,trail,defaultSize,hint,alternate};
+}
+
+export const shapes = ['willow','sphere','ring','spiral','comet','cascade'];
 export const variants = [
-  { name: 'Goldweide', id: 'willow', color: '#ffad41', secondary: '#ffeac0', shape: 'willow',
-    flight: 1.55, duration: 3.65, trail: 1.05, defaultSize: 0 },
-  { name: 'Blaue Kugel', id: 'sphere', color: '#368aff', secondary: '#aaddff', shape: 'sphere',
-    flight: 1.42, duration: 2.9, trail: .76, defaultSize: 2 },
+  variant('willow','Goldweide','willow','#ffad41','#ffeac0',1.55,3.65,1.05,0,'Lange, fallende Bögen'),
+  variant('sphere','Blaue Kugel','sphere','#368aff','#aaddff',1.42,2.9,.76,2,'Rundum in alle Richtungen'),
+  variant('ruby','Rubinring','ring','#ff2143','#ff7283',1.52,2.65,.21,1,'Ein scharfer roter Kreis'),
+  variant('helix','Polarspirale','spiral','#42fbe0','#b3f7ff',1.35,3.25,.42,2,'Zwei gewundene Arme'),
+  variant('comet','Sternenwind','comet','#ff6f35','#ffde79',1.48,3.2,.93,2,'Strahlen mit langem Schweif'),
+  variant('blossom','Kirschblüte','cascade','#ff4595','#ffe1ec',1.5,3.55,.48,2,'Fünf kleine Folgeblüten'),
+  variant('silver','Silberregen','willow','#e2f5ff','#b3adff',1.6,3.75,1.13,1,'Weide in zwei Wellen',true),
+  variant('emerald','Smaragd','sphere','#2ee7a1','#ffff94',1.65,3.16,.54,2,'Zwei leuchtende Schalen',true),
+  variant('twin','Doppelorbit','ring','#ae66ff','#38d4ff',1.47,2.95,.26,2,'Gekreuzte Ringe',true),
+  variant('swirl','Sonnenwirbel','spiral','#ff9938','#ff424b',1.43,3.38,.42,1,'Drei gegenläufige Arme',true),
+  variant('fan','Eisfächer','comet','#59c4ff','#f2faff',1.52,3.39,1.02,1,'Kometen steigen im Fächer',true),
+  variant('orchard','Blütentanz','cascade','#a683ff','#ffb8ff',1.62,3.62,.39,2,'Neun versetzte Blüten',true),
 ];
 export const radii = [4.2, 7, 11, 16];
 const hz = 120;

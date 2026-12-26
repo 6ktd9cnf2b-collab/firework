@@ -66,7 +66,7 @@ export class Sound {
       this.voices.delete(oldest);
     }
     const source = ctx.createBufferSource(), gain = ctx.createGain(), pan = ctx.createStereoPanner();
-    source.buffer = this.buffers[(burst ? 2 : 0) + type];
+    source.buffer = this.buffers[(burst ? 2 : 0) + (type%2)];
     source.playbackRate.value = burst ? 1.16 - size * .12 + (seed & 31) / 420
       : source.buffer.duration / variant.flight;
     gain.gain.value = burst ? .2 + size * .055 : .12 + size * .018;

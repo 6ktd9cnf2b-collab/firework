@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { radii, flightPoint } from './flight.js';
+import { radii, flightPoint, shapes } from './flight.js';
 import { halo } from './pier.js';
 
 const additive = { transparent:true, depthWrite:false, blending:T.AdditiveBlending };
@@ -19,7 +19,7 @@ function sparkGeometry() {
 }
 
 const burstVertex = `
-uniform float clock, radius, willow, duration, seed, height, tail;
+uniform float clock, radius, shape, alt, duration, seed, height, tail;
 uniform vec3 tint, second;
 varying vec3 vColor;
 float rand(float x){
@@ -33,18 +33,64 @@ void main() {
   float a=6.283185*n, y=2.*f-1.;
   float horizontal=sqrt(1.-y*y);
   vec3 dir=vec3(horizontal*cos(a),y,horizontal*sin(a));
-  float scale=mix(.88+.17*r,.53+.57*r,willow);
-  if(rand(i+1000.)<.16) scale*=.52;
-  float life=(clock-.065*r)/duration;
-  float endAt=.65+.35*rand(i+2000.);
+  float willow=1.-step(.5,shape);
+  float branch=mod(i,2.);
+  float delay=.06*r;
+  float scale=.91+.105*r;
+  float fall=.43, speed=2.85, sparkColor=r*r*.8;
+  if(shape<.5) {
+    scale=.53+.56*r;
+    fall=1.78;
+    speed=1.9;
+    delay+=alt*branch*.48;
+  } else if(shape<1.5) {
+    if(alt>.5){ scale*=1.-.45*branch; sparkColor=branch; }
+    else if(rand(i+1000.)<.16) scale*=.52;
+  } else if(shape<2.5) {
+    float tilt=alt*(branch-.5)*1.8+.18;
+    float angle=i*2.399963;
+    dir=vec3(cos(angle),sin(angle)*cos(tilt),sin(angle)*sin(tilt));
+    scale=.986+.025*r;
+    sparkColor=alt*branch;
+    fall=.19;
+  } else if(shape<3.5) {
+    float arms=2.+alt;
+    float angle=6.283185*mod(i,arms)/arms+(n*7.+clock*2.5)*(1.-2.*alt);
+    dir=vec3(cos(angle),sin(angle),.23*cos(angle*2.));
+    delay+=.38*n;
+    scale=.08+.92*n;
+    sparkColor=n;
+    fall=.18;
+  } else if(shape<4.5) {
+    float arm=mod(i,11.);
+    float angle=mix(arm*6.283185/11.,(arm-5.)*.244,alt)+.038*(r-.5);
+    dir=vec3(sin(angle),cos(angle),.34*cos(arm*3.));
+    scale=.92+.095*r;
+    delay+=.13*rand(arm+140.);
+    fall=1.1;
+    speed=1.33;
+    sparkColor=mod(arm,2.);
+  }
+  float life=(clock-delay)/duration;
+  float endAt=.7+.3*rand(i+2000.);
   float l=s*(.9+.2*b);
-  float age=clock-.065*r-l*tail*(.45+.7*r);
+  float age=clock-delay-l*tail*(.45+.7*r);
   if (age<0. || life>endAt) {
     gl_Position=vec4(0.,0.,2.,1.); gl_PointSize=1.; vColor=vec3(0.); return;
   }
-  float dist=radius*scale*(1.-exp(-age*mix(2.85,1.9,willow)));
+  float dist=radius*scale*(1.-exp(-age*speed));
   vec3 p=dir*dist;
-  p.y-=age*age*mix(.45,1.78,willow);
+  if(shape>4.5) {
+    float count=5.+4.*alt;
+    float arm=mod(i,count);
+    float angle=arm*6.283185/count;
+    float stage=.55+alt*.062*arm;
+    vec3 hub=vec3(sin(angle),cos(angle),.24*sin(angle*2.));
+    p=hub*radius*.68*(1.-exp(-min(age,stage)*4.8));
+    p+=dir*radius*.32*(1.-exp(-max(0.,age-stage)*4.));
+    sparkColor=smoothstep(stage,stage+.4,age);
+  }
+  p.y-=age*age*fall;
   p.x+=.38*age*age+sin(age*4.+a)*age*.12;
   p+=vec3(b-.5,rand(j+60.)-.5,rand(j+90.)-.5)*scale*l*age*.52;
   vec4 eye=modelViewMatrix*vec4(p,1.);
@@ -53,11 +99,12 @@ void main() {
   float head=1.-step(.001,s);
   float glitter=.55+.45*sin(clock*(14.+r*15.)+j*21.);
   float fade=(1.-smoothstep(endAt*.46,endAt,life))*(1.-smoothstep(.0,1.,l));
-  vec3 c=mix(tint,second,r*r*.8+head*.2);
+  vec3 c=mix(tint,second,clamp(sparkColor+head*.2,0.,1.));
   float spark=step(.93,b)*smoothstep(.1,.45,life);
   c=mix(c,vec3(1.,.96,.82),spark*.78+.12*head);
   vColor=c*fade*(.22+.78*glitter)*(.33+.9*r+spark*1.1+head*1.6)
           *mix(.26,1.,smoothstep(.01,.29,age));
+  if(shape>1.5) vColor*=shape>3.5 && shape<4.5?.24:.59;
   gl_PointSize=clamp((2.3+2.8*b+head*10.+spark*4.)*px,1.8,46.);
 }`;
 const sparkFragment = `
@@ -69,7 +116,7 @@ void main(){
 }`;
 
 function makeLayer(geometry) {
-  const uniforms = Object.fromEntries(['clock','radius','willow','duration','seed','height','tail','tint','second']
+  const uniforms = Object.fromEntries(['clock','radius','shape','alt','duration','seed','height','tail','tint','second']
     .map(name=>[name,{value:0}]));
   const burst = new T.Points(geometry,new T.ShaderMaterial({
     ...additive, uniforms, vertexShader:burstVertex, fragmentShader:sparkFragment
@@ -133,7 +180,8 @@ export function createSparks(scene,renderer) {
       u.duration.value=variant.duration;
       u.tail.value=variant.trail;
       u.radius.value=radius;
-      u.willow.value=variant.shape==='willow'?1:0;
+      u.shape.value=shapes.indexOf(variant.shape);
+      u.alt.value=Number(variant.alternate);
       burst.visible=rocket.opened;
       burst.position.copy(pos);
       if (burst.visible) {

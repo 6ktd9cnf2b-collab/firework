@@ -34,6 +34,7 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 | Eingabe | Aktion |
 | --- | --- |
 | Klick in die Szene | Öffnungspunkt am Fadenkreuz setzen |
+| T | Raketenmenü mit zwölf animierten Vorschauen öffnen |
 | 1 / 2 und − / + | Goldweide oder blaue Kugel wählen und Größe ändern |
 | Leertaste | Zünden |
 | B | Zwischen Einzelstart und Fünfersalve wechseln |

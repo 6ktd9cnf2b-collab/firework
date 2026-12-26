@@ -69,3 +69,19 @@ test('100 consecutive launches each open once and leave no expired objects', () 
   assert.deepEqual(bursts.sort((a, b) => a - b), Array.from({ length: 100 }, (_, i) => i + 1));
   assert.equal(f.active.length + f.pending.length, 0);
 });
+
+test('Twelve variants form six pairs with complete render and timing data',()=>{
+  assert.equal(variants.length,12);
+  assert.equal(new Set(variants.map(v=>v.id)).size,12);
+  const families=Map.groupBy(variants,v=>v.shape);
+  assert.equal(families.size,6);
+  for(const pair of families.values()) {
+    assert.equal(pair.length,2);
+    assert.notEqual(pair[0].alternate,pair[1].alternate);
+    for(const v of pair) {
+      assert.ok(v.name && v.hint && v.flight>0 && v.duration>0 && v.trail>0);
+      assert.match(v.color,/^#[0-9a-f]{6}$/i);
+      assert.match(v.secondary,/^#[0-9a-f]{6}$/i);
+    }
+  }
+});
