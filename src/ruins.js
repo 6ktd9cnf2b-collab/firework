@@ -26,6 +26,10 @@ export function createRuins(scene, damage) {
   debris.castShadow = debris.receiveShadow = true;
   scene.add(debris);
 
+  // Uncompressed bays need a slab, seven wall sections, four side supports,
+  // a shelf and (in the hall) a crate. Compacted bays use fewer slots.
+  const capacity = damage.blocks.length * (hall ? 14 : 13);
+  const pool = Array.from({ length: capacity }, () => new T.Box3());
   const boxes = [];
   const transform = new T.Object3D();
   const tint = new T.Color();
@@ -52,7 +56,7 @@ export function createRuins(scene, damage) {
       transform.updateMatrix();
       debris.setMatrixAt(debris.count, transform.matrix);
       debris.setColorAt(debris.count++, tint.setHex(color));
-      if (solid) boxes.push(new T.Box3().setFromCenterAndSize(centre, transform.scale));
+      if (solid) boxes.push(pool[boxes.length].setFromCenterAndSize(centre, transform.scale));
     }
     const slab = .15;
     part(0, slab / 2, depth / 2, width, slab, depth, concrete, true);
@@ -136,5 +140,9 @@ export function createRuins(scene, damage) {
     debris.computeBoundingSphere();
     debris.visible = true;
   }
-  return { update, reset, get colliders() { return boxes; } };
+  return {
+    update, reset, capacity,
+    get colliders() { return boxes; },
+    get instances() { return debris.count; },
+  };
 }

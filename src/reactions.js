@@ -1,3 +1,4 @@
+import { physicsLimits } from './quality.js';
 import * as T from 'three';
 import { createImpacts } from './impacts.js';
 
@@ -54,9 +55,15 @@ export function createReactions(scene,settings,buildings,props,sound,events){
       box:local.clone().translate(b.origin)});
   }
 
-  let tick=0, contacts=0;
+  const limits=physicsLimits(settings);
+  const bodies=slabs.length+props.length;
+  if(bodies>limits.bodies || bodies*(objects.length+1)>limits.collisions)
+    throw Error('Kapazität für Hauptteile überschritten');
+  const targets=objects.slice();
+  let tick=0, contacts=0, moving=0, maxContacts=0, lastBroken=0;
   function reset(){
-    tick=contacts=history.length=0;
+    tick=contacts=moving=maxContacts=lastBroken=history.length=0;
+    for(let i=0;i<objects.length;i++) targets[i]=objects[i];
     effects.reset();
     for(const obj of objects){
       obj.broken=obj.moving=false;
@@ -84,6 +91,7 @@ export function createReactions(scene,settings,buildings,props,sound,events){
     if(obj.block) obj.block.piece.add(obj.hole);
     else {
       obj.moving=true;
+      moving++;
       obj.direction=pos.x>0 ? -1 : 1;
       if(obj.light) obj.light.intensity=0;
       for(const m of obj.bulbs??[]) m.visible=false;
@@ -110,17 +118,27 @@ export function createReactions(scene,settings,buildings,props,sound,events){
 
   function collide(box,id,depth,seed,owner){
     if(depth>maxDepth) return;
-    for(const obj of objects){
+    for(let i=0;i<targets.length;i++){
+      const obj=targets[i];
       if(obj.broken || (owner && obj.block===owner)) continue;
       contacts++;
+      if(box.max.x<obj.box.min.x || box.min.x>obj.box.max.x) continue;
       if(box.intersectsBox(obj.box)) breakObject(obj,id,depth,seed);
     }
   }
 
   function step(dt,enabled){
     tick++;
-    contacts=0;
+    contacts=moving;
+    for(const b of buildings) contacts+=b.damage.contacts;
     effects.step(dt);
+    if(!contacts && !buildings.some(b=>b.damage.awake) && history.length===lastBroken) return;
+    if(lastBroken!==history.length){
+      let n=0;
+      for(const obj of targets) if(!obj.broken) targets[n++]=obj;
+      targets.length=n;
+      lastBroken=history.length;
+    }
     for(const obj of objects){
       if(obj.block){
         if(!obj.broken && obj.block.loose){
@@ -148,6 +166,7 @@ export function createReactions(scene,settings,buildings,props,sound,events){
         obj.box.min.y=0;
       }
       obj.moving=t<1;
+      if(!obj.moving) moving--;
       if(enabled && t>.15) collide(obj.box,obj.id,obj.depth+1,obj.seed);
     }
     if(enabled) for(const {b,id} of slabs) {
@@ -158,10 +177,12 @@ export function createReactions(scene,settings,buildings,props,sound,events){
       }
       collide(b.collider,id,1,b.seed,b);
     }
+    maxContacts=Math.max(maxContacts,contacts);
   }
   reset();
   return {objects,history,hit,step,reset,effects,draw:lamps=>effects.draw(lamps),
     get contacts(){return contacts;},
-    get moving(){return objects.filter(o=>o.moving).length;},
+    get maxContacts(){return maxContacts;},
+    get moving(){return moving;},
     contains:pos=>objects.some(o=>!o.block && o.box.distanceToPoint(pos)<.16)};
 }

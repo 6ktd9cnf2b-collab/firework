@@ -1,3 +1,4 @@
+import { budget } from './quality.js';
 import * as T from 'three';
 
 const maximum = 512;
@@ -85,7 +86,8 @@ export function createImpacts(scene, settings) {
     p: new T.Vector3(), v: new T.Vector3(), shape: new T.Vector3(), color: new T.Color(),
   }));
   let head = 0, count = 0;
-  const limit = () => settings.quality === 'balanced' ? 256 : maximum;
+  const limit = () => budget(settings).impacts;
+  let emitted=0;
   function trim(n) {
     if (count <= n) return;
     head = (head + count - n) % maximum;
@@ -95,7 +97,9 @@ export function createImpacts(scene, settings) {
   function emit(kind, pos, seed) {
     const recipe = recipes[kind];
     const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-    const amount = recipe.chips + recipe.sparks + recipe.dust;
+    const amount = Math.min(limit()-emitted,recipe.chips + recipe.sparks + recipe.dust);
+    if(amount<=0) return;
+    emitted+=amount;
     trim(limit() - amount);
     for (let i = 0; i < amount; i++) {
       const f = pool[(head + count++) % maximum];
@@ -123,6 +127,7 @@ export function createImpacts(scene, settings) {
   }
 
   function step(dt) {
+    emitted=0;
     trim(limit());
     // Compact survivors in emission order, recycling expired slots in place.
     let remaining = 0;
@@ -207,8 +212,8 @@ export function createImpacts(scene, settings) {
   }
 
   return { emit, step, draw,
-    reset() { head = count = 0; clear(); },
+    reset() { head = count = emitted = 0; clear(); },
     get count() { return Math.min(count, limit()); },
-    get capacity() { return limit(); },
+    get capacity() { return maximum; },
   };
 }

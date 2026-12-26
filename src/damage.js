@@ -55,11 +55,12 @@ export class Damage {
       nearest=Math.min(nearest,b.collider.distanceToPoint(pos));
     return nearest;
   }
-  get moving() { return this.blocks.filter(b => b.moving).length; }
+  get moving() { return this.inMotion; }
   get broken() { return this.blocks.filter(b => b.loose).length; }
   get marked() { return this.blocks.filter(b => b.cracks.parent).length; }
 
   reset() {
+    this.awake=this.contacts=this.inMotion=0;
     this.geometryVersion++;
     for (const b of this.blocks) {
       b.piece.position.copy(b.origin);
@@ -104,6 +105,7 @@ export class Damage {
       if(b===first) b.delay=0;
       else if(this.kind==='hall') b.delay=dx*.105+(this.top-row)*.094+.04;
       else b.delay=dx*.075+dy*.16+.055;
+      this.awake++;
       b.seed = (seed ^ Math.imul(31 * row + col + 1, 0x9e3779b9)) >>> 0;
       if (!b.delay) this.release(b);
     }
@@ -111,6 +113,7 @@ export class Damage {
 
   release(b) {
     b.loose = b.moving = true;
+    this.inMotion++;
     b.cracks.removeFromParent();
     b.mesh.material = b.scorched;
     b.age = b.bounces = 0;
@@ -126,12 +129,15 @@ export class Damage {
   }
 
   step(dt) {
+    this.contacts=0;
+    if(!this.awake) return;
     for (const b of this.blocks) {
       if (!b.loose && b.delay !== null) {
         b.delay -= dt;
         if (b.delay <= 0) this.release(b);
       }
       if (!b.moving) continue;
+      this.contacts++;
       this.geometryVersion++;
       const p = b.piece;
       b.age += dt;
@@ -160,6 +166,8 @@ export class Damage {
         if(b.velocity.y>0 || b.age<.35) continue;
         if(b.bounces++ || b.velocity.y>-2){
           b.moving=false;
+          this.awake--;
+          this.inMotion--;
           b.velocity.set(0,0,0);
         } else {
           b.velocity.multiplyScalar(.23);

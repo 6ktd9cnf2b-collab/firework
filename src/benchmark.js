@@ -1,3 +1,4 @@
+import { physicsLimits } from './quality.js';
 import { distribution, verdict } from './metrics.js';
 import { workload } from './workload.js';
 
@@ -71,6 +72,7 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs, quality
   for (const {query} of pending) gl.deleteQuery(query);
   const frameMs=distribution(frame);
   return {
+    physicsLimits:physicsLimits(app.settings),
     profile:quality==='balanced'?'Ausgewogen':'Hoch',resolution:[gl.drawingBufferWidth,gl.drawingBufferHeight],
     renderer:gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER),
     placeholders:job.placeholders, seed, samples:frame.length, frameMs, ...verdict(frameMs),

@@ -29,8 +29,8 @@ function boot() {
   const house = createHouse(scene);
   fixtures.push(...createGreenery(scene));
   const residence = createResidence(scene);
-  const buildings = [structure(scene,house),structure(scene,residence)];
   const settings={quality:'high',lighting:true,shadows:true,reflections:true,smoke:true,wind:1};
+  const buildings = [structure(scene,house,settings,camera),structure(scene,residence,settings,camera)];
   const smoke = createSmoke(scene,settings);
   const lighting=lightRig(scene,renderer,buildings,settings);
   const sparks = createSparks(scene,renderer,settings);
