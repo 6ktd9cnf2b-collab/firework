@@ -1,3 +1,4 @@
+import { study } from './study.js';
 import { createDirector } from './director.js';
 import { launchFinale } from './workload.js';
 import { createReactions } from './reactions.js';
@@ -93,6 +94,7 @@ function boot() {
     dt=settings.paused ? 0 : dt*settings.speed;
     elapsed += dt;
     flight.advance(dt);
+    observe?.();
     for (const b of buildings) b.draw();
     mark?.('simulation');
     sparks.update(flight.active);
@@ -126,6 +128,8 @@ function boot() {
   const ui = controls({camera,rig,flight,sound,reset:()=>director.stop(),settings,finale,reserve:n=>director.reserve(n)});
   const director=createDirector({flight,sound,settings,ui,reset,buildings,reactions,events});
   preferences(sound,settings,ui,rig,flight);
+  const observe=document.body.hasAttribute('data-study') || location.hash==='#spieltest'
+    ? study({events,flight,ui,director,buildings,reactions}) : null;
   if (new URLSearchParams(location.search).has('test')) {
     window.firework = { director,editor:director.editor,finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset:director.stop, renderer, scene, camera, house, get time(){return elapsed;} };
     window.firework.benchmark = options => {

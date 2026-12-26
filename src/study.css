@@ -1,0 +1,10 @@
+#studyDialog { width:min(520px,96vw); max-height:94dvh; padding:24px; color:white; background:#0b1222; border:1px solid var(--stroke); border-radius:20px; line-height:1.55 }
+#studyDialog::backdrop { background:#020614ce; backdrop-filter:blur(6px) }
+#studyDialog h2 { margin:0 }
+#studyDialog ol { padding-left:20px }
+#studyDialog p { color:var(--dim) }
+#studyDialog label { display:block; margin-bottom:13px }
+#studyDialog :is(textarea,select,input[type=number]) { display:block; width:100%; padding:8px; border-radius:8px; background:#171f30; border:1px solid var(--stroke); font:inherit; margin-top:4px }
+#studyDialog button { width:100%; margin-top:8px }
+#studyStart,#studyExport { color:#251805; background:var(--gold) }
+#studyEnd { position:absolute; z-index:3; top:125px; right:22px; padding:0 10px; height:32px; font-size:12px }
