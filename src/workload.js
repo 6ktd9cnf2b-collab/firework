@@ -1,15 +1,12 @@
 import { Vector3 } from 'three';
-import { createHouse } from './house.js';
-import { structure } from './debris.js';
 
-export function workload({scene,camera,buildings,flight,sparks,ui}, scenario, seed) {
+export function workload({camera,buildings,flight,sparks,ui}, scenario, seed) {
   const collapse = scenario === 'collapse';
   const count = scenario === 'single' ? 1 : 25;
-  if(collapse) buildings.push(structure(scene,createHouse(scene,-10)));
   ui.state.damage=collapse;
   let round = -1;
   return {
-    placeholders: collapse?['Zweites Gebäude nutzt dasselbe Testmodell (M3)']:[],
+    placeholders: [],
     update(time){
       camera.position.x=4*Math.sin(time*.4);
       camera.lookAt(0,11,-8);
@@ -27,7 +24,7 @@ export function workload({scene,camera,buildings,flight,sparks,ui}, scenario, se
     counts(){
       const bodies=buildings.reduce((n,b)=>n+b.damage.moving,0);
       const moving=buildings.filter(b=>b.damage.moving>0).length;
-      return {...sparks.stats,lights:4+sparks.stats.lights,bodies,dust:buildings.reduce((n,b)=>n+b.motes,0),
+      return {...sparks.stats,lights:5+sparks.stats.lights,bodies,dust:buildings.reduce((n,b)=>n+b.motes,0),
         concurrentCollapses:sparks.stats.blooms===25 ? moving : 0};
     }
   };

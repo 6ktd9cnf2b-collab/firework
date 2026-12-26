@@ -40,17 +40,31 @@ export function createHarbor(scene) {
         sky += (vec3(.23,.135,.13)+glow*vec3(.18,.075,.05))*exp(-h*12.);
         sky += vec3(.24,.098,.048)*exp(-abs(h-.070)*19.)*glow;
         vec2 uv = d.xz * (.042 / (h+.11)) + vec2(clock*.00019,.24);
-        float cloud = smoothstep(.40,.81,fbm(uv));
+        float vapor = fbm(uv);
+        float cloud = smoothstep(.40,.81,vapor);
         sky = mix(sky, vec3(.014,.029,.070) + vec3(.14,.08,.14)*exp(-h*7.), cloud*.58);
         sky += vec3(.055,.032,.050)*cloud*exp(-h*4.);
+        // Light scattered through a broken veil of high clouds around the moon.
+        float angle = distance(d, normalize(vec3(.538,.319,-1.)));
+        float halo = exp(-angle*10.);
+        sky += vec3(.24,.34,.54) * (.25 + vapor*.38) * halo;
+        if (angle < .31) {
+          float wisp = noise(uv * vec2(5.,15.) - vec2(clock*.00047,.13));
+          float veil = smoothstep(.28,.75, .76*vapor + .24*wisp);
+          float disk = 1. - smoothstep(.009,.010,angle);
+          sky += vec3(.85,.91,1.) * (disk*.66 + .21*exp(-angle*44.)) * (1.-.72*veil);
+          sky += vec3(.12,.17,.22) * veil * halo;
+        }
         if (h < .22) {
           float ridge = .019 + .105*fbm(d.xz*.011) + .028*fbm(d.zx*.13);
           float ridge2 = .015 + .078*fbm(d.xz*.015+.35) + .018*fbm(d.zx*.19);
-          sky = mix(sky,vec3(.087,.095,.166)+vec3(.088,.038,.045)*glow,
+          float mist = exp(-h*14.) * (.48+.52*vapor);
+          vec3 slope = vec3(.104,.098,.155) * mist;
+          sky = mix(sky,vec3(.087,.095,.166)+vec3(.088,.038,.045)*glow + slope,
                     1.-smoothstep(ridge-.001,ridge+.001,h));
           sky = mix(sky,vec3(.066,.080,.15)+vec3(.04,.023,.04)*glow,
                     1.-smoothstep(ridge2-.001,ridge2+.001,h));
-          sky += vec3(.095,.064,.043)*exp(-h*26.);
+          sky += vec3(.125,.078,.054)*exp(-h*26.);
         }
         // Dither the dark gradients to avoid banding on 8-bit displays.
         sky += (fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711,.005837))))-.5)/255.;
@@ -96,6 +110,8 @@ export function createHarbor(scene) {
       }
       if (radius === 198) {
         box(x, -.48, z, 14, 1.8, 19, 0, -a);
+        // Continue the waterfront inland under the two tower rows, visible from high cameras.
+        box(272 * Math.sin(a), -.92, -272 * Math.cos(a), 21, 2, 148, 0, -a);
         for (let j = 0; j < 3; j++) {
           const b = a + j * .017;
           lamp((r - 10) * Math.sin(b), 1.1, -(r - 10) * Math.cos(b), 22, i % 4 ? 1 : 0);
@@ -135,16 +151,19 @@ export function createHarbor(scene) {
       attribute vec4 detail;
       varying vec2 facade;
       varying vec3 meta;
+      varying float mist;
       void main() {
         vec4 p = instanceMatrix * vec4(position,1.);
         facade = uv * vec2(abs(normal.x) > .5 ? detail.z : detail.x,detail.y);
         vec3 n = normalize(mat3(instanceMatrix)*normal);
         meta = vec3(detail.w, dot(n,vec3(-.2,.7,.45)), abs(normal.y));
+        mist = smoothstep(200.,420.,length(p.xyz-cameraPosition)) * (.42-.005*p.y);
         gl_Position = projectionMatrix * viewMatrix * p;
       }`,
     fragmentShader: `
       varying vec2 facade;
       varying vec3 meta;
+      varying float mist;
       float hash(vec2 p) {
         vec3 a = fract(p.xyx * vec3(.1031,.103,.0973));
         a += dot(a,a.yzx + 33.33);
@@ -167,7 +186,7 @@ export function createHarbor(scene) {
           c += tint * lit * (.29+.61*p*p) * windowMask.x * windowMask.y;
         }
         if (k < 0.) c = k < -2.5 ? vec3(.39,.46,.58) : k < -1.5 ? vec3(.36,.73,1.) : vec3(1.,.65,.32);
-        gl_FragColor = vec4(c,1.);
+        gl_FragColor = vec4(mix(c,vec3(.211,.157,.23),mist),1.);
       }`,
   }), matrices.length);
   matrices.forEach((m, i) => city.setMatrixAt(i, m));
@@ -191,6 +210,10 @@ export function createHarbor(scene) {
           (.39 + .24*sin(clock*(1.+source.z)+source.z*20.)) :
           source.y > 1.5 ? vec3(1.,.087,.045) * (.26+.74*smoothstep(.25,.95,sin(clock*4.+source.z*5.))) :
           source.y > .5 ? vec3(1.,.58,.22) : vec3(.28,.65,1.);
+        if (source.y >= 0. && source.y < 1.5) {
+          // Small fluctuations in the distant shore lights carry into the reflections.
+          tint *= .91 + .09*sin(position.x*1.73 + clock*2.7 + sin(clock*1.2+position.z));
+        }
       }`,
     fragmentShader: `
       varying vec3 tint;

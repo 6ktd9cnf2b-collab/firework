@@ -87,3 +87,22 @@ test('Another launch during the return takes over without a camera jump',()=>{
   assert.equal(rig.rocket,second);
   assert.ok(inView(camera,second.pos));
 });
+
+test('All three camera slots restore independent positions and viewing directions',async()=>{
+  const { bookmarks } = await import('../src/camera.js');
+  const camera = new PerspectiveCamera(48,16/9,.15,750);
+  const rig = new CameraRig(camera);
+  const cache=new Map();
+  const views=bookmarks(rig,()=>({getItem:key=>cache.get(key),setItem:(k,v)=>cache.set(k,v)}));
+  for(let i=0;i<3;i++){
+    views.recall(i);
+    camera.position.y+=2;
+    const pos=camera.position.clone(),q=camera.quaternion.clone();
+    assert.ok(views.save(i));
+    rig.reset();
+    views.recall(i);
+    assert.ok(camera.position.equals(pos)&&camera.quaternion.angleTo(q)<1e-6);
+  }
+  assert.equal(cache.size,3);
+  assert.equal(bookmarks(rig,()=>{throw Error()}).save(1),false);
+});

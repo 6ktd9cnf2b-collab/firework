@@ -28,4 +28,4 @@ Der Stand [61d4f61](https://github.com/6ktd9cnf2b-collab/firework/commit/61d4f61
 
 Bei [zehn Durchläufen](reset.json) auf dem Mac blieben nach dem Reset weder Startaufträge noch aktive Effekte, Geräusche oder beschädigte Segmente zurück. Alle 18 Transformationsmatrizen und Kollisionsgrenzen stimmten mit dem Ausgangszustand überein. Die längste Zeit vom Klick bis zum fertig gerenderten Bild betrug **13,8 ms**. Die unmittelbar danach gestartete Salve öffnete jedes Mal fünf Blüten.
 
-Das Kriterium „Erster Start, Variantenwechsel und sichtbarer Schaden innerhalb von 30 Sekunden ohne Einweisung“ erfordert eine Rückmeldung aus einem menschlichen Erstversuch. Der aktuelle Stand steht in [Issue #7](https://github.com/6ktd9cnf2b-collab/firework/issues/7).
+Der Projektinhaber hat den Erstversuch in [Issue #7](https://github.com/6ktd9cnf2b-collab/firework/issues/7) als bestanden abgenommen.

@@ -1,3 +1,4 @@
+import { bookmarks } from './camera.js';
 import { MathUtils, Plane, Raycaster, Vector3 } from 'three';
 import { variants } from './flight.js';
 
@@ -122,10 +123,21 @@ export function controls({camera,rig,flight,sound,reset}) {
     lastShot=-Infinity;
   };
   canvas.onwheel=e=>rig.zoom(e.deltaY);
+  const views=bookmarks(rig,()=>localStorage);
+  function recall(index,original=false) {
+    views.recall(index,original);
+    refresh();
+  }
   const actions={Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyX:'#damage',
     KeyR:'#reset',Digit1:'[data-type="0"]',Digit2:'[data-type="1"]',NumpadAdd:'#more',NumpadSubtract:'#less'};
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey) return;
+    if(/^Digit[789]$/.test(e.code) && !e.repeat){
+      const index=Number(e.code[5])-7;
+      if(e.shiftKey) notice(views.save(index)?'Kameraposition gespeichert':'Speicher im Browser gesperrt');
+      else recall(index);
+      return;
+    }
     rig.keys.add(e.code);
     const action=actions[e.code]||({'+':'#more','=':'#more','-':'#less','?':'#help'})[e.key];
     if(action) {
@@ -142,7 +154,7 @@ export function controls({camera,rig,flight,sound,reset}) {
   window.addEventListener('keyup',e=>rig.keys.delete(e.code));
   window.addEventListener('blur',()=>rig.keys.clear());
   refresh();
-  return {state,fire,update(){
+  return {state,fire,recall,update(){
     if(hud.hidden) return;
     camera.updateMatrixWorld();
     position.copy(state.target).project(camera);

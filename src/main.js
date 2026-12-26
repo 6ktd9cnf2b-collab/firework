@@ -1,3 +1,5 @@
+import { createResidence } from './residence.js';
+import { createGreenery } from './greenery.js';
 import { structure } from './debris.js';
 import { CameraRig } from './camera.js';
 import { controls } from './controls.js';
@@ -19,7 +21,9 @@ function boot() {
   const water = createWater(scene, renderer);
   createPier(scene);
   const house = createHouse(scene);
-  const buildings = [structure(scene,house)];
+  createGreenery(scene);
+  const residence = createResidence(scene);
+  const buildings = [structure(scene,house),structure(scene,residence)];
   const sparks = createSparks(scene,renderer);
   const sound = new Sound();
   const events = new EventTarget();

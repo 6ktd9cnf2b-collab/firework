@@ -20,7 +20,7 @@ npx playwright install chromium
 npm test
 ```
 
-`npm test` erzeugt die HTML-Datei und prüft die Szene in Chromium. Für einen reinen Build genügt nach `npm ci` der Befehl `npm run build`. Für den [Engine-Vergleich](docs/engine.md) gibt es `npm run probe`. In der Szene entspricht eine Einheit einem Meter. Der 44 m breite Kai trägt eine 16 m breite und 9 m hohe Testfassade. **R** setzt die Szene zurück.
+`npm test` erzeugt die HTML-Datei und prüft die Szene in Chromium. Für einen reinen Build genügt nach `npm ci` der Befehl `npm run build`. Für den [Engine-Vergleich](docs/engine.md) gibt es `npm run probe`. In der Szene entspricht eine Einheit einem Meter. Der 56 m breite Kai trägt eine 16 m breite und 9 m hohe Testfassade. **R** setzt die Szene zurück.
 
 Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Lizenz von Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) ist im Build enthalten. Versionen und Prüfsummen der Abhängigkeiten stehen in `package-lock.json`.
 
@@ -39,6 +39,7 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 | B | Zwischen Einzelstart und Fünfersalve wechseln |
 | C | Übersicht, Verfolgung, freie Kamera |
 | Ziehen, Mausrad, W A S D, Q E | In der freien Kamera umsehen, zoomen, bewegen und Höhe ändern |
+| 7 / 8 / 9 | Kai, gegenüberliegendes Ufer, Dächer. Mit Umschalttaste die aktuelle Kamera im jeweiligen Platz speichern. |
 | X | Gebäudeschäden ein- oder ausschalten |
 | M / F / H | Ton, Vollbild oder Bedienleiste umschalten |
 | R | Laufende Starts stoppen und Szene bei gleicher Auswahl zurücksetzen |

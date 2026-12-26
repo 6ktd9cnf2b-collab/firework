@@ -70,7 +70,7 @@ export function structure(scene,house) {
         dirty=true;
         f.v.y-=9.81*dt;
         f.p.addScaledVector(f.v,dt);
-        const overWater=Math.abs(f.p.x)>22 || f.p.z>5;
+        const overWater=Math.abs(f.p.x)>28 || f.p.z>5;
         if(!overWater && f.p.y<f.size*.45) {
           f.p.y=f.size*.45;
           f.v.y=Math.abs(f.v.y)*.28;

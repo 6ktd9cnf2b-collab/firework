@@ -84,3 +84,36 @@ export class CameraRig {
     } else this.transition=null;
   }
 }
+
+// Slots contain a position and quaternion. Saving never overwrites the factory views.
+const views = [
+  [[-2.8,1.65,4.85],[2.5,5.9,-2]],
+  [[-6,1.85,50.7],[0,11,-4]],
+  [[22,24,34],[-2,7,-4]]
+];
+export function bookmarks(rig,storage) {
+  return {
+    save(index) {
+      const cam=rig.camera;
+      try {
+        storage().setItem('pier07-view-'+index, JSON.stringify([...cam.position.toArray(),...cam.quaternion.toArray()]));
+        return true;
+      } catch {return false;}
+    },
+    recall(index,original=false) {
+      const cam=rig.camera;
+      rig.setMode('free');
+      let saved;
+      try { if(!original) saved=JSON.parse(storage().getItem('pier07-view-'+index)); } catch {}
+      if(Array.isArray(saved)&&saved.length===7&&saved.every(Number.isFinite)) {
+        cam.position.fromArray(saved);
+        cam.quaternion.fromArray(saved,3).normalize();
+      } else {
+        const [eye,target]=views[index];
+        cam.position.fromArray(eye);
+        cam.lookAt(...target);
+      }
+      cam.updateMatrixWorld();
+    }
+  };
+}

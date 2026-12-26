@@ -1,3 +1,4 @@
+import { promenade } from './pavement.js';
 import * as T from 'three';
 
 // One unit is one metre. The water plane is 65 cm below the quay.
@@ -91,8 +92,8 @@ export function halo(size, color, strength = 1) {
 
 export function createPier(scene) {
   const box = new T.BoxGeometry();
-  const stone = new T.MeshStandardMaterial({color:0x575560, roughness:.64});
-  const metal = new T.MeshStandardMaterial({color:0x353942, metalness:.3});
+  promenade(scene);
+  const metal = new T.MeshStandardMaterial({color:0x353942, metalness:.68,roughness:.32});
   const paint = new T.MeshStandardMaterial({color:0xb88945});
   const bulb = new T.MeshBasicMaterial({color:0xffe6bc});
   const parts = new Map();
@@ -101,19 +102,41 @@ export function createPier(scene) {
     const a = new T.Matrix4().makeScale(w,h,d);
     parts.get(m).push(a.setPosition(x,y,z));
   }
-  block(0,-.8,-2.5,44,1.6,15,stone);
-  for (let x=-21; x<=21; x+=2) {
+
+  // The service road connects the pier to the distant shoreline.
+  const concrete=new T.MeshStandardMaterial({color:0x545461,roughness:.79});
+  block(0,-.55,-63,8,1.1,100,concrete);
+  for(const x of [-3.8,3.8]){
+    block(x,.69,-63,.075,.08,100);
+    block(x,.42,-63,.06,.045,100);
+    for(let i=0;i<40;i++){
+      const z=-13-i*2.5;
+      block(x,.36,z,.09,.72,.09);
+      if(i%3===0) block(x,.79,z,.12,.17,.12,bulb);
+      if(i%4===0) block(x,-.75,z,1.2,2,1.2,concrete);
+    }
+  }
+  for(const sign of [-1,1]){
+    for(let i=0;i<12;i++){
+      const x=sign*(5+i*2);
+      block(x,.45,-12.75,.09,.9,.09);
+      if(i%3===0) block(x,.965,-12.75,.14,.12,.14,bulb);
+    }
+    block(sign*16,.85,-12.75,22.2,.09,.09);
+    block(sign*16,.45,-12.75,22.2,.04,.05);
+  }
+  for (let x=-27; x<=27; x+=2) {
     block(x,-.2,5.08,1.96,.28,.2,metal);
     block(x,-.12,5.19,.67,.085,.02,paint);
     block(x,-.46,5.24,.32,.94,.33);
-    block(x,.006,-2.5,.025,.012,15);
+    block(x,.004,3.8,.87,.008,.075,paint);
   }
   for(const x of [-21,-13,-2,17,21]){
     block(x,.32,4,.34,.64,.34);
     block(x,.66,4,.52,.09,.48);
     block(x,.45,4,.35,.13,.35,paint);
   }
-  for(const x of [-19,19]){
+  for(const x of [-21,18,-3]){
     block(x,2.4,1,.13,4.8,.13);
     block(x,4.8,1,1.55,.12,.17);
     for(const dx of [-.65,.65]){
@@ -122,7 +145,7 @@ export function createPier(scene) {
       glow.position.set(x+dx,4.66,1.22);
       scene.add(glow);
     }
-    const lamp=new T.PointLight(0xffac55,68,11,2);
+    const lamp=new T.PointLight(0xffb770,83,13,2);
     lamp.position.set(x,4.35,1);
     scene.add(lamp);
   }
