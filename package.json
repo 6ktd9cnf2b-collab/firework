@@ -13,7 +13,10 @@
     "bench": "npm run build && node tools/bench.mjs",
     "accept": "npm run build && node tools/accept.mjs",
     "clip": "npm run build && node tools/clip.mjs",
-    "m3": "npm run build && node tools/m3.mjs"
+    "m3": "npm run build && node tools/m3.mjs",
+    "m4": "node tools/m4.mjs",
+    "soak": "npm run build && node tools/soak.mjs",
+    "views": "npm run build && node tools/m4-views.mjs"
   },
   "dependencies": {
     "three": "0.183.2"

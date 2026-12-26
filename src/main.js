@@ -132,9 +132,10 @@ function boot() {
     ? study({events,flight,ui,director,buildings,reactions}) : null;
   if (new URLSearchParams(location.search).has('test')) {
     window.firework = { director,editor:director.editor,finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset:director.stop, renderer, scene, camera, house, get time(){return elapsed;} };
-    window.firework.benchmark = options => {
+    window.firework.benchmark = async options => {
       benchmarking = true;
-      return benchmark(window.firework,options);
+      try { return await benchmark(window.firework,options); }
+      finally { benchmarking=false; }
     };
     frame(0);
   } else {

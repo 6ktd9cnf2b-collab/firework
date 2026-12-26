@@ -155,6 +155,10 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     const action=settings.bindings.action(e);
     if(action) {
       e.preventDefault();
+      if(hud.hidden && ['#editor','#challenges','#choose','#help'].includes(action)){
+        hud.hidden=false;
+        document.body.classList.remove('clean');
+      }
       if(!e.repeat) $(action).click();
     }
     if(e.repeat) return;
@@ -164,7 +168,10 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     }
     if(e.key==='Escape'&&!$('aside').hidden) $('#help').click();
   });
-  window.addEventListener('keyup',e=>rig.keys.delete(e.code));
+  window.addEventListener('keyup',e=>rig.keys.delete(e.code),true);
+  document.addEventListener('focusin',e=>{
+    if(e.target.closest?.('dialog,#preferences')) rig.keys.clear();
+  });
   window.addEventListener('blur',()=>rig.keys.clear());
   refresh();
   return {state,fire,recall,refresh,notice,update(){

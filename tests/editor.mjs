@@ -8,7 +8,12 @@ await withScene(async page => {
   const mode = () => page.evaluate(() => window.firework.director.mode);
   const file = buffer => ({ name: 'test.json', mimeType: 'application/json', buffer });
 
-  await page.click('#editor');
+  await page.keyboard.press('7');
+  await page.keyboard.press('h');
+  await page.keyboard.down('w');
+  await page.keyboard.press('l');
+  await page.keyboard.up('w');
+  assert.equal(await page.evaluate(()=>window.firework.rig.keys.size),0);
   assert.ok(await page.isVisible('#showEditor'));
   const example = await show();
   assert.ok(example.events.reduce((sum, e) => sum + (e.salvo ? 5 : 1), 0) >= 30);
