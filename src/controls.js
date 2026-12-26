@@ -34,7 +34,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
     pressed('#mute',!sound.muted);
   }
   function fire(){
-    if(settings.paused) return;
+    if(settings.paused || settings.mode!=='free') return;
     const n=state.salvo?5:1;
     if(flight.active.length+flight.pending.length+n>40) { notice('Kurz warten …'); return; }
     sound.unlock();
@@ -56,7 +56,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
   const showVariant=catalog($('#choose'),select);
   $('#fire').onclick=fire;
   $('#finale').onclick=()=>{
-    if(settings.paused) return;
+    if(settings.paused || settings.mode!=='free') return;
     if(flight.active.length+flight.pending.length+25>40) {notice('Kurz warten …');return;}
     sound.unlock();
     finale();
@@ -129,10 +129,10 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
     views.recall(index,original);
     refresh();
   }
-  const actions={KeyG:'#finale',Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
+  const actions={KeyE:'#editor',KeyG:'#finale',Space:'#fire',KeyB:'#salvo',KeyC:'#camera',KeyF:'#full',KeyM:'#mute',KeyP:'#pause',KeyX:'#damage',
     KeyR:'#reset',KeyT:'#choose',NumpadAdd:'#more',NumpadSubtract:'#less'};
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.altKey||e.metaKey) return;
+    if(e.ctrlKey||e.altKey||e.metaKey || e.target.closest?.('dialog,input,select,textarea')) return;
     if(/^Digit[789]$/.test(e.code) && !e.repeat){
       const index=Number(e.code[5])-7;
       if(e.shiftKey) notice(views.save(index)?'Kameraposition gespeichert':'Speicher im Browser gesperrt');
@@ -145,7 +145,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
       notice(['Wind nach links','Windstill','Wind nach rechts'][settings.wind+1]);
       return;
     }
-    if(e.target.matches?.('input,select')) return;
+
     rig.keys.add(e.code);
     const action=actions[e.code]||({'+':'#more','=':'#more','-':'#less','?':'#help'})[e.key];
     if(action) {
@@ -162,7 +162,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale}) {
   window.addEventListener('keyup',e=>rig.keys.delete(e.code));
   window.addEventListener('blur',()=>rig.keys.clear());
   refresh();
-  return {state,fire,recall,update(){
+  return {state,fire,recall,refresh,notice,update(){
     if(hud.hidden) return;
     camera.updateMatrixWorld();
     position.copy(state.target).project(camera);

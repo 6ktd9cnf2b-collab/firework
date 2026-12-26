@@ -1,0 +1,22 @@
+#activities { position:absolute; top:21px; left:190px; display:flex; align-items:center; gap:3px; padding:3px 4px }
+#activities button { height:34px; padding:0 10px; font-size:13px; gap:7px }
+#activities svg { color:var(--gold); width:17px }
+#transport { display:none; align-items:center; justify-content:center; padding:8px; gap:6px; border-radius:17px }
+#transport button { font-size:13px; height:38px; padding:0 12px; white-space:nowrap; border-color:var(--stroke) }
+#transport #restartShow { background:var(--gold); color:#251805; border:0 }
+#playing { padding:0 12px; white-space:nowrap; font-variant-numeric:tabular-nums }
+#hud:is([data-mode=show],[data-mode=replay]) :is(#dock,#tip,#aim) { display:none }
+#hud:is([data-mode=show],[data-mode=replay]) #transport { display:flex }
+#notice { z-index:9; pointer-events:none; text-align:center }
+[hidden] { display:none!important }
+@media(max-width:1100px) {
+  #activities { top:73px; left:24px }
+}
+@media(max-width:670px) {
+  #activities { top:62px; left:50%; transform:translateX(-50%); white-space:nowrap }
+  #activities button { padding:0 8px; font-size:12px; height:30px }
+  #transport { flex-wrap:wrap; width:min(94vw,415px) }
+  #transport button { padding:0 7px; height:34px }
+  #playing { width:100%; font-size:13px }
+  #notice { top:111px; width:max-content; max-width:94vw }
+}

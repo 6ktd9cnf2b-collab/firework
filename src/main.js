@@ -1,3 +1,4 @@
+import { createDirector } from './director.js';
 import { launchFinale } from './workload.js';
 import { createReactions } from './reactions.js';
 import { strike } from './damage.js';
@@ -87,7 +88,7 @@ function boot() {
     sparks.stats.lights=lighting.update(flight.active,dt);
     smoke.update(lighting.lamps);
     reactions.draw(lighting.lamps);
-    if(!benchmarking) {rig.update(dt,flight.active,innerHeight); ui.update();}
+    if(!benchmarking) {rig.update(dt,flight.active,innerHeight); ui.update(); director.update();}
     sound.update();
     harbor(elapsed);
     mark?.('lightingSmokeAndSky');
@@ -100,10 +101,11 @@ function boot() {
   reset();
   window.addEventListener('resize',resize);
   const finale=()=>launchFinale(flight);
-  const ui = controls({camera,rig,flight,sound,reset,settings,finale});
+  const ui = controls({camera,rig,flight,sound,reset:()=>director.stop(),settings,finale});
+  const director=createDirector({flight,sound,settings,ui,reset});
   preferences(sound,settings);
   if (new URLSearchParams(location.search).has('test')) {
-    window.firework = { finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
+    window.firework = { director,editor:director.editor,finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset:director.stop, renderer, scene, camera, house, get time(){return elapsed;} };
     window.firework.benchmark = options => {
       benchmarking = true;
       return benchmark(window.firework,options);

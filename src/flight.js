@@ -45,11 +45,11 @@ const acceleration = new Vector3(0, -9.81, 0); // crosswind and gravity
 // drives the preview, the rocket and samples along the fading trail.
 export function flightPoint(rocket, t, out = new Vector3()) {
   const end = rocket.variant.flight;
-  if (t <= 0) return out.copy(launchPad);
+  if (t <= 0) return out.copy(rocket.origin);
   if (t >= end) return out.copy(rocket.target);
   acceleration.x=drift*rocket.wind;
   acceleration.z=-.55*rocket.wind;
-  return out.lerpVectors(launchPad, rocket.target, t / end)
+  return out.lerpVectors(rocket.origin, rocket.target, t / end)
     .addScaledVector(acceleration, .5 * t * (t - end));
 }
 
@@ -73,13 +73,13 @@ export class Flight {
     this.active.length = this.pending.length = 0;
   }
 
-  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0 } = {}) {
+  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad } = {}) {
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0;
-    const startTick = this.tick + Math.max(0, Math.ceil(delay * hz));
+    const startTick = this.tick + Math.max(0, delayTicks ?? Math.ceil(delay * hz));
     const rocket = {
       id: ++this.nextId, wind:this.wind(), type, variant: variants[type], size, seed: this.state, scale:scales[size],
       startTick, start: startTick / hz, age: 0, opened: false,
-      pos: launchPad.clone(), target: target.clone(),
+      origin:origin.clone(), pos:origin.clone(), target: target.clone(),
     };
     if (startTick === this.tick) this.start(rocket);
     else {

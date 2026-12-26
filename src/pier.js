@@ -5,6 +5,9 @@ import * as T from 'three';
 
 // One unit is one metre. The water plane is 65 cm below the quay.
 export const waterline = -.65;
+export const launchPads=[
+  {name:'Westkai',x:-8,z:2.8},{name:'Mitte',x:0,z:2.8},{name:'Ostkai',x:11,z:2.8}
+];
 export const launchPad = new T.Vector3(-8, .24, 2.8);
 
 export function createWater(scene, renderer) {
@@ -168,10 +171,12 @@ export function createPier(scene) {
     scene.add(root);
     fixtures.push({ kind: 'lamp', root, light, bulbs });
   }
-  block(-8,.12,2.8,1.3,.24,1.3);
-  for (let i=0;i<5;i++){
-    block(-8.48+i*.24,.145,3.456,.08,.105,.02,bulb);
-    block(-10+i,.01,1,.46,.02,.08,paint);
+  for(const {x,z} of launchPads){
+    block(x,.12,z,1.3,.24,1.3);
+    for(let i=0;i<5;i++){
+      block(x-.48+i*.24,.145,z+.656,.08,.105,.02,bulb);
+      block(x-2+i,.01,1,.46,.02,.08,paint);
+    }
   }
   for(const [material,list] of parts){
     const mesh=new T.InstancedMesh(box,material,list.length);
