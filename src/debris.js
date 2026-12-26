@@ -1,3 +1,4 @@
+import { createRuins } from './ruins.js';
 import * as T from 'three';
 import { Damage } from './damage.js';
 
@@ -53,10 +54,17 @@ export function structure(scene,house) {
     chips.count=fragments.length;
   }
   const damage=new Damage(house,burst);
+  const ruins=createRuins(scene,damage);
   let dirty=false;
-  return { damage, get motes(){return dustGeo.drawRange.count;},
+  return { damage, ruins,
+    contains(point) {
+      return damage.blocks.some(b=>b.collider.distanceToPoint(point)<.16) ||
+        ruins.colliders.some(c=>c.distanceToPoint(point)<.16);
+    },
+    get motes(){return dustGeo.drawRange.count;},
     reset(){
       damage.reset();
+      ruins.reset();
       fragments.length=chips.count=0;
       seed=73;
       dustGeo.setDrawRange(0,0);
@@ -81,6 +89,7 @@ export function structure(scene,house) {
       }
     },
     draw(){
+      ruins.update();
       if(!dirty) return;
       let count=0;
       for(let i=0;i<fragments.length;i++) {

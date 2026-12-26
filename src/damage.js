@@ -1,7 +1,7 @@
 import * as T from 'three';
 
 const range = [8.8, 10, 12, 16];
-const bounds = new T.Box3();
+
 
 // A shared jagged fracture pattern catches the light on blackened glass.
 function crackedGlass() {
@@ -22,6 +22,8 @@ export class Damage {
   geometryVersion = 0;
   constructor(house, onBreak = () => {}) {
     this.onBreak = onBreak;
+    this.kind = house.kind ?? 'hall';
+    this.top = Math.max(...house.pieces.map(p => p.userData.row));
     const glass = crackedGlass();
     const scorched = house.pieces[0].children[0].material.clone();
     scorched.color.setRGB(.18, .16, .15);
@@ -35,12 +37,24 @@ export class Damage {
       const collider = new T.Box3(origin.clone().sub(half), origin.clone().add(half));
       // Include overhangs (doors, roof) in the ground-contact calculation.
       const local = new T.Box3().setFromObject(piece).translate(origin.clone().negate());
-      return { piece, origin, mesh, cracks, local, collider, scorched,
+      return { piece, origin, mesh, cracks, local, collider, intact:collider.clone(), scorched,
         original: mesh.material, velocity: new T.Vector3() };
     });
     this.reset();
   }
 
+  get state() {
+    const n=this.broken;
+    if(n===this.blocks.length) return 'ruin';
+    if(n) return 'partial';
+    return this.marked ? 'local' : 'intact';
+  }
+  distance(pos) {
+    let nearest=Infinity;
+    for(const b of this.blocks) if(!b.loose && b.delay===null)
+      nearest=Math.min(nearest,b.collider.distanceToPoint(pos));
+    return nearest;
+  }
   get moving() { return this.blocks.filter(b => b.moving).length; }
   get broken() { return this.blocks.filter(b => b.loose).length; }
   get marked() { return this.blocks.filter(b => b.cracks.parent).length; }
@@ -53,6 +67,8 @@ export class Damage {
       b.piece.scale.setScalar(1);
       b.mesh.material = b.original;
       b.cracks.removeFromParent();
+      b.collider.copy(b.intact);
+      b.velocity.set(0,0,0);
       b.delay = null;
       b.moving = b.loose = false;
       b.piece.updateMatrixWorld(true);
@@ -70,14 +86,24 @@ export class Damage {
       first.piece.add(first.cracks);
       return;
     }
-    // A giant hit propagates from one struck bay through connected floors.
     const impact = first.piece.userData;
+    // A missing support also releases the floors above it. Damage from
+    // earlier shots stays in place, including a collapse already in progress.
+    const bottom = new Map();
+    for(const b of candidates){
+      const {col,row}=b.piece.userData;
+      if(size===1 && b!==first) continue;
+      if(size===2 && (Math.abs(col-impact.col)>1 || Math.abs(row-impact.row)>1 || b.distance>range[size])) continue;
+      bottom.set(col,Math.min(row,bottom.get(col) ?? Infinity));
+    }
     for (const b of candidates) {
       const { col, row } = b.piece.userData;
-      const dx = Math.abs(col - impact.col), dy = Math.abs(row - impact.row);
-      if (size === 1 && b !== first) break;
-      if (size === 2 && (dx > 1 || dy > 1 || b.distance > range[size])) continue;
-      b.delay = dx * .09 + dy * .11;
+      if(!bottom.has(col) || row<bottom.get(col)) continue;
+      const dx=Math.abs(col-impact.col), dy=Math.abs(row-impact.row);
+      // The hall roof folds from bay to bay. Apartments fail floor by floor.
+      if(b===first) b.delay=0;
+      else if(this.kind==='hall') b.delay=dx*.105+(this.top-row)*.094+.04;
+      else b.delay=dx*.075+dy*.16+.055;
       b.seed = (seed ^ Math.imul(31 * row + col + 1, 0x9e3779b9)) >>> 0;
       if (!b.delay) this.release(b);
     }
@@ -87,11 +113,16 @@ export class Damage {
     b.loose = b.moving = true;
     b.cracks.removeFromParent();
     b.mesh.material = b.scorched;
-    b.age = 0;
-    b.bounces = 0;
+    b.age = b.bounces = 0;
     b.spin = (b.seed & 255) / 255 - .5;
-    b.velocity.set(2.5 * b.spin, 1.4 + (b.seed >>> 24) / 220, 1 + (b.seed >>> 8 & 255) / 225);
-    this.onBreak(b.piece);
+    const {row,col}=b.piece.userData;
+    b.roof=this.kind==='hall' && row===this.top;
+    b.fold=col%2 ? 1 : -1;
+    const forward=(b.seed >>> 8 & 255)/255;
+    if(b.roof) b.velocity.set(.5*b.spin,-.55,-.4+.6*forward);
+    else if(this.kind==='residence') b.velocity.set(2*b.spin,.7+forward, .46+row*.21+forward*.47);
+    else b.velocity.set(2.4*b.spin,1.3+forward, .88+forward*.93);
+    this.onBreak(b.piece,b);
   }
 
   step(dt) {
@@ -104,25 +135,47 @@ export class Damage {
       this.geometryVersion++;
       const p = b.piece;
       b.age += dt;
-      // Break away the front of the bay as the interior crumples behind it.
-      const crush = T.MathUtils.smoothstep(b.age, 0, .35);
-      const oldDepth = p.scale.z;
-      p.scale.set(1 - .13 * crush, 1 - .35 * crush, 1 - .84 * crush);
-      p.position.z += (oldDepth - p.scale.z) * p.userData.half.z;
-      const tilt = Math.min(1, b.age * (1.3 + b.spin * .55));
-      p.rotation.set(tilt * (1.27 + .42 * b.spin), b.spin * tilt, .6 * b.spin * tilt);
-      b.velocity.y -= 9.81 * dt;
-      p.position.addScaledVector(b.velocity, dt);
+      const crush=T.MathUtils.smoothstep(b.age,0,b.roof ? .55 : .35);
+      const oldDepth=p.scale.z;
+      // The rear shell stays on the foundation. The front shears away.
+      p.scale.set(1-.12*crush,1-(b.roof ? .22 : .35)*crush,1-(b.roof ? .78 : .86)*crush);
+      p.position.z+=(oldDepth-p.scale.z)*p.userData.half.z;
+      if (b.roof) {
+        const hinge=T.MathUtils.smoothstep(b.age,0,1.12);
+        p.rotation.set(1.48*hinge,b.spin*.38*hinge,b.fold*(Math.sin(hinge*Math.PI)*.79+.16*hinge));
+      } else {
+        const flat=this.kind==='hall';
+        const tilt=T.MathUtils.smoothstep(b.age,flat?0:.19,flat ? .72 : .98);
+        p.rotation.set(tilt*(1.34+.42*b.spin),b.spin*tilt,(flat ? .6 : 1.04)*b.spin*tilt);
+      }
+      b.velocity.y-=9.81*dt;
+      p.position.addScaledVector(b.velocity,dt);
       p.updateMatrix();
-      const floor = bounds.copy(b.local).applyMatrix4(p.matrix).min.y;
-      if (floor <= 0) {
-        p.position.y -= floor;
-        // Rotation can put a corner on the floor while its centre still rises.
-        if (b.velocity.y > 0 || b.age < .35) continue;
-        if (b.bounces++ || b.velocity.y > -2) b.moving = false;
-        b.velocity.multiplyScalar(.32);
-        b.velocity.y *= -.5;
+      b.collider.copy(b.local).applyMatrix4(p.matrix);
+      const floor=b.collider.min.y;
+      if(floor<=0){
+        p.position.y-=floor;
+        b.collider.max.y-=floor;
+        b.collider.min.y=0;
+        if(b.velocity.y>0 || b.age<.35) continue;
+        if(b.bounces++ || b.velocity.y>-2){
+          b.moving=false;
+          b.velocity.set(0,0,0);
+        } else {
+          b.velocity.multiplyScalar(.23);
+          b.velocity.y*=-.65;
+        }
       }
     }
+  }
+}
+
+export function strike(buildings,rocket){
+  if(rocket.size===0){
+    // A small opening reaches just one facade even between two buildings.
+    const closest=buildings.reduce((a,b)=>a.damage.distance(rocket.pos)<=b.damage.distance(rocket.pos)?a:b);
+    closest.damage.hit(rocket);
+  } else {
+    for(const b of buildings) b.damage.hit(rocket);
   }
 }

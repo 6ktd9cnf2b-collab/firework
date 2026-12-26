@@ -249,5 +249,5 @@ export function createHouse(scene, cx = 7, cz = -3) {
       pieces.push(piece);
     }
   }
-  return { pieces };
+  return { pieces, kind: 'hall' };
 }

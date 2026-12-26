@@ -202,5 +202,5 @@ export function createResidence(scene, cx = -13, cz = -4) {
       pieces.push(piece);
     }
   }
-  return { pieces };
+  return { pieces, kind: 'residence' };
 }

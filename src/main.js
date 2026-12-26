@@ -1,3 +1,4 @@
+import { strike } from './damage.js';
 import { budget } from './quality.js';
 import { preferences } from './preferences.js';
 import { createSmoke } from './smoke.js';
@@ -28,6 +29,7 @@ function boot() {
   createGreenery(scene);
   const residence = createResidence(scene);
   const buildings = [structure(scene,house),structure(scene,residence)];
+  rig.blocked=point=>buildings.some(b=>b.contains(point));
   const settings={quality:'high',lighting:true,shadows:true,reflections:true,smoke:true,wind:1};
   const smoke = createSmoke(scene,settings);
   const lighting=lightRig(scene,renderer,buildings,settings);
@@ -46,7 +48,7 @@ function boot() {
   });
   events.addEventListener('burst',({detail})=>{
     if(!detail.intro && ui.state.damage) {
-      for(const b of buildings) b.damage.hit(detail);
+      strike(buildings,detail);
     }
   });
   let elapsed = 0;

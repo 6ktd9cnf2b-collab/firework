@@ -74,10 +74,24 @@ export class CameraRig {
     rotation.x = clamp(rotation.x - dy * .003, -1.52, 1.52);
   }
 
+  travel(delta) {
+    // Subdivide fast movement and slide along each obstructed axis.
+    const pos=this.camera.position;
+    if(!this.blocked || this.blocked(pos)) pos.add(delta);
+    else {
+      const n=Math.ceil(delta.length()/.14);
+      for(let i=0;i<n;i++) for(const axis of ['x','y','z']){
+        const start=pos[axis];
+        pos[axis]+=delta[axis]/n;
+        if(this.blocked(pos)) pos[axis]=start;
+      }
+    }
+    pos.y=Math.max(1,pos.y);
+  }
+
   zoom(deltaY) {
     if (this.mode !== 'free') return;
-    this.camera.translateZ(clamp(deltaY * .025, -8, 8));
-    this.camera.position.y = Math.max(1, this.camera.position.y);
+    this.travel(movement.set(0,0,clamp(deltaY*.025,-8,8)).applyQuaternion(this.camera.quaternion));
   }
 
   setZoom(value) {
@@ -93,8 +107,7 @@ export class CameraRig {
       movement.set(keys.has('KeyD') - keys.has('KeyA'), 0, keys.has('KeyS') - keys.has('KeyW'));
       movement.applyQuaternion(camera.quaternion);
       movement.y += keys.has('KeyE') - keys.has('KeyQ');
-      camera.position.addScaledVector(movement.normalize(), speed * dt);
-      camera.position.y = Math.max(1, camera.position.y);
+      if(movement.lengthSq()) this.travel(movement.normalize().multiplyScalar(speed*dt));
       return;
     }
 
