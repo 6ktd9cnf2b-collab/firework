@@ -10,7 +10,16 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs}) {
   const job = workload(app,scenario,seed);
   const debug = gl.getExtension('WEBGL_debug_renderer_info');
   const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
-  const frame = [], cpu = [], gpu = [], phases = { launch:[], burst:[], tail:[] };
+  const frame = [], cpu = [], gpu = [];
+  const bins = () => ({launch:[], burst:[], tail:[]});
+  const summarize = bins => Object.fromEntries(Object.entries(bins).map(([k,v])=>[k,distribution(v)]));
+  const phases = bins(), phaseCPU = bins(), phaseGPU = bins(), sections = {};
+  let markTime;
+  const mark = key => {
+    const t = now();
+    (sections[key] ??= []).push(t-markTime);
+    markTime = t;
+  };
   const peaks = {}, pending = [];
   const pixel = new Uint8Array(4);
   let heap = 0, disjoint = false;
@@ -22,9 +31,11 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs}) {
       const begin = now();
       const query = measure && timer && gl.createQuery();
       if (query) gl.beginQuery(timer.TIME_ELAPSED_EXT,query);
+      const phase=t%6<1.6?'launch':t%6<3.6?'burst':'tail';
+      markTime = begin;
       job.update(t);
-      app.frame(t - app.time);
-      if (query) { gl.endQuery(timer.TIME_ELAPSED_EXT); pending.push(query); }
+      app.frame(t - app.time,measure?mark:null);
+      if (query) { gl.endQuery(timer.TIME_ELAPSED_EXT); pending.push({query,phase}); }
       // Diagnostic fault injection, never enabled in the ordinary run.
       if (slowMs) { const until = now()+slowMs; while(now()<until) {} }
       const submitted = now();
@@ -37,23 +48,26 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs}) {
         const interval=end-last;
         frame.push(interval);
         cpu.push(submitted-begin);
-        phases[t%6<1.6?'launch':t%6<3.6?'burst':'tail'].push(interval);
+        phases[phase].push(interval);
+        phaseCPU[phase].push(submitted-begin);
         for (const key of Object.keys(counts)) peaks[key]=Math.max(peaks[key]||0,counts[key]);
         heap=Math.max(heap,performance.memory?.usedJSHeapSize||0);
       }
       if (query) {
         disjoint ||= gl.getParameter(timer.GPU_DISJOINT_EXT);
-        while (pending.length && gl.getQueryParameter(pending[0],gl.QUERY_RESULT_AVAILABLE)) {
+        while (pending.length && gl.getQueryParameter(pending[0].query,gl.QUERY_RESULT_AVAILABLE)) {
           const ready = pending.shift();
-          gpu.push(gl.getQueryParameter(ready,gl.QUERY_RESULT)/1e6);
-          gl.deleteQuery(ready);
+          const ms=gl.getQueryParameter(ready.query,gl.QUERY_RESULT)/1e6;
+          gpu.push(ms);
+          phaseGPU[ready.phase].push(ms);
+          gl.deleteQuery(ready.query);
         }
       }
       last=end;
       t=(end-start)/1000;
     }
   }
-  for (const q of pending) gl.deleteQuery(q);
+  for (const {query} of pending) gl.deleteQuery(query);
   const frameMs=distribution(frame);
   return {
     profile:'Hoch',resolution:[gl.drawingBufferWidth,gl.drawingBufferHeight],
@@ -61,7 +75,8 @@ export async function benchmark(app, {scenario, warmup, seconds, slowMs}) {
     placeholders:job.placeholders, seed, samples:frame.length, frameMs, ...verdict(frameMs),
     cpuSubmissionMs:distribution(cpu), gpuMs:disjoint?null:distribution(gpu),
     gpuSamples:disjoint?0:gpu.length, peakJSHeapBytes:heap||null, peaks,
-    phaseMs:Object.fromEntries(Object.entries(phases).map(([k,v])=>[k,distribution(v)])),
+    phaseMs:summarize(phases), phaseCpuMs:summarize(phaseCPU),
+    phaseGpuMs:disjoint?null:summarize(phaseGPU), cpuSectionsMs:summarize(sections),
     method:'Uncapped Chromium, 1px synchronized readback. CPU = JS wall time through submission. null = unavailable.'
   };
 }

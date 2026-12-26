@@ -68,19 +68,24 @@ function boot() {
     renderer.setSize(innerWidth,innerHeight,false);
   }
   let benchmarking = false;
-  function frame(dt) {
+  function frame(dt,mark) {
     if(settings.paused) return;
     elapsed += dt;
     flight.advance(dt);
     for (const b of buildings) b.draw();
+    mark?.('simulation');
     sparks.update(flight.active);
+    mark?.('sparks');
     sparks.stats.lights=lighting.update(flight.active,dt);
     smoke.update(lighting.lamps);
     if(!benchmarking) {rig.update(dt,flight.active,innerHeight); ui.update();}
     sound.update();
     harbor(elapsed);
+    mark?.('lightingSmokeAndSky');
     water(camera,elapsed,settings.reflections);
+    mark?.('reflections');
     renderer.render(scene,camera);
+    mark?.('mainPass');
   }
   resize();
   reset();
