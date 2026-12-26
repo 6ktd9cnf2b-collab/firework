@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises';
 export const buildURL = pathToFileURL('dist/Firework.html').href;
 export async function withScene(run, { width=1280, height=720, test=true, uncapped=false } = {}) {
   const args = [];
-  if (uncapped) args.push('--disable-frame-rate-limit','--disable-gpu-vsync');
+  if (uncapped) args.push('--enable-precise-memory-info','--disable-frame-rate-limit','--disable-gpu-vsync');
   if (process.env.CI) args.push('--use-angle=swiftshader','--enable-unsafe-swiftshader');
   else if (process.platform === 'darwin') args.push('--use-angle=metal');
   const browser = await chromium.launch({ channel:'chromium', args });

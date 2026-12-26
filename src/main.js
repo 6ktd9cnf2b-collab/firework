@@ -1,3 +1,4 @@
+import { benchmark } from './benchmark.js';
 import * as T from 'three';
 import { createHarbor } from './harbor.js';
 import { createHouse } from './house.js';
@@ -36,6 +37,7 @@ function boot() {
   window.addEventListener('keydown', e => { if(e.code === 'KeyR') reset(); });
   if (new URLSearchParams(location.search).has('test')) {
     window.firework = { frame, reset, renderer, scene, camera, house, get time(){return elapsed;} };
+    window.firework.benchmark = options => benchmark(window.firework,options);
     frame(0);
   } else {
     let last = performance.now();

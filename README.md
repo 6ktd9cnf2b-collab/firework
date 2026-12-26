@@ -48,3 +48,9 @@ Die [P0-Issues](https://github.com/6ktd9cnf2b-collab/firework/labels/P0) bilden 
 - **Performance.** Das vorläufige Ziel sind 60 Bilder pro Sekunde bei nativen 1920 × 1080 auf Stufe Hoch. Mindestens 95 % der Bilder sollen in höchstens 16,7 ms und 99 % in höchstens 33,3 ms fertig sein.
 
 Für die Messung laufen ein Einzelstart, ein Finale mit 25 überlappenden Blüten und dasselbe Finale mit zwei gleichzeitigen Einstürzen. Jeder Lauf nutzt denselben Kamerapfad und Zufallsstartwert, 15 Sekunden Aufwärmzeit und 60 Sekunden Messzeit. Die Berichte enthalten Build, Hardware, Grafikprofil, Bildzeiten, CPU- und GPU-Zeiten, Speicherspitzen und aktive Objekte.
+
+## Leistungstests
+
+`npm run bench` öffnet den eigenständigen Build ohne Bildratenlimit. Jeder Test läuft mit 1920 × 1080, 15 s Aufwärmzeit und 60 s Messzeit. Für einen einzelnen Test `npm run bench -- single`, `npm run bench -- finale` oder `npm run bench -- collapse` verwenden. Der kurze Negativtest `npm run bench -- single --quick --slow` muss unter `failures` beide Grenzwerte melden.
+
+Die JSON-Dateien in `reports/` enthalten Commit, Maschine, feste Startwerte, Spitzenwerte und Perzentile. `null` bedeutet, dass ein Messwert nicht verfügbar war. Ein synchroner Pixelabruf pro Bild stellt auch ohne sichtbares Fenster sicher, dass die GPU das Bild berechnet hat. Die CPU-Angabe ist die verstrichene Zeit bis zur Übergabe der Grafikbefehle. Die Speicherspitze bezieht sich auf den JavaScript-Heap. Software-Rendering im CI prüft die Funktion und dient nicht als Leistungsreferenz.

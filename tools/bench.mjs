@@ -1,0 +1,56 @@
+import { execFileSync } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import { parseArgs } from 'node:util';
+import { withScene } from './browser.mjs';
+
+const scenarios = ['single', 'finale', 'collapse'];
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { quick: { type: 'boolean' }, slow: { type: 'boolean' } },
+});
+if (positionals.length > 1 || (positionals.length && !scenarios.includes(positionals[0]))) {
+  throw Error('Aufruf: npm run bench -- [single|finale|collapse] [--quick] [--slow]');
+}
+
+function command(file, ...args) {
+  try {
+    return execFileSync(file, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return null;
+  }
+}
+
+const status = command('git', 'status', '--porcelain');
+const cpus = os.cpus();
+const host = {
+  commit: command('git', 'rev-parse', 'HEAD'),
+  dirty: status === null ? null : status.length > 0,
+  platform: process.platform,
+  os: process.platform === 'darwin' ? `macOS ${command('sw_vers', '-productVersion') ?? '?'}` : os.version(),
+  kernel: os.release(),
+  arch: os.arch(),
+  cpu: cpus[0]?.model ?? null,
+  logicalCores: cpus.length,
+  ramBytes: os.totalmem(),
+  node: process.version,
+};
+
+await mkdir('reports', { recursive: true });
+for (const scenario of positionals.length ? positionals : scenarios) {
+  const options = {
+    scenario,
+    warmup: values.quick ? 0.3 : 15,
+    seconds: values.quick ? 1.2 : 60,
+    slowMs: values.slow ? 38 : 0,
+  };
+  const path = `reports/${scenario}.json`;
+  console.log(`Starte ${scenario} (${options.warmup} s Aufwärmzeit, ${options.seconds} s Messung)`);
+  const report = await withScene(async (page, browser) => ({
+    ...host, timestamp: new Date().toISOString(), chromium: browser.version(), ...options,
+    ...await page.evaluate(config => window.firework.benchmark(config), options),
+  }), { width: 1920, height: 1080, uncapped: true });
+  const json = JSON.stringify(report, null, 2);
+  await writeFile(path, json + '\n');
+  console.log(path, json);
+}
