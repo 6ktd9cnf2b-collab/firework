@@ -3,23 +3,22 @@
 export function mouseLook(canvas,hud,rig,settings,placement) {
   const centre={x:0,y:0};
   const coarse=matchMedia('(pointer:coarse)');
-  let requested=false, active=false;
+  let active=false, locked=false;
   function enable(value) {
     active=value;
     hud.classList.toggle('looking',value);
     placement.pointAt(value?centre:null);
   }
   function stop() {
-    requested=false;
+    locked=false;
     enable(false);
     if(document.pointerLockElement===canvas) document.exitPointerLock();
   }
   function start(pointerType) {
-    if(rig.mode!=='walk' || settings.paused || requested) return;
+    if(rig.mode!=='walk' || settings.paused || active) return;
     // A touch-first device can also have a mouse. Wait for a real canvas
     // click on those devices and leave the pointer free for touch controls.
     if(coarse.matches && pointerType!=='mouse') return;
-    requested=true;
     // Some browsers restrict pointer lock in local files. Relative motion
     // inside the canvas still works without holding a mouse button.
     enable(true);
@@ -30,8 +29,13 @@ export function mouseLook(canvas,hud,rig,settings,placement) {
   }
   document.addEventListener('pointerlockchange',()=>{
     if(document.pointerLockElement===canvas){
-      if(!requested) document.exitPointerLock();
-    } else stop();
+      if(active) locked=true;
+      else document.exitPointerLock();
+    } else if(locked) {
+      // An earlier unlock can arrive after a reset, while the new lock is
+      // pending. Only release a lock acquired by the current session.
+      stop();
+    }
   });
   document.addEventListener('pointerdown',e=>{
     if(active && e.pointerType==='touch') stop();

@@ -91,6 +91,22 @@ await withScene(async page => {
   await keys(page, 'Escape', 'ArrowRight');
   assert.deepEqual(await queue(), [0, 1], 'Eigene Belegung bleibt im Spiel aktiv');
   console.log('Hafensicht, gemischte Wiederholung, Verfolgung und eigene Katalogtasten geprüft');
+
+  // Escape can deliver the previous unlock after reset has started a new
+  // mouse session. Simulate a browser that refuses the second lock.
+  await keys(page, 'Escape');
+  await page.evaluate(() => {
+    document.querySelector('#view').requestPointerLock = undefined;
+    document.querySelector('#reset').click();
+    document.dispatchEvent(new Event('pointerlockchange'));
+  });
+  await page.mouse.move(400, 270);
+  const yaw = () => page.evaluate(() => window.firework.camera.rotation.y);
+  const before = await yaw();
+  await page.mouse.move(640, 380, { steps: 4 });
+  assert.ok(await yaw() < before - .3, 'Verspätete Mausfreigabe nach Reset beendet den neuen Mausblick nicht');
+  await keys(page, 'Escape');
+  assert.equal(await page.locator('#hud.looking').count(), 0);
 }, { width: 1024, height: 768 });
 
 await withScene(async page => {
