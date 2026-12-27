@@ -1,8 +1,9 @@
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, Vector2, Vector3 } from 'three';
 import { radii } from './flight.js';
 
 const { clamp, smoothstep } = MathUtils;
 const home = new Vector3(0, 11, -8);
+const harborDistance = 48, launchLine = 3;
 const movement = new Vector3();
 const aim = new Vector3();
 
@@ -23,7 +24,7 @@ function fitGiant(active, aspect, tangent, height, base) {
   const radius = radii[3] * 1.12;
   let extra = 0;
   for (const r of active) {
-    if (r.size !== 3) continue;
+    if (r.size !== 3 || r.fuseTicks) continue;
     const dy = r.target.y - 7;
     const distance = base - r.target.z;
     const lens = Math.max(
@@ -40,6 +41,7 @@ export class CameraRig {
   constructor(camera) {
     this.camera = camera;
     this.keys = new Set();
+    this.stick = new Vector2();
     this.reset();
   }
 
@@ -48,18 +50,42 @@ export class CameraRig {
   }
 
   setMode(mode) {
+    const fromHarbor = this.mode === 'overview' || this.mode === 'follow';
     this.automatic = false;
     this.mode = mode;
     this.pullback = this.returnTime = 0;
-    this.setZoom(1);
+    this.setZoom(mode==='walk' ? .56 : 1);
     this.keys.clear();
+    this.stick.set(0,0);
     this.rocket = null;
     this.transition = null;
-    if (mode === 'free') this.camera.rotation.reorder('YXZ');
-    else this.update(0);
+    this.watch = null;
+    if (mode === 'walk') {
+      this.camera.position.set(0,1.68,100);
+      this.camera.rotation.set(-.115,0,0,'YXZ');
+    } else if (mode === 'free') {
+      this.camera.rotation.reorder('YXZ');
+      // The hidden town becomes solid in free flight. Move along the sightline
+      // to the water and preserve the width of the view at the launch pads.
+      const { position } = this.camera;
+      if (fromHarbor && position.z > harborDistance) {
+        this.camera.getWorldDirection(movement);
+        this.setZoom((harborDistance - launchLine) / (position.z - launchLine));
+        position.addScaledVector(movement, (harborDistance - position.z) / movement.z);
+      }
+    } else this.update(0);
+    this.camera.updateMatrixWorld();
   }
 
   track(rocket) {
+    if (rocket?.fuseTicks) {
+      // Let the player see a nearby rocket open overhead. Mouse input takes over
+      // immediately and the horizontal walking direction never changes.
+      if (this.mode==='walk' && rocket.variant.flight && !this.watch) {
+        this.watch={rocket,pitch:this.camera.rotation.x};
+      }
+      return;
+    }
     // Stay with the first rocket of a salvo rather than jumping back to the pad.
     if (this.mode !== 'follow' || !rocket || (this.rocket && !this.rocket.opened)) return;
     if (this.rocket || rocket.age>0) {
@@ -68,8 +94,17 @@ export class CameraRig {
     this.rocket = rocket;
   }
 
+  stopAutoFollow() {
+    if (this.automatic) this.setMode('overview');
+    if (this.watch) {
+      this.camera.rotation.x = this.watch.pitch;
+      this.watch = null;
+    }
+  }
+
   rotate(dx, dy) {
-    if (this.mode !== 'free') return;
+    if (this.mode !== 'free' && this.mode !== 'walk') return;
+    this.watch=null;
     const { rotation } = this.camera;
     rotation.y -= dx * .003;
     rotation.x = clamp(rotation.x - dy * .003, -1.52, 1.52);
@@ -78,13 +113,19 @@ export class CameraRig {
   travel(delta) {
     // Subdivide fast movement and slide along each obstructed axis.
     const pos=this.camera.position;
-    if(!this.blocked || this.blocked(pos)) pos.add(delta);
+    if(!this.blocked || (this.mode!=='walk' && this.blocked(pos))) pos.add(delta);
     else {
       const n=Math.ceil(delta.length()/.14);
-      for(let i=0;i<n;i++) for(const axis of ['x','y','z']){
-        const start=pos[axis];
-        pos[axis]+=delta[axis]/n;
-        if(this.blocked(pos)) pos[axis]=start;
+      for(let i=0;i<n;i++){
+        // A falling tree can overlap the player. Permit escape while still
+        // checking the solid town geometry and the water's edge.
+        const escaping=this.mode==='walk' && this.blocked(pos);
+        for(const axis of ['x','y','z']){
+          if(!delta[axis]) continue;
+          const start=pos[axis];
+          pos[axis]+=delta[axis]/n;
+          if(this.blocked(pos,escaping)) pos[axis]=start;
+        }
       }
     }
     pos.y=Math.max(1,pos.y);
@@ -103,6 +144,24 @@ export class CameraRig {
 
   update(dt, active = [], height = 720) {
     const { camera, keys, rocket } = this;
+    if (this.mode === 'walk') {
+      const {rotation,position}=camera;
+      const speed=keys.has('ShiftLeft') || keys.has('ShiftRight') ? 9 : 4.8;
+      movement.set(keys.has('KeyD')-keys.has('KeyA')+this.stick.x,0,
+        keys.has('KeyS')-keys.has('KeyW')+this.stick.y);
+      movement.applyAxisAngle(camera.up,rotation.y);
+      if(movement.lengthSq()) this.travel(movement.clampLength(0,1).multiplyScalar(speed*dt));
+      if(this.watch){
+        const {rocket:r,pitch}=this.watch;
+        const dx=r.pos.x-position.x, dz=r.pos.z-position.z;
+        const tilt=Math.atan2(r.pos.y-position.y,Math.hypot(dx,dz));
+        const untilEnd=r.variant.flight+r.variant.duration*r.scale.afterglow-r.age;
+        const blend=smoothstep(r.age,0,1)*smoothstep(untilEnd,.05,1.45);
+        rotation.x=MathUtils.lerp(pitch,clamp(tilt,-.35,1.48),blend);
+        if(!active.includes(r)) {rotation.x=pitch;this.watch=null;}
+      }
+      return;
+    }
     if (this.mode === 'free') {
       const speed = keys.has('ShiftLeft') ? 30 : 10;
       movement.set(keys.has('KeyD') - keys.has('KeyA'), 0, keys.has('KeyS') - keys.has('KeyW'));
@@ -114,7 +173,7 @@ export class CameraRig {
 
     // At least 18 m of horizontal space on either side of the launch area.
     const tangent = Math.tan(MathUtils.degToRad(camera.fov / 2));
-    const base = Math.max(48, 3 + 18 / (tangent * camera.aspect));
+    const base = Math.max(harborDistance, launchLine + 18 / (tangent * camera.aspect));
     camera.position.set(0, 7, base);
     aim.copy(home);
     if (this.mode === 'overview') {
@@ -168,6 +227,7 @@ export function bookmarks(rig,storage) {
     recall(index,original=false) {
       const cam=rig.camera;
       rig.setMode('free');
+      rig.setZoom(1);
       let saved;
       try { if(!original) saved=JSON.parse(storage().getItem('pier07-view-'+index)); } catch {}
       if(Array.isArray(saved)&&saved.length===7&&saved.every(Number.isFinite)) {

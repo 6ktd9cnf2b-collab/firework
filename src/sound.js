@@ -181,12 +181,18 @@ export class Sound {
   reset(){for(const v of this.voices) this.stop(v);}
 
   launch(rocket){
+    if(!rocket.variant.flight) return;
     this.play(rocket,'launch');
     this.play(rocket,'flight',.035);
   }
   burst(rocket){
+    if(rocket.variant.shape==='fountain'){
+      this.play(rocket,'crackle');
+      this.play(rocket,'crackle',1.8);
+      return;
+    }
     this.play(rocket,'burst');
-    this.play(rocket,'crackle',.085);
+    if(rocket.variant.shape!=='cracker') this.play(rocket,'crackle',.085);
     this.play(rocket,'echo',.22);
   }
   impact(kind, pos, seed) {
@@ -227,6 +233,7 @@ export class Sound {
       source.buffer=this.buffers[key][r.type%3];
       source.playbackRate.value=key==='flight'?source.buffer.duration/r.variant.flight:
         1.17-.116*r.size+(r.seed&31)/570+(r.type%6)*.021-(r.variant.alternate?.062:0);
+      if(r.variant.shape==='cracker') source.playbackRate.value*=.74;
     }
     const voice={source,gain,filter,pan,key,priority:def.priority,
       pos:key==='flight'?r.pos:r.pos.clone(),gainBase:impact?def.gain:def.gain*(.64+r.size*.16)};

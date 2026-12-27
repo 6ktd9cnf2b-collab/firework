@@ -1,5 +1,5 @@
 // Only the opt-in study entry point installs observers. No telemetry or IDs.
-export function study({events,flight,ui,director,buildings,reactions}){
+export function study({events,flight,ui,director,buildings,reactions,rig}){
   const $=s=>document.querySelector(s);
   const rating='<option value="">Wählen</option>'+[1,2,3,4,5].map(i=>'<option>'+i+'</option>').join('');
   const dialog=document.createElement('dialog');
@@ -11,7 +11,7 @@ export function study({events,flight,ui,director,buildings,reactions}){
       <ol><li>Zünde eine Rakete.</li><li>Wechsle die Rakete und ihre Größe. Lass eine große Blüte aufgehen.</li>
       <li>Bring ein Gebäude zum Einsturz. Stelle den Hafen wieder her.</li>
       <li>Entwirf eine eigene kurze Show mit mindestens zwei Einträgen und spiele sie ab.</li></ol>
-      <p>Du kannst jederzeit aufhören. Mit dem Start beginnt die Zeitmessung. „Test beenden“ öffnet den kurzen Fragebogen. Nur der Export speichert Zeiten und Antworten als Datei auf diesem Gerät. Es wird nichts gesendet.</p>
+      <p>Nur Aktionen am Hafen zählen. Die Zeit läuft auch in der Stadt weiter. Du kannst jederzeit aufhören. „Test beenden“ öffnet den kurzen Fragebogen. Nur der Export speichert Zeiten und Antworten als Datei auf diesem Gerät. Es wird nichts gesendet.</p>
       <label>Durchgang<select id="studyPhase"><option value="first">Erster Kontakt</option><option value="followup">Nachtest</option></select></label>
       <button id="studyStart">Spieltest starten</button>
     </div>
@@ -43,26 +43,32 @@ export function study({events,flight,ui,director,buildings,reactions}){
   const times={firstLaunch:null,variant:null,size:null,damage:null,collapse:null,reset:null,large:null,show:null};
   const mark=key=>{if(active) times[key]??=Math.ceil(performance.now()-start)/1000;};
   const form=$('#studyForm');
+  // Attribute delayed launches by their origin, independently of the camera
+  // the participant is using when the fuse expires.
+  const harborShot=r=>!r.intro && !r.fuseTicks && director.mode==='free';
+  const harborObjects=reactions.objects.filter(o=>!o.inTown);
   const launch=flight.onLaunch;
   flight.onLaunch=r=>{
     launch(r);
-    if(!r.intro && director.mode==='free') mark('firstLaunch');
+    if(harborShot(r)) mark('firstLaunch');
   };
   events.addEventListener('burst',({detail:r})=>{
-    if(!r.intro && r.size>=2 && director.mode==='free') mark('large');
+    if(harborShot(r) && r.size>=2) mark('large');
   });
   const sample=()=>{
     if(!active || director.mode!=='free') return;
     if(ui.state.type!==0) mark('variant');
-    if(buildings.some(b=>b.damage.state!=='intact') || reactions.history.length) mark('damage');
+    if(buildings.some(b=>b.damage.state!=='intact') || harborObjects.some(o=>o.broken)) mark('damage');
     if(buildings.some(b=>b.damage.state==='ruin')) mark('collapse');
   };
   document.addEventListener('click',e=>{
     if(!active) return;
     const id=e.target.closest('button')?.id;
     if(id==='help' && times.firstLaunch===null) form.elements.assisted.checked=true;
-    if(id==='reset' && times.damage!==null) mark('reset');
-    if(id==='more' || id==='less') mark('size');
+    if(director.mode==='free' && rig.mode!=='walk'){
+      if(id==='reset' && times.damage!==null) mark('reset');
+      if(id==='more' || id==='less') mark('size');
+    }
     if(id==='showPlay' && director.editor.edited && director.mode==='show' && director.editor.show.events.length>=2) mark('show');
     sample();
   });

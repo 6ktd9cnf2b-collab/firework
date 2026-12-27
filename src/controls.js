@@ -1,18 +1,52 @@
 import { catalog } from './catalog.js';
 import { bookmarks } from './camera.js';
 import { MathUtils, Plane, Raycaster, Vector3 } from 'three';
-import { variants, radii } from './flight.js';
+import { fireworks, cracker, fountain, effectScale } from './flight.js';
+import { mouseLook } from './mouseLook.js';
 
 const $ = selector => document.querySelector(selector);
 const sizes = ['Klein','Mittel','Groß','Gigantisch'];
 const modes = {overview:'Übersicht',follow:'Verfolgung',free:'Frei'};
 const pressed = (selector, value) => $(selector).setAttribute('aria-pressed',String(value));
 
-export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}) {
+export function controls({camera,rig,flight,sound,placement,reset,settings,finale,reserve}) {
   const aim = $('#aim'), canvas = $('#view'), hud = $('#hud');
+  const look=mouseLook(canvas,hud,rig,settings,placement);
+  const pad=$('#walkPad');
+  function steer(e) {
+    const rect=pad.getBoundingClientRect();
+    const x=e.clientX-rect.left-rect.width/2, y=e.clientY-rect.top-rect.height/2;
+    rig.stick.set(x,y).divideScalar(rect.width*.33).clampLength(0,1);
+    pad.firstChild.style.transform='translate('+rig.stick.x*100+'%,'+rig.stick.y*100+'%)';
+  }
+  function releasePad(){
+    rig.stick.set(0,0);
+    pad.firstChild.style.transform='';
+  }
+  pad.onpointerdown=e=>{
+    if(settings.paused) return;
+    pad.setPointerCapture(e.pointerId);
+    steer(e);
+  };
+  pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId) && !settings.paused) steer(e);};
+  pad.onlostpointercapture=releasePad;
   const state = { damage:true,type:0,size:0,salvo:false,target:new Vector3(5,16,1.8) };
   const ray = new Raycaster(), plane=new Plane(new Vector3(0,0,1),-1.8);
   const position = new Vector3();
+  const walking=()=>rig.mode==='walk';
+  const selection=()=>walking()?placement.selection:state;
+  const cursor=e=>({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2});
+  function count(){
+    const n=placement.placed.length;
+    $('#placedCount').textContent=n;
+    $('#undo').disabled=!n;
+  }
+  function place(point,preview=false){
+    if(settings.paused || settings.mode!=='free' || !walking()) return;
+    const error=placement.place(point,preview);
+    if(error) notice(error);
+    count();
+  }
   let timer, drag, lastShot = -Infinity;
   function notice(text) {
     clearTimeout(timer);
@@ -21,13 +55,27 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
   }
   function refresh(){
     lastShot=-Infinity;
-    showVariant(state.type);
-    $('#less').disabled=state.size===0;
-    $('#more').disabled=state.size===sizes.length-1;
-    $('#size strong').textContent=sizes[state.size];
-    $('#size').title='Blütendurchmesser ca. '+(radii[state.size]*2).toLocaleString('de-DE')+' m';
-    document.querySelectorAll('#size b').forEach((bar,i)=>bar.classList.toggle('lit',i<=state.size));
-    $('#camera span').textContent=modes[rig.mode];
+    const {type,size}=selection();
+    const inTown=walking();
+    if(!inTown || settings.paused) {
+      releasePad();
+      if(look.active) look.stop();
+    }
+    hud.classList.toggle('walking',inTown);
+    $('#town span').textContent=inTown?'Hafen':'Stadt';
+    $('#town').title=inTown?'Zum Hafen (N)':'Stadt zu Fuß erkunden (N)';
+    $('#town').disabled=settings.mode!=='free' || !!settings.paused;
+    pressed('#town',inTown);
+    count();
+    showVariant(type,inTown);
+    $('#less').disabled=size<=(type===cracker?2:0);
+    $('#more').disabled=size===sizes.length-1;
+    $('#size strong').textContent=sizes[size];
+    const radius=effectScale(type,size).radius;
+    $('#size').title=type===fountain?'Fontänenhöhe ca. '+radius.toLocaleString('de-DE')+' m':
+      (type===cracker?'Funkendurchmesser':'Blütendurchmesser')+' ca. '+(radius*2).toLocaleString('de-DE')+' m';
+    document.querySelectorAll('#size b').forEach((bar,i)=>bar.classList.toggle('lit',i<=size));
+    $('#camera span').textContent=inTown?'Zu Fuß':modes[rig.mode];
     $('#tip span').textContent=rig.mode==='free'?'Ziehen zum Umsehen · WASD zum Fliegen':'Klick zum Zielen';
     pressed('#damage',state.damage);
     pressed('#salvo',state.salvo);
@@ -39,6 +87,13 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
   const canAim=()=>settings.mode==='free' || settings.mode==='challenge';
   function fire(){
     if(settings.paused || !canAim()) return;
+    if(walking()){
+      const error=placement.fire();
+      if(error) notice(error);
+      else sound.unlock();
+      count();
+      return;
+    }
     const n=state.salvo?5:1;
     if(settings.mode==='challenge' && !reserve(n)) return;
     if(flight.active.length+flight.pending.length+n>40) { notice('Kurz warten …'); return; }
@@ -54,26 +109,41 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     lastShot=flight.time;
   }
   function select(index){
-    state.type=index;
-    state.size=variants[index].defaultSize;
+    const current=selection();
+    current.type=index;
+    current.size=fireworks[index].defaultSize;
     refresh();
   }
   const showVariant=catalog($('#choose'),select);
+  $('#town').onclick=e=>{
+    rig.setMode(walking()?'overview':'walk');
+    placement.pointAt(null);
+    refresh();
+    if(walking() && e.pointerType!=='touch') look.start();
+  };
+  $('#undo').onclick=()=>{
+    if(settings.paused || settings.mode!=='free' || !walking()) return;
+    placement.placed.pop();
+    count();
+  };
   $('#fire').onclick=fire;
   $('#finale').onclick=()=>{
-    if(settings.paused || settings.mode!=='free') return;
+    if(settings.paused || settings.mode!=='free' || walking()) return;
     if(flight.active.length+flight.pending.length+25>40) {notice('Kurz warten …');return;}
     sound.unlock();
     finale();
     lastShot=flight.time;
   };
-  $('#less').onclick=()=>{state.size--;refresh();};
-  $('#more').onclick=()=>{state.size++;refresh();};
-  $('#salvo').onclick=()=>{state.salvo=!state.salvo;refresh();};
+  $('#less').onclick=()=>{selection().size--;refresh();};
+  $('#more').onclick=()=>{selection().size++;refresh();};
+  $('#salvo').onclick=()=>{if(!walking()){state.salvo=!state.salvo;refresh();}};
   $('#reset').onclick=()=>{
+    const inTown=walking() && settings.mode==='free';
     reset();
+    if(inTown) rig.setMode('walk');
     lastShot=-Infinity;
     refresh();
+    if(inTown) look.start();
     notice('Szene zurückgesetzt');
   };
   $('#damage').onclick=()=>{
@@ -110,12 +180,19 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     } catch { notice('Vollbild im Browser nicht verfügbar'); }
   };
   canvas.onpointerdown=e=>{
+    if(walking() && e.pointerType==='mouse'){
+      const target=look.down(e);
+      if(target) place(target);
+      return;
+    }
+    if(e.button!==0) return;
     canvas.setPointerCapture(e.pointerId);
     drag={x:e.clientX,y:e.clientY,moved:false};
     if(!$('aside').hidden) $('#help').click();
   };
   canvas.onpointermove=e=>{
-    if(!drag||rig.mode!=='free') return;
+    if(walking() && e.pointerType==='mouse') return;
+    if(!drag || (rig.mode!=='free' && !walking()) || (settings.paused && settings.mode!=='replay')) return;
     const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if(drag.moved||Math.hypot(dx,dy)>3){
       rig.rotate(dx,dy);
@@ -128,7 +205,8 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     const moved=drag.moved;
     drag=null;
     if(moved || !canAim()) return;
-    ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+    if(walking()) return place(cursor(e));
+    ray.setFromCamera(cursor(e),camera);
     if(!ray.ray.intersectPlane(plane,position)) {notice('Zum Hafen blicken, um zu zielen');return;}
     state.target.set(MathUtils.clamp(position.x,-24,24),MathUtils.clamp(position.y,3,27),1.8);
     lastShot=-Infinity;
@@ -140,7 +218,7 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
     refresh();
   }
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.altKey||e.metaKey || e.target.closest?.('dialog,input,select,textarea')) return;
+    if(e.defaultPrevented || e.ctrlKey||e.altKey||e.metaKey || e.target.closest?.('dialog,input,select,textarea')) return;
     if(/^Digit[789]$/.test(e.code) && !e.repeat){
       const index=Number(e.code[5])-7;
       if(e.shiftKey) notice(views.save(index)?'Kameraposition gespeichert':'Speicher im Browser gesperrt');
@@ -148,6 +226,14 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
       return;
     }
     if(canAim() && (e.code==='Digit1'||e.code==='Digit2')) {select(Number(e.code.at(-1))-1);return;}
+    if(walking() && canAim()){
+      if(e.code==='Digit3' || e.code==='Digit4'){select(e.code==='Digit3'?cracker:fountain);return;}
+      if(e.code==='KeyE' || e.code==='Backspace'){
+        e.preventDefault();
+        if(!e.repeat) e.code==='KeyE'?place():$('#undo').click();
+        return;
+      }
+    }
     if(e.code==='KeyV'&&!e.repeat && settings.mode==='free'){
       settings.wind=settings.wind===1?-1:settings.wind+1;
       settings.persist();
@@ -177,10 +263,15 @@ export function controls({camera,rig,flight,sound,reset,settings,finale,reserve}
   document.addEventListener('focusin',e=>{
     if(e.target.closest?.('dialog,#preferences')) rig.keys.clear();
   });
-  window.addEventListener('blur',()=>rig.keys.clear());
+  window.addEventListener('blur',()=>{rig.keys.clear();releasePad();});
   refresh();
-  return {state,fire,recall,refresh,notice,update(){
-    if(hud.hidden) return;
+  return {state,fire,recall,refresh,notice,
+    preview(){
+      if(walking()) place(undefined,true);
+      else flight.launch({...state,intro:true});
+    },
+    update(){
+    if(hud.hidden || walking()) return;
     camera.updateMatrixWorld();
     position.copy(state.target).project(camera);
     aim.style.opacity=position.z>1||position.z<0||flight.time-lastShot<3.6?'0':'1';

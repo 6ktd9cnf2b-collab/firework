@@ -1,6 +1,6 @@
 import { detail, tailPoints } from './quality.js';
 import * as T from 'three';
-import { radii, flightPoint, shapes, patternAge, drift } from './flight.js';
+import { flightPoint, shapes, patternAge, drift } from './flight.js';
 import { halo } from './pier.js';
 
 const additive = { transparent:true, depthWrite:false, blending:T.AdditiveBlending };
@@ -35,6 +35,28 @@ void main() {
   float j=i*96.+floor(s*95.+.5);
   float n=rand(i), f=rand(i+432.), r=rand(i+820.), b=rand(j+43.);
   float a=6.283185*n, y=2.*f-1.;
+  if (shape<0.) {
+    // Sample a single ballistic arc per strand, clipping sparks at street level.
+    bool jet=shape < -1.5;
+    float delay=jet ? r*(duration-1.1) : .04*r;
+    float t=clock-delay-s*tail;
+    float span=jet ? .69+.86*f : .35+.97*f;
+    float life=t/span;
+    if(t<0. || life>1. || clock>duration) {
+      gl_Position=vec4(0.,0.,2.,1.); gl_PointSize=1.; vColor=vec3(0.); return;
+    }
+    float reach=jet ? (.12+.42*r)*life : (.27+.73*r)*(1.-exp(-t*5.2));
+    float rise=jet ? (.38+.64*f) : .43*f*f;
+    vec3 p=vec3(cos(a)*reach,4.*rise*life*(1.-life),sin(a)*reach)*radius;
+    p.x+=wind*.28*t*t;
+    p.y-=.14*life;
+    vec4 eye=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*eye;
+    gl_PointSize=clamp(height*(.025+.027*b+.042*step(s,.001))/max(2.,-eye.z),1.6,22.);
+    float fade=(1.-s)*(1.-smoothstep(.55,1.,life))*(1.-smoothstep(duration-.36,duration,clock));
+    vColor=mix(tint,second,.75*f+.25*(1.-life))*fade*(.2+.65*b+2.*step(s,.001));
+    return;
+  }
   float horizontal=sqrt(1.-y*y);
   vec3 dir=vec3(horizontal*cos(a),y,horizontal*sin(a));
 
@@ -151,9 +173,13 @@ function makeLayer(geometry) {
   }));
   tail.frustumCulled=false;
   const glow=halo(1,0xffffff);
+  const wave=new T.Mesh(new T.RingGeometry(.95,1,80),new T.MeshBasicMaterial({
+    ...additive,color:0xffcb92,toneMapped:false,
+  }));
+  wave.rotation.x=-Math.PI/2;
   const group=new T.Group();
-  group.add(burst,tail,glow);
-  return {group,burst,tail,glow,uniforms};
+  group.add(burst,tail,glow,wave);
+  return {group,burst,tail,glow,wave,uniforms};
 }
 
 export function createSparks(scene,renderer,settings) {
@@ -168,15 +194,15 @@ export function createSparks(scene,renderer,settings) {
     stats.particles=stats.lights=stats.blooms=0;
 
     for (let k=0;k<active.length;k++) {
-      const rocket=active[k], {variant,age,size,pos,seed}=rocket;
+      const rocket=active[k], {variant,age,pos,seed}=rocket;
       if(k===pool.length) {
         const layer=makeLayer(geo);
         scene.add(layer.group);
         pool.push(layer);
       }
-      const {group,burst,tail,glow,uniforms:u}=pool[k];
+      const {group,burst,tail,glow,wave,uniforms:u}=pool[k];
       group.visible=true;
-      const t=age-variant.flight, radius=radii[size];
+      const t=age-variant.flight, radius=rocket.scale.radius;
       const color=u.tint.value.set(variant.color);
       u.second.value.set(variant.secondary);
       u.intensity.value=settings.flash ? .3 : 1;
@@ -188,7 +214,7 @@ export function createSparks(scene,renderer,settings) {
       u.duration.value=variant.duration;
       u.tail.value=variant.trail*rocket.scale.trail;
       u.radius.value=radius;
-      u.shape.value=shapes.indexOf(variant.shape);
+      u.shape.value=variant.shape==='fountain' ? -2 : shapes.indexOf(variant.shape);
       u.alt.value=Number(variant.alternate);
       burst.visible=rocket.opened;
       burst.position.copy(pos);
@@ -196,7 +222,13 @@ export function createSparks(scene,renderer,settings) {
         stats.blooms++;
         stats.particles+=geo.drawRange.count;
       }
-      tail.visible=t<.63;
+      wave.visible=variant.shape==='cracker' && t<.48;
+      if(wave.visible){
+        wave.position.set(pos.x,.035,pos.z);
+        wave.scale.setScalar(radius*1.35*(1-Math.exp(-5*t)));
+        wave.material.opacity=(1-t/.48)**2*(settings.flash ? .16 : .82);
+      }
+      tail.visible=variant.flight>0 && t<.63;
       if (tail.visible) {
         const attr=tail.geometry.attributes.position;
         const count=Math.min(attr.count,Math.floor(age*320)+1);
@@ -211,9 +243,11 @@ export function createSparks(scene,renderer,settings) {
         stats.particles+=count;
       }
       const flash = Math.exp(-Math.max(0,u.clock.value)*5);
-      const power = rocket.opened ? (1.55*flash+.39*Math.exp(-t*1.1)) : .95;
+      const jet=variant.shape==='fountain';
+      const power = jet ? .43*Math.min(1,variant.duration-t) :
+        rocket.opened ? (1.55*flash+.39*Math.exp(-t*1.1)) : .95;
       glow.position.copy(pos);
-      glow.scale.setScalar(rocket.opened ? 3.35*radius : 2.7);
+      glow.scale.setScalar(jet ? radius : rocket.opened ? 3.35*radius : 2.7);
       glow.material.uniforms.color.value.copy(color);
       glow.material.uniforms.strength.value=power*(settings.flash ? .12 : 1)/Math.sqrt(Math.max(1,active.length*.55));
     }

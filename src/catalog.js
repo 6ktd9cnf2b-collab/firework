@@ -1,4 +1,4 @@
-import { variants } from './flight.js';
+import { variants, fireworks, cracker, fountain } from './flight.js';
 
 // Tiny 2D silhouettes, independent of the WebGL scene and its simulation clock.
 function preview(canvas, { shape, alternate, color, secondary }, time) {
@@ -17,7 +17,29 @@ function preview(canvas, { shape, alternate, color, secondary }, time) {
     ctx.fillRect(x - .83, y - .83, 1.66, 1.66);
   }
   ctx.globalCompositeOperation = 'lighter';
-  if (shape === 'willow') {
+  if(shape==='cracker'){
+    ctx.save();
+    ctx.rotate(.43);
+    ctx.fillStyle='#ff4026';
+    ctx.fillRect(-10,-13,20,39);
+    ctx.fillStyle='#ffda78';
+    for(const y of [-12,-6,16,22]) ctx.fillRect(-10,y,20,2);
+    ctx.fillRect(-1,-21,2,8);
+    for(let i=0;i<12;i++){
+      const a=i*tau/12;
+      const r=6+3*sin(time*8+i*4);
+      spark(r*cos(a),-21+r*sin(a),1,secondary);
+    }
+    ctx.restore();
+  } else if(shape==='fountain'){
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(-11,26);ctx.lineTo(0,6);ctx.lineTo(11,26);ctx.fill();
+    for(let i=0;i<45;i++){
+      const t=(time+i*.37)%1;
+      spark(sin(i)*t*24,7-115*t*(1-t)*(.7+.4*cos(i)),1-t*.7,i%2?color:secondary);
+    }
+  } else if (shape === 'willow') {
     for (let i = 0; i < (alternate ? 36 : 20); i++) {
       const a = i * 2.4;
       const second = alternate && i >= 20;
@@ -95,7 +117,7 @@ export function catalog(button, onSelect) {
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-controls', panel.id);
   button.setAttribute('aria-expanded', 'false');
-  const cards = variants.map((variant, i) => {
+  const cards = fireworks.map((variant, i) => {
     const card = document.createElement('button');
     card.dataset.type = i;
     card.style.setProperty('--tint', variant.color);
@@ -103,26 +125,38 @@ export function catalog(button, onSelect) {
     card.querySelector('strong').textContent = variant.name;
     card.querySelector('small').textContent = variant.hint;
     card.onclick = () => { onSelect(i); close(); };
-    list.append(card);
     return card;
   });
-  const canvases = cards.map(card => card.querySelector('canvas'));
+  const rockets=variants.map((_,i)=>i);
+  const all=[cracker,fountain,...rockets];
+  const canvases=cards.map(card=>card.querySelector('canvas'));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let current = -1, animation, last = -Infinity;
-  function refresh(index) {
+  let order;
+  function refresh(index,walking=false) {
+    const next=walking?all:rockets;
+    if(order!==next){
+      if(!panel.hidden) close(false);
+      order=next;
+      list.replaceChildren(...order.map(i=>cards[i]));
+      const title=walking?'Feuerwerk auswählen':'Rakete auswählen';
+      panel.querySelector('header').firstChild.textContent=title;
+      panel.setAttribute('aria-label',title);
+      current=-1;
+    }
     if (index === current) return;
     current = index;
     cards.forEach((card, i) => card.setAttribute('aria-pressed', String(i === index)));
-    button.style.setProperty('--tint', variants[index].color);
-    button.querySelector('span').textContent = variants[index].name;
-    button.title = 'Rakete wählen (T) · ' + variants[index].name;
+    button.style.setProperty('--tint', fireworks[index].color);
+    button.querySelector('span').textContent = fireworks[index].name;
+    button.title = (walking?'Feuerwerk':'Rakete')+' wählen (T) · ' + fireworks[index].name;
     button.setAttribute('aria-label', button.title);
-    preview(button.querySelector('canvas'), variants[index], .35);
+    preview(button.querySelector('canvas'), fireworks[index], .35);
   }
   function draw(now) {
     if (hud.hidden) return close(false);
     if (now - last >= 50) {
-      canvases.forEach((canvas, i) => preview(canvas, variants[i], now / 1000));
+      order.forEach(i => preview(canvases[i], fireworks[i], now / 1000));
       last = now;
     }
     if (!still.matches) animation = requestAnimationFrame(draw);
@@ -165,8 +199,9 @@ export function catalog(button, onSelect) {
     const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: -columns, ArrowDown: columns }[e.key];
     e.preventDefault();
-    const next = cards.indexOf(e.target) + step;
-    cards[(next + cards.length) % cards.length].focus();
+    e.stopPropagation();
+    const next = order.indexOf(cards.indexOf(e.target)) + step;
+    cards[order[(next + order.length) % order.length]].focus();
   });
   refresh(0);
   return refresh;

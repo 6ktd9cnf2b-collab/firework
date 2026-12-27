@@ -3,7 +3,7 @@ import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh,
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // The stone pots stay on the quay when a trunk snaps at the soil line.
-export function createGreenery(scene) {
+export function createGreenery(scene, square=false) {
   let seed = 963;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -109,11 +109,18 @@ export function createGreenery(scene) {
   }
 
   const olive = [0x809939, 0x94a73c, 0x406d39], maple = [0xbc512c, 0xc07b2c, 0xd9983c];
-  tree(-23, -2, 1.17, olive);
-  tree(-4.2, -4.8, .83, maple);
-  tree(17, .1, 1.05, olive);
-  tree(-18, 55, 1.15, maple);
-  tree(18, 55, .95, olive);
+  if(square){
+    for(const x of [-9.2,9.2]){
+      tree(x,72.4,1.08,maple);
+      tree(x,85,1.13,olive);
+    }
+  } else {
+    tree(-23, -2, 1.17, olive);
+    tree(-4.2, -4.8, .83, maple);
+    tree(17, .1, 1.05, olive);
+    tree(-18, 55, 1.15, maple);
+    tree(18, 55, .95, olive);
+  }
 
   scene.add(new Mesh(mergeGeometries(pots), material));
   return trees;

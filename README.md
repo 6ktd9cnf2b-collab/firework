@@ -1,10 +1,29 @@
 # Firework
 
+Mit **N** wechselst du vom Hafen in die [begehbare Stadt](#feuerwerk-in-der-stadt). Auf dem Marktplatz kannst du große Böller, Goldvulkane und zwölf verschiedene Raketen aufstellen.
+
 Drücke **G** für das Finale. 25 Raketen öffnen sich über dem Hafen. Das Hallendach knickt ein, am Wohnhaus lösen sich die Balkone. Eine fallende Platte kann ein Schild umwerfen oder eine Laterne ausschalten. **R** stellt den Hafen wieder her. Für eine Lichtshow ohne neue Schäden vor dem Start **X** drücken.
 
 [![Feuerwerk und einstürzende Gebäude am Kai](docs/m3/preview.jpg)](docs/m3/Finale.mp4)
 
 [15 Sekunden Finale mit Spielton](docs/m3/Finale.mp4) · [Leistung und Abnahme](docs/m3/README.md) · [Meilenstein 3](https://github.com/6ktd9cnf2b-collab/firework/milestone/3)
+
+## Feuerwerk in der Stadt
+
+[![Böller, Goldvulkan und Rakete auf dem Marktplatz](docs/stadt/marktplatz.jpg)](docs/stadt/boeller.jpg)
+
+1. Klicke oben auf **Stadt** oder drücke **N**. Mit **W A S D** gehst du durch die Straßen, mit **Umschalt** rennst du. Die Maus steuert die Blickrichtung direkt. **Esc** oder ein **Rechtsklick** gibt den Mauszeiger für die Menüs frei. Ein Klick ins Spiel aktiviert die Maussteuerung wieder.
+2. Wähle mit **T** ein Feuerwerk. **3** wählt den großen Böller und **4** den Goldvulkan. Mit **−** und **+** änderst du die Größe.
+3. Richte den Punkt in der Bildmitte auf freien Boden und drücke die **linke Maustaste**. Alternativ stellt **E** das Stück vier Meter vor dir ab. Du kannst bis zu 40 Stück verteilen. Mit der **Rücktaste** entfernst du das zuletzt gesetzte Stück.
+4. Die **Leertaste** zündet die ganze Reihe. Nach 1,2 Sekunden startet das erste Stück, die weiteren folgen im Abstand von 0,15 Sekunden. Wenn du möchtest, dass sich die Kamera mit einer Rakete nach oben neigt, aktiviere unter Einstellungen die automatische Verfolgung.
+
+Auf dem Touchscreen bewegst du dich mit dem Kreis links. Wische zum Umsehen und tippe zum Platzieren auf den Boden. Mit einer angeschlossenen Maus aktiviert der erste Klick ins Bild den Mausblick. Der nächste Klick platziert das Feuerwerk. Du kannst jederzeit wieder per Touch steuern.
+
+### Schäden in der Stadt
+
+Der [große Böller](docs/stadt/boeller.jpg) kann alle 35 Gebäude beschädigen. Bei einem schwächeren Treffer bricht ein Teil der Fassade heraus. Ein naher Treffer oder ein weiterer Treffer am beschädigten Haus bringt die Stockwerke zum Einsturz. Auch der [Uhrturm des Rathauses](docs/stadt/einsturz.jpg) kippt um. Große Trümmer versperren den Weg und verhindern, dass du dort Feuerwerk aufstellst.
+
+**X** schaltet neue Schäden aus oder wieder ein. **J** wiederholt die letzte Zündung mit den bereits vorhandenen Schäden. Wenn du während eines Feuerwerks zwischen Stadt und Hafen wechselst, folgt die Wiederholung diesem Wechsel. **R** baut die Stadt wieder auf und bringt dich zum Marktplatz zurück. **N** wechselt zurück zum Hafen.
 
 ## Eigene Show starten
 
@@ -47,8 +66,13 @@ Alle Szenenobjekte, Texturen und Effekte werden im Projekt erzeugt. Die [MIT-Liz
 
 | Eingabe | Aktion |
 | --- | --- |
-| Klick in die Szene | Öffnungspunkt am Fadenkreuz setzen |
-| T | Raketenmenü mit zwölf animierten Vorschauen öffnen |
+| N | Zwischen Hafen und Stadt wechseln |
+| Maus bewegen | In der Stadt umsehen |
+| Esc / Rechtsklick | Mauszeiger freigeben, zum Fortsetzen ins Bild klicken |
+| Klick in die Szene | Am Hafen zielen, in der Stadt Feuerwerk aufstellen |
+| E / Rücktaste | In der Stadt vor dir platzieren oder das letzte Stück entfernen |
+| T | Feuerwerk mit animierter Vorschau auswählen |
+| 3 / 4 | In der Stadt großen Böller oder Goldvulkan wählen |
 | 1 / 2 und − / + | Goldweide oder blaue Kugel wählen und Größe ändern |
 | Leertaste | Zünden |
 | B | Zwischen Einzelstart und Fünfersalve wechseln |

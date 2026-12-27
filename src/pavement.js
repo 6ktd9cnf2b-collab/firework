@@ -35,7 +35,7 @@ export function promenade(scene) {
   const [map,surface]=pavementMaps();
   const asphalt=new T.MeshStandardMaterial({map,roughnessMap:surface,bumpMap:surface,bumpScale:.013});
   const concrete=new T.MeshStandardMaterial({color:0x77777e,roughness:.83,bumpMap:surface,bumpScale:.036});
-  for(const [z,width,depth] of [[-4,56,18],[63,112,26]]) {
+  for(const [z,width,depth] of [[-4,56,18],[86,112,72]]) {
     const quay=new T.Mesh(new T.BoxGeometry(width,2,depth),concrete);
     quay.position.set(0,-1.01,z);
     scene.add(quay);

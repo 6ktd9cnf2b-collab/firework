@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { mkdir } from 'node:fs/promises';
 
 export const buildURL = pathToFileURL('dist/Firework.html').href;
-export async function withScene(run, { width=1280, height=720, test=true, uncapped=false } = {}) {
+export async function withScene(run, { width=1280, height=720, test=true, uncapped=false, hasTouch=false } = {}) {
   const args = [];
   if (uncapped) args.push('--enable-precise-memory-info','--disable-frame-rate-limit','--disable-gpu-vsync');
   // Hosted Windows runners can lose their system audio endpoint during a
@@ -13,7 +13,7 @@ export async function withScene(run, { width=1280, height=720, test=true, uncapp
   const browser = await chromium.launch({ channel:'chromium', args });
   try {
     await mkdir('.build',{recursive:true});
-    const page = await browser.newPage({ viewport: {width,height}, deviceScaleFactor:1 });
+    const page = await browser.newPage({ viewport: {width,height}, deviceScaleFactor:1, hasTouch });
     // A cold SwiftShader load recompiles the scene shaders on the hosted CPU.
     // Keep input, rendering and simulation assertions at their original limits.
     if (process.env.CI) page.setDefaultNavigationTimeout(120000);

@@ -1,6 +1,6 @@
-// All profiles preserve 43 building sections and 11 fixtures. Each of the
-// 54 bodies can test the ground and at most 47 breakable targets per tick.
-const common={bodies:54, collisions:54*48};
+// 43 building sections, 11 harbour fixtures, 12 town lamps, 4 trees, 36 panes.
+const fixtures=11+12+4, bodies=43+fixtures;
+const common={bodies, collisions:bodies*(1+fixtures+36)};
 const profiles = {
   high:     {...common,chipsPerBlock:24, impacts:512, particles:300000, samples:96, lights:4, shadows:true, smoke:18, reflection:.58},
   balanced: {...common,chipsPerBlock:12, impacts:256, particles:150000, samples:48, lights:2, shadows:false, smoke:8, reflection:.38},

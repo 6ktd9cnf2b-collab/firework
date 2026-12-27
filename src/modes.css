@@ -44,3 +44,51 @@
 }
 @media(max-width:390px){ #activities svg { display:none } }
 @media(max-height:520px){ #goalStatus { top:56px; max-height:calc(100dvh - 156px); overflow:auto } }
+
+#activities #town { color:var(--gold); border-color:#ffc56b60; background:#ffbe5014 }
+#activities #town:enabled:hover { background:#ffbe5030 }
+#town kbd { height:auto; width:auto; font:inherit; font-size:11px; border-color:#ffc56b72; padding:2px 5px; margin:0 }
+#walkPad,#walkTip,#undo,#placedCount,#hud.walking :is(#aim,#tip,#salvo),#hud:not([data-mode=free]) #town { display:none }
+#hud.walking[data-mode=free] #walkTip {
+  display:flex; justify-content:center; gap:0 12px; flex-wrap:wrap; margin:0 auto 12px; padding:7px 12px;
+  width:fit-content; color:#f8f6f1; font-size:12px; font-weight:550; border-radius:12px; background:#050918bd;
+}
+#walkTip span+span::before { content:"·"; margin-right:12px; color:var(--gold) }
+#hud.looking .lookOff,#hud:not(.looking) .lookOn { display:none }
+#hud.walking.looking[data-mode=free]::after {
+  content:""; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:5px; height:5px; background:var(--gold); border:1px solid #fff; border-radius:50%;
+  box-shadow:0 0 0 2px #1119,0 1px 5px #000b;
+}
+#hud.walking #undo { display:flex; padding:0 10px }
+#hud.walking #placedCount { display:block; min-width:21px; padding:2px 4px; background:#38210021; font-size:13px; border-radius:6px; font-variant-numeric:tabular-nums }
+#hud.walking #fire>svg { display:none }
+#hud:has(#catalog:not([hidden])) #walkTip { visibility:hidden }
+@media(max-width:1259px) and (min-width:671px) {
+  #activities { top:73px; left:24px }
+  #notice { top:125px }
+}
+@media(max-width:670px) {
+  #activities { width:max-content; max-width:calc(100vw - 10px); gap:0; justify-content:center }
+  #activities kbd,#activities svg { display:none }
+  #activities button { padding:0 6px }
+  #hud.walking section { width:min(340px,96vw) }
+  #hud.walking[data-mode=free] #walkTip { line-height:1.55; margin-bottom:6px; font-size:11px }
+  #walkTip span:last-child::before { display:none }
+}
+@media(max-width:375px) {
+  #activities button { font-size:11px; padding:0 3px }
+}
+@media(max-height:520px) {
+  #hud.walking[data-mode=free] #walkTip { display:none }
+}
+@media(pointer:coarse) {
+  #hud.walking[data-mode=free] #walkPad {
+    display:grid; place-items:center; position:absolute; top:54%; left:16px; transform:translateY(-50%);
+    width:clamp(72px,13vh,106px); aspect-ratio:1; border-radius:50%; touch-action:none;
+    border-color:#ffffff66; background:#0b101d55; backdrop-filter:none;
+  }
+  #walkPad i { width:33%; aspect-ratio:1; border-radius:50%; background:#ffc56bd9; box-shadow:0 2px 6px #0006 }
+  #walkTip span { display:none }
+  #walkTip::before { content:"Links gehen · Ziehen zum Umsehen · Boden antippen" }
+}

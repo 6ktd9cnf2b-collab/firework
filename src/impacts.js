@@ -9,6 +9,7 @@ const recipes = {
   tree:     { chips: 16, sparks: 0,  dust: 6, color: 0xc58142 },
   sign:     { chips: 10, sparks: 16, dust: 3, color: 0x98a3b6 },
   concrete: { chips: 6,  sparks: 2,  dust: 6, color: 0xb5a99f },
+  masonry:  { chips: 18, sparks: 3,  dust: 7, color: 0xb09179 },
 };
 
 function solids(scene, name, geometry, material) {
@@ -123,6 +124,11 @@ export function createImpacts(scene, settings) {
         else if (kind === 'tree') f.shape.set(.22, 1.9, .18);
         else f.shape.set(.96, .72, .87);
       }
+      if(kind==='masonry') {
+        f.p.x+=3*(random()-.5);
+        f.p.z+=3*(random()-.5);
+        f.size*=cloud ? 2.45 : 1.65;
+      }
     }
   }
 
@@ -145,7 +151,8 @@ export function createImpacts(scene, settings) {
         f.v.y -= 9.81 * dt;
       }
       f.p.addScaledVector(f.v, dt);
-      if (Math.abs(f.p.x) > 28 || f.p.z > 5 || f.p.z < -10) {
+      const street = Math.abs(f.p.x)<=56 && f.p.z>=50 && f.p.z<=122;
+      if (!street && (Math.abs(f.p.x) > 28 || f.p.z > 5 || f.p.z < -10)) {
         if (f.p.y < -.65) continue;
       } else if (f.p.y < f.size * .3) {
         f.p.y = f.size * .3;

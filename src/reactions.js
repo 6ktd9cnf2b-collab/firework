@@ -39,7 +39,7 @@ export function createReactions(scene,settings,buildings,props,sound,events){
   for(const [i,p] of props.entries()){
     const origin=p.root.position.clone();
     const local=new T.Box3().setFromObject(p.root).translate(centre.copy(origin).negate());
-    objects.push({...p,id:p.kind+'-'+i,origin,local,box:local.clone().translate(origin),
+    objects.push({...p,id:p.kind+'-'+i,origin,local,inTown:origin.z>40,box:local.clone().translate(origin),
       lightLevel:p.light?.intensity});
   }
   const pane=brokenPane();

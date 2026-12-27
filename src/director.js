@@ -4,7 +4,7 @@ import { createEditor } from './editor.js';
 import { createRecorder } from './replay.js';
 
 export function createDirector(context){
-  const {flight,sound,settings,ui,reset}=context;
+  const {flight,sound,settings,ui,reset,town}=context;
   const $=selector=>document.querySelector(selector);
   const hud=$('#hud');
   const label=$('#playing');
@@ -75,7 +75,7 @@ export function createDirector(context){
     if(mode==='free') return;
     if(mode==='challenge') return tasks.update();
     const seconds=Math.floor(flight.time);
-    const text=(mode==='show'?'Show':'Wiederholung')+(flight.pending.length+flight.active.length ?
+    const text=(mode==='show'?'Show':'Wiederholung')+(flight.pending.length+flight.active.length+town.damage.moving ?
       ' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0') : ' beendet');
     if(lastLabel!==text) label.textContent=lastLabel=text;
   }

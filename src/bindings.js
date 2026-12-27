@@ -2,9 +2,11 @@ const defaults = {
   fire: 'Space', salvo: 'KeyB', choose: 'KeyT', less: 'NumpadSubtract', more: 'NumpadAdd',
   finale: 'KeyG', camera: 'KeyC', damage: 'KeyX', pause: 'KeyP', reset: 'KeyR',
   editor: 'KeyL', challenges: 'KeyZ', replay: 'KeyJ', mute: 'KeyM', full: 'KeyF',
+  town: 'KeyN',
 };
 const labels = {
-  fire: 'Zünden', salvo: 'Einzeln oder Salve', choose: 'Raketenmenü', less: 'Kleiner', more: 'Größer',
+  fire: 'Zünden', salvo: 'Einzeln oder Salve', choose: 'Feuerwerk wählen', less: 'Kleiner', more: 'Größer',
+  town: 'Stadt / Hafen',
   finale: 'Finale mit 25 Raketen', camera: 'Kamera wechseln', damage: 'Schäden an / aus',
   pause: 'Pause / Weiter', reset: 'Zurücksetzen', editor: 'Showeditor', challenges: 'Aufgaben',
   replay: 'Wiederholen', mute: 'Ton an / aus', full: 'Vollbild',
@@ -31,6 +33,10 @@ export function bindings(panel, saved, persist) {
   const values = { ...defaults };
   for (const id of ids) {
     if (usable(saved?.[id])) values[id] = saved[id];
+  }
+  // An older profile may already use N for another action.
+  if (!saved?.town && Object.values(saved ?? {}).includes(defaults.town)) {
+    values.town = ['KeyU','KeyI','KeyO','KeyY','Digit0'].find(code=>!Object.values(values).includes(code)) ?? defaults.town;
   }
   if (new Set(Object.values(values)).size !== ids.length) Object.assign(values, defaults);
 

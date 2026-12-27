@@ -33,7 +33,6 @@
   #preferences { --offset:63px; right:10px; padding-inline:15px }
   #preferences .mixer label { min-height:39px }
 }
-@media(max-width:350px) { #brand { display:none } }
 #preferences .toggle,#preview,#resetPreferences { width:100%; height:34px; padding:0 10px; margin-bottom:5px; background:#ffffff08; border:1px solid var(--stroke) }
 #preferences .toggle { justify-content:space-between }
 #preferences .toggle::after { content:'Aus'; color:var(--dim) }

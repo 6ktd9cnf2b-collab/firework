@@ -20,6 +20,14 @@ export const variants = [
   variant('fan','Eisfächer','comet','#59c4ff','#f2faff',1.52,3.39,1.02,1,'Kometen steigen im Fächer',true),
   variant('orchard','Blütentanz','cascade','#a683ff','#ffb8ff',1.62,3.62,.39,2,'Neun versetzte Blüten',true),
 ];
+// Only rockets belong in the harbour show editor. Ground effects share their
+// clock, wind, replay and particle budget but open exactly where they stand.
+export const cracker = variants.length, fountain = cracker + 1;
+export const fireworks = [
+  ...variants,
+  variant('cracker','Großer Böller','cracker','#ff6534','#ffeac2',0,1.42,.145,2,'Druckwelle und tiefer Knall'),
+  variant('fountain','Goldvulkan','fountain','#ffb43d','#fff8dd',0,4.6,.24,1,'Goldene Funkenfontäne'),
+];
 // The full spatial trajectory, including bending, is expressed in units of
 // the main radius. Temporal controls do not change the outer envelope.
 export const scales = [
@@ -29,6 +37,11 @@ export const scales = [
   { radius:24.5, expansion:1.28, trail:1.19, afterglow:1.14 }
 ];
 export const radii = scales.map(s=>s.radius);
+export function effectScale(type, size) {
+  if (type < cracker) return scales[size];
+  const radius = type === cracker ? [1.2, 2.8, 5, 9][size] : [1.6, 2.6, 4, 6][size];
+  return { radius, expansion:1, trail:1, afterglow:1 };
+}
 export function patternAge(rocket) {
   const age = rocket.age-rocket.variant.flight;
   const scale = rocket.scale;
@@ -73,13 +86,13 @@ export class Flight {
     this.active.length = this.pending.length = 0;
   }
 
-  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad, seed, intro=false, launchWind } = {}) {
+  launch({ type = 0, size = 0, target = new Vector3(5, 16, 1.8), delay = 0, delayTicks, origin=launchPad, seed, intro=false, launchWind, fuseTicks=0 } = {}) {
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0;
     const startTick = this.tick + Math.max(0, delayTicks ?? Math.ceil(delay * hz));
     const rocket = {
-      intro, id: ++this.nextId, wind:this.wind(), launchWind, type, variant: variants[type], size, seed: seed ?? this.state, scale:scales[size],
+      intro, id: ++this.nextId, wind:this.wind(), launchWind, type, variant: fireworks[type], size, seed: seed ?? this.state, scale:effectScale(type,size), fuseTicks,
       startTick, start: startTick / hz, age: 0, opened: false,
-      origin:origin.clone(), pos:origin.clone(), target: target.clone(),
+      origin:origin.clone(), pos:origin.clone(), target: (fireworks[type].flight ? target : origin).clone(),
     };
     this.onSchedule?.(rocket);
     if (startTick === this.tick) this.start(rocket);
@@ -94,6 +107,13 @@ export class Flight {
     rocket.wind=rocket.launchWind ?? this.wind();
     this.active.push(rocket);
     this.onLaunch?.(rocket);
+    if (!rocket.variant.flight) this.open(rocket);
+  }
+
+  open(rocket) {
+    rocket.burstWind=this.wind();
+    rocket.opened = true;
+    this.onBurst?.(rocket);
   }
 
   advance(dt) {
@@ -113,9 +133,7 @@ export class Flight {
           flightPoint(r, r.age, r.pos);
           if (r.age >= r.variant.flight) {
             // Applying today's wind to an entire existing arc would teleport it.
-            r.burstWind=this.wind();
-            r.opened = true;
-            this.onBurst?.(r);
+            this.open(r);
           }
         }
         if (r.age >= r.variant.flight + r.variant.duration*r.scale.afterglow) this.active.splice(i--, 1);

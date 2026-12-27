@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import { buffer } from 'node:stream/consumers';
+import { pathToFileURL } from 'node:url';
 import { buildURL, withScene } from '../tools/browser.mjs';
+
+async function exportReport(page, answers) {
+  const field = name => page.locator(`#studyForm [name="${name}"]`);
+  if (answers.assisted) await field('assisted').check();
+  for (const key of ['help', 'repeats', 'favorite', 'friction']) await field(key).fill(String(answers[key]));
+  for (const key of ['fun', 'clarity', 'category']) await field(key).selectOption(String(answers[key]));
+  const pending = page.waitForEvent('download');
+  await page.click('#studyExport');
+  const data = await buffer(await (await pending).createReadStream());
+  return JSON.parse(data.toString());
+}
 
 await withScene(async page => {
   // Start with the normal build. Adding the query as well as the hash forces
@@ -48,14 +60,7 @@ await withScene(async page => {
     assisted: true, help: 'Testhinweis zur Leertaste', repeats: 2, fun: 4, clarity: 3,
     favorite: 'Testfall mit Einsturz', friction: 'Testfall im Showeditor', category: 'editor',
   };
-  const field = name => page.locator(`#studyForm [name="${name}"]`);
-  await field('assisted').check();
-  for (const key of ['help', 'repeats', 'favorite', 'friction']) await field(key).fill(String(answers[key]));
-  for (const key of ['fun', 'clarity', 'category']) await field(key).selectOption(String(answers[key]));
-  const pending = page.waitForEvent('download');
-  await page.click('#studyExport');
-  const data = await buffer(await (await pending).createReadStream());
-  const report = JSON.parse(data.toString());
+  const report = await exportReport(page, answers);
 
   // Validate an exact allowlist. No identifiers, raw events or device details.
   const expected = { version: 1, phase: 'first', ...answers };
@@ -68,4 +73,34 @@ await withScene(async page => {
   }
   assert.deepEqual(report, expected);
   console.log('Freiwilliger Spieltest mit zwei eigenen Showeinträgen und geprüftem JSON-Export');
+
+  await page.goto(pathToFileURL('dist/Spieltest.html').href + '?test');
+  await page.click('#studyStart');
+  const press = async (...keys) => {
+    for (const key of keys) await page.keyboard.press(key);
+  };
+  // Return to the harbor while each fuse is burning. Damage to both a house
+  // and a street fixture must still be attributed to the town.
+  await press('n');
+  await page.keyboard.down('w');
+  await advance(5.75);
+  await page.keyboard.up('w');
+  await press('4', '3', 'NumpadAdd', 'e', 'Space', 'n');
+  await advance(6);
+  assert.equal(await page.evaluate(() => window.firework.town.damage.houses.find(h => h.towerStart).state), 'ruin');
+  await press('n');
+  await page.keyboard.down('d');
+  await advance(1.25);
+  await page.keyboard.up('d');
+  await press('e', 'Space', 'n');
+  await advance(4);
+  assert.ok(await page.evaluate(() => window.firework.reactions.objects.some(o => o.inTown && o.broken)));
+  await press('r');
+  await advance(.01);
+  await page.click('#studyEnd');
+  const town = await exportReport(page, { ...answers, assisted: false, help: '' });
+  for (const key of ['variant', 'size', 'firstLaunch', 'large', 'damage', 'collapse', 'reset', 'show']) {
+    assert.equal(town[key], null, 'Stadtaktion in der Hafenmessung für ' + key);
+  }
+  console.log('Stadtzündungen und verzögerte Schäden bleiben aus der Hafenmessung ausgeschlossen');
 }, { width: 960, height: 640, test: false });

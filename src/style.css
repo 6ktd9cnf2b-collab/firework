@@ -11,7 +11,7 @@ button:enabled:hover { background:#ffffff19 }
 button:active { transform:scale(.965) }
 svg { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; width:19px; height:19px }
 .glass { pointer-events:auto; background:#0b101de8; border:1px solid var(--stroke); box-shadow:0 6px 24px #01041038,inset 0 1px 0 #ffffff08; backdrop-filter:blur(16px); border-radius:13px }
-#brand { position:absolute; top:24px; left:30px; font-size:23px; font-weight:700; letter-spacing:-.9px; display:flex; align-items:center; gap:9px }
+#brand { position:absolute; margin:0; top:24px; left:30px; font-size:23px; font-weight:700; letter-spacing:-.9px; display:flex; align-items:center; gap:9px }
 #brand svg { color:var(--gold); width:36px; height:36px; stroke-width:2.4 }
 #tools { position:absolute; right:26px; top:21px; display:flex; gap:10px }
 #camera { padding:0 16px; height:42px; font-size:13px }
@@ -74,4 +74,9 @@ kbd { font:17px/16px system-ui; height:21px; border:1px solid #47240355; border-
 #salvo[aria-pressed=true] {border-color:#ffc56b91;background:#fdb44c1f;color:var(--gold)}
 #pause[aria-pressed=false] path:last-child,#pause[aria-pressed=true] path:first-child {display:none}
 #pause[aria-pressed=true] {color:var(--gold)}
-@media(max-width:450px){ #brand{display:none} #tools{gap:4px} .icons button{width:29px} #damage{padding-inline:6px} }
+@media(max-width:450px){
+  #brand{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #tools{gap:4px} .icons button{width:29px} #damage{padding-inline:6px}
+  #tip{display:flex;align-items:center;justify-content:center;max-width:96vw}
+  #tip span{white-space:normal}
+}

@@ -20,6 +20,8 @@ import * as T from 'three';
 import { createHarbor } from './harbor.js';
 import { createHouse } from './house.js';
 import { createPier, createWater } from './pier.js';
+import { createTown } from './town.js';
+import { createPlacement } from './placement.js';
 
 function boot() {
   const renderer = new T.WebGLRenderer({ canvas: document.querySelector('#view'), antialias: true, powerPreference: 'high-performance' });
@@ -31,38 +33,53 @@ function boot() {
   const fixtures=createPier(scene);
   const house = createHouse(scene);
   fixtures.push(...createGreenery(scene));
+  const town=createTown(scene);
+  fixtures.push(...town.fixtures);
   const residence = createResidence(scene);
   const settings={quality:'high',lighting:true,shadows:true,reflections:true,smoke:true,wind:1};
   const buildings = [structure(scene,house,settings,camera),structure(scene,residence,settings,camera)];
   const smoke = createSmoke(scene,settings);
-  const lighting=lightRig(scene,renderer,buildings,settings);
+  const lighting=lightRig(scene,renderer,buildings,settings,town.damage);
   const sparks = createSparks(scene,renderer,settings);
   const sound = new Sound(camera);
   const events = new EventTarget();
   const reactions=createReactions(scene,settings,buildings,fixtures,sound,events);
-  rig.blocked=point=>buildings.some(b=>b.contains(point)) || reactions.contains(point);
+  function impact(kind,pos,seed) {
+    sound.impact(kind,pos,seed);
+    reactions.effects.emit(kind==='concrete'?'masonry':kind,pos,seed);
+  }
+  rig.blocked=(point,escaping)=>rig.mode==='walk' ? town.blocked(point,escaping) || (!escaping && reactions.contains(point)) :
+    buildings.some(b=>b.contains(point)) || reactions.contains(point) ||
+      town.blocks.some(box=>box.distanceToPoint(point)<.2) || town.damage.blocked(point,false);
   const flight = new Flight({
     wind:()=>settings.wind,
     onLaunch: r => {
-      if(settings.autoFollow && rig.mode==='overview'){
+      if(!r.fuseTicks && settings.autoFollow && rig.mode==='overview'){
         rig.setMode('follow');
         rig.automatic=true;
         ui.refresh();
       }
-      rig.track(r);
+      if(!r.fuseTicks || settings.autoFollow) rig.track(r);
       sound.launch(r);
     },
-    onStep: dt => { smoke.step(dt); for(const b of buildings) b.step(dt); reactions.step(dt,ui.state.damage); },
+    onStep: dt => {
+      smoke.step(dt);
+      for(const b of buildings) b.step(dt);
+      town.damage.step(dt,impact);
+      reactions.step(dt,ui.state.damage);
+    },
     onBurst: r => {
-      if(settings.shake) shake=Math.max(shake,.018*(r.size+1));
+      if(settings.shake && r.variant.shape!=='fountain') shake=Math.max(shake,.018*(r.size+1));
       sound.burst(r);
       smoke.emit(r);
       events.dispatchEvent(new CustomEvent('burst',{detail:r}));
     },
   });
+  const placement=createPlacement(town,camera,flight,reactions,settings);
   events.addEventListener('burst',({detail})=>{
-    if(!detail.intro && ui.state.damage) {
+    if(!detail.intro && ui.state.damage && detail.variant.shape!=='fountain') {
       strike(buildings,detail);
+      town.damage.hit(detail,impact);
       reactions.hit(detail);
     }
   });
@@ -73,11 +90,13 @@ function boot() {
     sound.setPaused(false);
     shake=elapsed=0;
     for (const b of buildings) b.reset();
+    town.damage.reset();
     reactions.reset();
     sound.reset();
     lighting.reset();
     smoke.reset();
     flight.reset();
+    placement.reset();
     sparks.update(flight.active);
     rig.reset();
   }
@@ -96,6 +115,7 @@ function boot() {
     flight.advance(dt);
     observe?.();
     for (const b of buildings) b.draw();
+    town.damage.update();
     mark?.('simulation');
     sparks.update(flight.active);
     mark?.('sparks');
@@ -103,6 +123,11 @@ function boot() {
     smoke.update(lighting.lamps);
     reactions.draw(lighting.lamps);
     if(!benchmarking) {rig.update(cameraDt,flight.active,innerHeight); ui.update(); director.update();}
+    town.root.visible=rig.mode==='walk' || rig.mode==='free';
+    if(town.root.visible){
+      town.update();
+      placement.update(rig.mode==='walk' && settings.mode==='free' && !document.querySelector('#hud').hidden);
+    }
     sound.update();
     harbor(elapsed);
     mark?.('lightingSmokeAndSky');
@@ -129,13 +154,13 @@ function boot() {
     if(settings.paused) frame(0,undefined,true);
   });
   const finale=()=>launchFinale(flight);
-  const ui = controls({camera,rig,flight,sound,reset:()=>director.stop(),settings,finale,reserve:n=>director.reserve(n)});
-  const director=createDirector({flight,sound,settings,ui,reset,buildings,reactions,events});
+  const ui = controls({camera,rig,flight,sound,placement,reset:()=>director.stop(),settings,finale,reserve:n=>director.reserve(n)});
+  const director=createDirector({flight,sound,settings,ui,reset,buildings,reactions,events,rig,town});
   preferences(sound,settings,ui,rig,flight);
   const observe=document.body.hasAttribute('data-study') || location.hash==='#spieltest'
-    ? study({events,flight,ui,director,buildings,reactions}) : null;
+    ? study({events,flight,ui,director,buildings,reactions,rig}) : null;
   if (new URLSearchParams(location.search).has('test')) {
-    window.firework = { director,editor:director.editor,finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset:director.stop, renderer, scene, camera, house, get time(){return elapsed;} };
+    window.firework = { director,editor:director.editor,finale, reactions, settings, smoke, lighting, ui, rig, buildings, flight, sound, sparks, events, frame, reset:director.stop, renderer, scene, camera, house, town, placement, get time(){return elapsed;} };
     window.firework.benchmark = async options => {
       benchmarking = true;
       try { return await benchmark(window.firework,options); }

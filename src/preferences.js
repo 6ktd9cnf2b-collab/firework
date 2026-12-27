@@ -79,8 +79,8 @@ export function preferences(sound, settings, ui, rig, flight) {
   function toggle(key,value){
     if(key==='reduced') sound.setReduced(value);
     else settings[key]=value;
-    if(key==='autoFollow' && !value && rig.automatic){
-      rig.setMode('overview');
+    if(key==='autoFollow' && !value && (rig.automatic || rig.watch)){
+      rig.stopAutoFollow();
       ui.refresh();
     }
     panel.querySelector('#'+key).setAttribute('aria-pressed',String(value));
@@ -134,7 +134,7 @@ export function preferences(sound, settings, ui, rig, flight) {
     if(settings.paused || settings.mode!=='free' || flight.pending.length+flight.active.length>=40) return;
     close();
     sound.unlock();
-    flight.launch({...ui.state,intro:true});
+    ui.preview();
   };
   function close(restore = true) {
     panel.hidden = true;
